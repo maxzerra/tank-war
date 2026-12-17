@@ -51,13 +51,31 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 </script>
 """
 
-tail = INSTALL + '''<div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
+tail = INSTALL + '''<style>#upd{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:28}
+#updb{background:#ffb27a;color:#2b211c;font-weight:700;box-shadow:0 6px 24px #000a;animation:updp 1.2s ease-in-out infinite}
+@keyframes updp{50%{transform:scale(1.06)}}
+#ver{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:27;font:12px/1 Rubik,system-ui,sans-serif;
+ color:#f6ead6;background:#0008;border:0;border-radius:9px;padding:6px 9px;opacity:.75;cursor:pointer;box-shadow:none;min-height:0}
+#ver[hidden]{display:none}
+#ver.new{background:#ffb27a;color:#2b211c;opacity:1;font-weight:700}</style>
+<div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
+<button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD=__BUILD__;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const upd=document.getElementById('upd');document.getElementById('updb').onclick=()=>location.reload();
-const check=()=>{if(!navigator.onLine)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.trim()!==BUILD)upd.hidden=false}).catch(()=>{})};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check);setInterval(check,10*60*1000);setTimeout(check,5000);}
+{const BUILD=__BUILD__,upd=document.getElementById('upd'),ver=document.getElementById('ver');
+const nice=b=>{const m=/^(\\d{4})(\\d\\d)(\\d\\d)-(\\d\\d)(\\d\\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
+let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
+  ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
+let reg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>reg=r).catch(()=>{});
+const check=()=>{if(busy)return Promise.resolve();busy=true;try{reg&&reg.update().catch(()=>{})}catch(e){}
+  return fetch('version.txt?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=t&&t.trim();if(t&&/^\\d{8}-\\d{6}$/.test(t)&&t>BUILD)latest=t;show()}).catch(()=>{}).finally(()=>busy=false)};
+const go=()=>{ver.textContent='⏳ Lade neue Version …';upd.hidden=true;
+  fetch('index.html?nc='+Date.now(),{cache:'no-store'}).catch(()=>{}).finally(()=>{location.replace(location.pathname+'?v='+(latest||Date.now()))})};
+document.getElementById('updb').onclick=go;
+ver.onclick=()=>{if(latest&&latest!==BUILD)return go();ver.textContent='⏳ Prüfe …';check().then(()=>{if(!(latest&&latest!==BUILD)){ver.textContent='✓ Neueste Version ('+nice(BUILD)+')';setTimeout(show,2500)}})};
+if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check);addEventListener('focus',check);
+setInterval(check,2*60*1000);setTimeout(check,1500);
+const mn=document.getElementById('menu');setInterval(()=>{const h=!!(mn&&mn.hidden)&&!ver.classList.contains('new');if(ver.hidden!==h)ver.hidden=h},400);}
 </script>
 </body>'''.replace('__BUILD__', json.dumps(build))
 assert html.count('</body>') == 1
@@ -75,7 +93,7 @@ const timeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej('t
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.endsWith('version.txt'))return;
   if(r.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/')){
-    e.respondWith(timeout(fetch(r,{cache:'no-store'}),3500).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('index.html',cp))}return res})
+    e.respondWith(timeout(fetch(u.origin+u.pathname+'?nc='+Date.now(),{cache:'no-store'}),4000).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put('index.html',cp))}return res})
       .catch(()=>caches.match('index.html').then(m=>m||caches.match('./'))));return}
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
 });

@@ -1129,6 +1129,7 @@ const hostConns=()=>Object.values(NET.cs).filter(c=>c&&c.open);
 function wallsSer(){return walls.map(w=>[r1(w.x),r1(w.y),r1(w.w),r1(w.h),(w.e?1:0)|(w.crate?2:0)|(w.barrel?4:0)|(w.mv?8:0)])}
 function hostInput(){if(!NET.on)return;for(const k in NET.cs){const c=NET.cs[k],i=c._inp,p=P[c._seat];if(!i||!p||i.ta===undefined)continue;
   p.ta=i.ta;p.mag=i.mag;p.fwd=i.fwd;p.rot=i.rot;if(MULTI)p.hf=!!i.h;else ctl[p.side].fid=i.h?-7:null}}
+function mergeEv(a,b){const o={};['np','sd','sc'].forEach(k=>{const v=[...(a&&a[k]||[]),...(b[k]||[])];if(v.length)o[k]=v.slice(-200)});return o}
 function hostSend(){
   const cs=hostConns();if(!cs.length)return;
   if(frame%60===0)NET.send({t:'pi',ts:performance.now()});
@@ -1146,7 +1147,7 @@ function hostSend(){
   const np=parts.filter(q=>!q._s);if(np.length){s.np=np.map(q=>[r1(q.x),r1(q.y),r2(q.vx),r2(q.vy),q.l|0,q.c,q.z||6]);np.forEach(q=>q._s=1)}
   if(NET.snd.length){s.sd=NET.snd;NET.snd=[]}
   if(NET.sc.length){s.sc=NET.sc;NET.sc=[]}
-  let W=null;live.forEach(c=>{let m=s;if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;m=Object.assign({},s,{w:W||(W=wallsSer())})}try{c.send(m)}catch(e){}})}
+  let W=null;live.forEach(c=>{let m=s;if(c.relay){if(frame&1){c._pd=mergeEv(c._pd,s);return}if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;m=Object.assign({},m,{w:W||(W=wallsSer())})}try{c.send(m)}catch(e){}})}
 function applyRound(m){if(m.n&&m.n!==NP)setPlayers(m.n);NET.rid=m.rid;theme=THEMES[m.th]||THEMES[0];layout=m.lay;objs=m.ob;tpads=m.tp;jpads=m.jp;paintFloor(m.seed);
   parts=[];bullets=[];P.forEach(p=>{p._lx=null;p.tr=0})}
 function applySnap(s){
@@ -1182,7 +1183,7 @@ function guestTick(){frame++;
   winParts();
   if(!NET.on||!P[NET.me]){if(++inpT>30){inpT=0;NET.send({t:'ka'})}return}
   const me=P[NET.me],i={ta:me.ta==null?null:r2(me.ta),mag:me.mag||0,fwd:me.fwd||0,rot:me.rot||0,h:ctl[MULTI?1:NET.me].fid!=null?1:0},js=JSON.stringify(i);
-  if(js!==lastInp||++inpT>20){lastInp=js;inpT=0;NET.send(Object.assign({t:'i'},i))}}
+  if((js!==lastInp&&!(NET.conn&&NET.conn.relay&&frame&1))||++inpT>20){lastInp=js;inpT=0;NET.send(Object.assign({t:'i'},i))}}
 function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else newMatch()}
 function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   switch(m.t){
@@ -1280,8 +1281,8 @@ async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;
   try{await loadPeer()}catch(e){if(NET.att===tok)noPeer();return}
   if(NET.att!==tok)return;
   let tries=0;const go=()=>{const code=mkCode(),peer=new Peer('tankwar-'+code,peerOpts());NET.peer=peer;
-    peer.on('open',()=>{if(NET.peer!==peer||NET.code===code)return;NET.code=code;advStart();hostWaiting()});
-    peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(NET.code===code&&/^(network|disconnected|socket-closed|socket-error)$/.test(e.type))return;if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
+    peer.on('open',()=>{if(NET.peer!==peer||NET.code===code)return;NET.code=code;advStart();hostRelay(code);hostWaiting()});
+    peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(NET.code===code&&/^(network|disconnected|socket-closed|socket-error)$/.test(e.type))return;if(!NET.code&&typeof WebSocket!=='undefined'&&/^(network|server-error|socket-closed|socket-error)$/.test(e.type)){NET.code=code;advStart();hostRelay(code);hostWaiting();return}if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
     peer.on('connection',c=>{if(NET.peer!==peer)return;hostConn(c)});
     peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})};
   go()}
@@ -1291,17 +1292,26 @@ async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.
   setTimeout(()=>{if(NET.att===tok&&!NET.hiOk&&!NET.on)netFail('Der Raum antwortet nicht. Tippe auf „Zurück“ und versuch es nochmal.')},25000);
   try{await loadPeer()}catch(e){if(NET.att===tok)noPeer();return}
   if(NET.att!==tok)return;
+  let rel=null,pun=false;
+  const useRelay=()=>{if(rel||NET.att!==tok||NET.hiOk||NET.on||(NET.conn&&NET.conn.open))return;st('Direkte Verbindung blockiert – nehme die Umleitung …');
+    rel=guestRelay(code,r=>{if(NET.att!==tok||NET.hiOk||NET.on||(NET.conn&&NET.conn.open)){r.close();return}
+      const old=NET.conn;NET.conn=null;try{old&&old.close()}catch(e){}setupConn(r);r.emit('open')});
+    setTimeout(()=>{if(NET.att===tok&&!NET.hiOk&&!NET.on&&!rel.cl&&pun)netFail('Raum nicht gefunden. Stimmt der Code? Der andere muss den Raum offen lassen.')},8000)};
+  NET.relKill=()=>{if(rel&&!rel.cl)rel.close()};
+  setTimeout(useRelay,7000);
   const peer=new Peer(peerOpts());NET.peer=peer;
   peer.on('open',()=>{if(NET.peer!==peer||NET.conn||NET.on)return;st('Verbinde mit dem Raum …');setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
-  peer.on('error',e=>{if(NET.peer===peer&&!NET.on)peerErr(e)});
+  peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;
+    if(typeof WebSocket!=='undefined'&&/^(peer-unavailable|network|server-error|socket-error|socket-closed)$/.test(e.type)){if(e.type==='peer-unavailable')pun=true;useRelay();return}
+    peerErr(e)});
   peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed&&!NET.on)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})}
 function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/tank-war</b>',true)}
-function closeAll(){const c=NET.conn,cs=Object.values(NET.cs);NET.conn=null;NET.cs={};
+function closeAll(){if(NET.relKill){NET.relKill();NET.relKill=null}const c=NET.conn,cs=Object.values(NET.cs);NET.conn=null;NET.cs={};
   try{c&&c.close()}catch(e){}cs.forEach(x=>{x._gone=2;try{x.close()}catch(e){}})}
 function netReset(){const p=NET.peer;closeAll();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  advStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{}});setPlayers(2);
+  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{}});setPlayers(2);
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   $('netpill').hidden=true;document.body.classList.remove('online')}
 function netFail(html){if(NET.on){netLost(html);return}netReset();
@@ -1353,6 +1363,32 @@ function MQ(url,onMsg,will,onState){const te=new TextEncoder(),td=new TextDecode
   self.pub=(t,msg,ret)=>send(pkt(0x30|(ret?1:0),[...str(t),...te.encode(msg)]));
   self.close=()=>{dead=true;clearInterval(ping);if(ws){send(new Uint8Array([0xE0,0]));try{ws.close()}catch(e){}}};
   connect();return self}
+
+// ---------- Umleitung: Spieldaten über die MQTT-Broker, wenn die Direktverbindung blockiert ist ----------
+const XTOP='tankwar/v1/x/';
+function relayConn(code,gid,host){const h={};const c={open:false,relay:true,closed:false,peer:'relay-'+gid,cl:null,
+  on(e,f){(h[e]=h[e]||[]).push(f);return c},emit(e,a){(h[e]||[]).slice().forEach(f=>{try{f(a)}catch(x){}})},
+  top(){return host?XTOP+code+'/g/'+gid:XTOP+code+'/h'},
+  send(m){if(c.open&&c.cl&&c.cl.ok)c.cl.pub(c.top(),JSON.stringify({g:gid,k:'d',m}))},
+  close(){if(c.closed)return;c.closed=true;const was=c.open;c.open=false;
+    if(c.cl&&c.cl.ok)c.cl.pub(c.top(),JSON.stringify({g:gid,k:'c'}));
+    if(!host)setTimeout(()=>(c.cls||[]).forEach(x=>x.close()),300);if(was||host)c.emit('close')},
+  rx(k,m){if(c.closed)return;if(k==='d')c.emit('data',m);else if(k==='c'){c.cl=null;c.close()}}};return c}
+// Gast: über alle Broker anklopfen, der erste der antwortet gewinnt
+function guestRelay(code,onReady){const gid='g'+Math.random().toString(36).slice(2,10),c=relayConn(code,gid,false),me=XTOP+code+'/g/'+gid,to=XTOP+code+'/h';
+  const knock=()=>{if(c.cl||c.closed)return clearInterval(iv);c.cls.forEach(x=>x.ok&&x.pub(to,JSON.stringify({g:gid,k:'o'})))};
+  c.cls=brokers().map(u=>{const x=MQ(u,(t,msg)=>{let d;try{d=JSON.parse(msg)}catch(e){return}if(!d||d.g!==gid)return;
+      if(d.k==='o'){if(c.cl||c.closed)return;c.cl=x;c.open=true;c.cls.forEach(y=>{if(y!==x)y.close()});onReady(c)}
+      else if(x===c.cl)c.rx(d.k,d.m)},{topic:to,msg:JSON.stringify({g:gid,k:'c'})},()=>{if(x.ok&&!c.cl)knock()});x.sub(me);return x});
+  const iv=setInterval(knock,1500);return c}
+// Host: auf allen Brokern zuhören
+function hostRelay(code){relayStop();if(typeof WebSocket==='undefined')return;const top=XTOP+code+'/h';NET.rxc={};
+  NET.rx=brokers().map(u=>{const x=MQ(u,(t,msg)=>{if(t!==top)return;let d;try{d=JSON.parse(msg)}catch(e){return}if(!d||typeof d.g!=='string'||d.g.length>12)return;
+      let c=NET.rxc[d.g];
+      if(d.k==='o'){if(c){if(c.cl===x&&!c.closed)x.pub(c.top(),JSON.stringify({g:d.g,k:'o'}));return}
+        c=NET.rxc[d.g]=relayConn(code,d.g,true);c.cl=x;hostConn(c);c.open=true;x.pub(c.top(),JSON.stringify({g:d.g,k:'o'}));c.emit('open');return}
+      if(c&&c.cl===x)c.rx(d.k,d.m)});x.sub(top);return x})}
+function relayStop(){const l=NET.rx;NET.rx=null;NET.rxc={};if(l)setTimeout(()=>l.forEach(x=>x.close()),300)}
 
 const RTOP='tankwar/v1/rooms/';
 function brokers(){const q=new URLSearchParams(location.search).get('mq');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt']}
