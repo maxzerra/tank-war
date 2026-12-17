@@ -11,7 +11,7 @@ html = re.sub(r'<link[^>]*fonts\.googleapis[^>]*>', '<link rel="stylesheet" href
 head = '''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Panzer Ayris">
+<meta name="apple-mobile-web-app-title" content="Tank War">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b211c">
 '''
@@ -67,7 +67,7 @@ open(os.path.join(root, 'version.txt'), 'w').write(build + '\n')
 
 core = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fonts.css', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'peerjs.min.js'] + \
        ['fonts/' + f for f in sorted(os.listdir(os.path.join(root, 'fonts'))) if f.endswith('.woff2')]
-sw = '''// Offline-Speicher fuer Panzer Ayris. Wird von tools/build.py erzeugt.
+sw = '''// Offline-Speicher fuer Tank War. Wird von tools/build.py erzeugt.
 const C='qs-__BUILD__',CORE=__CORE__;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

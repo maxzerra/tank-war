@@ -1,4 +1,4 @@
-# Panzer Ayris
+# Tank War
 
 Panzer-Duell für zwei Spieler – zu zweit an einem iPad oder online mit zwei Geräten. Läuft im Browser und als App, lokal auch offline.
 

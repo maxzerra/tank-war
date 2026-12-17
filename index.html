@@ -8,11 +8,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Panzer Ayris">
+<meta name="apple-mobile-web-app-title" content="Tank War">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2b211c">
-<title>Panzer Ayris</title>
-<meta name="claude:search" content="Panzer Ayris ist ein Panzer-Duell für zwei Spieler an einem iPad: Zwei kleine Panzer fahren durch ein zufälliges Labyrinth von oben gesehen und schießen Kugeln, die von den Wänden abprallen. Jeder Spieler steuert mit einem Joystick und einem Feuerknopf auf seiner Bildschirmseite. Power-ups wie Schild, Turbo, Dauerfeuer, Schrot, Laser, Riesenkugel, zielsuchende Rakete, Mine, Geist durch Wände, Teleport, Kugelhagel, Frost, Mini und Bohrer liegen im Labyrinth; Explosionen sprengen Wände weg, jede Runde hat eine andere Labyrinth-Art (Labyrinth, Säulenhalle, Räume, Ringe, Brücken, Kistenlager) mit explosiven Fässern, Kisten, Teleportern, Sprungfeldern und Schiebewänden, Hot-Potato-Runden mit heißer Kartoffel, Live-Events wie Meteor-Regen, Blackout und Wand-Beben, Krone für 2 Match-Siege in Folge (7 statt 5 Schuss), Comeback-Schild, Mystery-Box, Sudden Death, Match-Auszeichnungen, Siegesserie und Gesamtstand; jede Runde spielt in einer von zehn Arenen wie Weltraum, Ozean, Candy, Fabrik oder Eisfläche (dort immer mit Glatteis), oft mit Modifiern wie Lava-Boden (Felder blinken und werden zu tödlicher Lava), schrumpfendem Todeskreis, Nebel, Glatteis, Power-up-Regen oder bröckelnden Wänden. Ein roter Panzer mit Anarcho-A-Skin oder in Orange gegen einen türkisen Panzer, der Skins wie Tarnfleck, Hai, Gold, Galaxie oder Flammen tragen kann.">
+<title>Tank War</title>
+<meta name="claude:search" content="Tank War ist ein Panzer-Duell für zwei Spieler an einem iPad: Zwei kleine Panzer fahren durch ein zufälliges Labyrinth von oben gesehen und schießen Kugeln, die von den Wänden abprallen. Jeder Spieler steuert mit einem Joystick und einem Feuerknopf auf seiner Bildschirmseite. Power-ups wie Schild, Turbo, Dauerfeuer, Schrot, Laser, Riesenkugel, zielsuchende Rakete, Mine, Geist durch Wände, Teleport, Kugelhagel, Frost, Mini und Bohrer liegen im Labyrinth; Explosionen sprengen Wände weg, jede Runde hat eine andere Labyrinth-Art (Labyrinth, Säulenhalle, Räume, Ringe, Brücken, Kistenlager) mit explosiven Fässern, Kisten, Teleportern, Sprungfeldern und Schiebewänden, Hot-Potato-Runden mit heißer Kartoffel, Live-Events wie Meteor-Regen, Blackout und Wand-Beben, Krone für 2 Match-Siege in Folge (7 statt 5 Schuss), Comeback-Schild, Mystery-Box, Sudden Death, Match-Auszeichnungen, Siegesserie und Gesamtstand; jede Runde spielt in einer von zehn Arenen wie Weltraum, Ozean, Candy, Fabrik oder Eisfläche (dort immer mit Glatteis), oft mit Modifiern wie Lava-Boden (Felder blinken und werden zu tödlicher Lava), schrumpfendem Todeskreis, Nebel, Glatteis, Power-up-Regen oder bröckelnden Wänden. Ein roter Panzer mit Anarcho-A-Skin oder in Orange gegen einen türkisen Panzer, der Skins wie Tarnfleck, Hai, Gold, Galaxie oder Flammen tragen kann.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:#2b211c;--ink:#f6ead6}
@@ -92,14 +92,14 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
 </head>
 <body>
 <header>
-  <div class="hl"><h1>Panzer Ayris</h1><div id="netpill" hidden><i></i><span id="npn"></span><span id="npt"></span></div></div>
+  <div class="hl"><h1>Tank War</h1><div id="netpill" hidden><i></i><span id="npn"></span><span id="npt"></span></div></div>
   <div class="btns"><button id="menub">☰ Menü</button><button id="skins">🎨 Skins</button><button id="new">Neues Match</button><button id="pause">Pause</button><button id="snd">Ton: an</button></div>
 </header>
 <div id="skm" hidden><div class="skp"><div class="skh"><div id="sktabs"><button>Rot</button><button>Türkis</button></div><span id="skcount"></span><button id="skclose">Fertig</button></div>
 <div class="skodds"><span style="--rc:#b0c3d9">Gewöhnlich 55 %</span><span style="--rc:#4b69ff">Selten 26 %</span><span style="--rc:#8847ff">Episch 12 %</span><span style="--rc:#d32ce6">Mythisch 5,5 %</span><span style="--rc:#ffb400">Legendär 1,5 %</span></div>
 <div id="skgrid"></div></div></div>
 <div id="menu" hidden><div class="mcard">
- <div class="logo"><canvas id="mlogo" width="840" height="150" aria-hidden="true"></canvas><h2>PANZER AYRIS</h2><p class="tag">Panzer-Duell · Querschläger · Chaos</p></div>
+ <div class="logo"><canvas id="mlogo" width="840" height="150" aria-hidden="true"></canvas><h2>TANK WAR</h2><p class="tag">Panzer-Duell · Querschläger · Chaos</p></div>
  <div class="mv" data-v="main">
   <button class="mb big gr" id="m-resume" hidden>▶ Weiterspielen</button>
   <button class="mb big or" id="m-local">🎮 Lokal spielen<small>Zu zweit an einem iPad</small></button>
@@ -1190,7 +1190,7 @@ function setupConn(c){NET.conn=c;let opened=false;
 async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;NET.room=room;
   showView('wait',{title:'Raum erstellen',code:'····',stat:'<span class="spin"></span> Verbinde mit dem Server …'});
   try{await loadPeer()}catch(e){return noPeer()}
-  let tries=0;const go=()=>{const code=mkCode(),peer=new Peer('panzerayris-'+code,peerOpts());NET.peer=peer;
+  let tries=0;const go=()=>{const code=mkCode(),peer=new Peer('tankwar-'+code,peerOpts());NET.peer=peer;
     peer.on('open',()=>{if(NET.peer!==peer)return;NET.code=code;advStart();hostWaiting()});
     peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
     peer.on('connection',c=>{if(NET.peer!==peer)return;if(NET.conn&&NET.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
@@ -1201,7 +1201,7 @@ async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.
   showView('wait',{title:'Raum beitreten',code,stat:'<span class="spin"></span> Verbinde …'});
   try{await loadPeer()}catch(e){return noPeer()}
   const peer=new Peer(peerOpts());NET.peer=peer;
-  peer.on('open',()=>{if(NET.peer!==peer)return;setupConn(peer.connect('panzerayris-'+code,{reliable:true,serialization:'json'}))});
+  peer.on('open',()=>{if(NET.peer!==peer)return;setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
   peer.on('error',e=>{if(NET.peer===peer&&!NET.on)peerErr(e)});
   peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed&&!NET.on)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})}
 function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/Panzer-ayris</b>',true)}
@@ -1256,7 +1256,7 @@ function MQ(url,onMsg,will,onState){const te=new TextEncoder(),td=new TextDecode
   self.close=()=>{dead=true;clearInterval(ping);if(ws){send(new Uint8Array([0xE0,0]));try{ws.close()}catch(e){}}};
   connect();return self}
 
-const RTOP='panzerayris/v2/rooms/';
+const RTOP='tankwar/v1/rooms/';
 function brokers(){const q=new URLSearchParams(location.search).get('mq');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt']}
 const LOB={br:null,adv:null,rooms:{},iv:null,t0:0};
 const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
@@ -1388,7 +1388,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
 <script>
-{const BUILD="20261217-092526";
+{const BUILD="20261217-093131";
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const upd=document.getElementById('upd');document.getElementById('updb').onclick=()=>location.reload();
 const check=()=>{if(!navigator.onLine)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.trim()!==BUILD)upd.hidden=false}).catch(()=>{})};

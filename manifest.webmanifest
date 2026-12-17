@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Panzer Ayris",
-  "short_name": "Panzer Ayris",
+  "name": "Tank War",
+  "short_name": "Tank War",
   "description": "Panzer-Duell für zwei Spieler an einem iPad",
   "start_url": "./",
   "scope": "./",
