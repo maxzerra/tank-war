@@ -1152,7 +1152,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
       if(m.v!==NETV){netFail('Ihr habt verschiedene Spielversionen. Bitte beide die App neu laden (oben „Neue Version“ antippen).');return}
       if(NET.host&&NET.room&&NET.room.pw&&String(m.pw||'').trim().toLowerCase()!==NET.room.pw.toLowerCase()){const c=NET.conn;NET.send({t:'deny',r:'pw',n:NET.room.name});NET.conn=null;setTimeout(()=>{try{c.close()}catch(e){}},500);return}
       P[NET.host?1:0].sk=SKM[m.sk]?m.sk:P[NET.host?1:0].sk;
-      if(NET.host){advRoom();NET.send({t:'hi',v:NETV,sk:EQ[0]});showReady()}else showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis Rot startet …',ok:true});
+      if(NET.host){advRoom();NET.send({t:'hi',v:NETV,sk:EQ[0]});showReady()}else{NET.hiOk=true;showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis Rot startet …',ok:true})}
       break;
     case 'go':if(NET.role==='guest')enterOnline();break;
     case 'i':if(NET.host)NET.inp=m;break;
@@ -1181,34 +1181,39 @@ function peerErr(e){const t=e&&e.type;
   netFail('Online-Fehler: '+(t||e&&e.message||'unbekannt'))}
 function setupConn(c){NET.conn=c;let opened=false;
   const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
-  const to=setTimeout(()=>{if(!opened&&!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host)NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''})});
+  const to=setTimeout(()=>{if(opened)return;if(NET.conn!==c){try{c.close()}catch(e){}return}if(!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
+  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host){NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
   c.on('data',onMsg);
   c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
-  c.on('error',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
+  c.on('error',e=>{if(e&&e.type==='message-too-big')return;if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
   c.on('iceStateChanged',st=>{if((st==='failed'||st==='closed')&&NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung ist abgebrochen.')})}
 async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;NET.room=room;
   showView('wait',{title:'Raum erstellen',code:'····',stat:'<span class="spin"></span> Verbinde mit dem Server …'});
-  try{await loadPeer()}catch(e){return noPeer()}
+  const tok=NET.att={};
+  try{await loadPeer()}catch(e){if(NET.att===tok)noPeer();return}
+  if(NET.att!==tok)return;
   let tries=0;const go=()=>{const code=mkCode(),peer=new Peer('tankwar-'+code,peerOpts());NET.peer=peer;
-    peer.on('open',()=>{if(NET.peer!==peer)return;NET.code=code;advStart();hostWaiting()});
-    peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
+    peer.on('open',()=>{if(NET.peer!==peer||NET.code===code)return;NET.code=code;advStart();hostWaiting()});
+    peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(NET.code===code&&/^(network|disconnected|socket-closed|socket-error)$/.test(e.type))return;if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
     peer.on('connection',c=>{if(NET.peer!==peer)return;if(NET.conn&&NET.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
       if(NET.conn)try{NET.conn.close()}catch(e){}setupConn(c)});
     peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})};
   go()}
 async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.me=1;NET.code=code;NET.pw=pw||'';
-  showView('wait',{title:'Raum beitreten',code,stat:'<span class="spin"></span> Verbinde …'});
-  try{await loadPeer()}catch(e){return noPeer()}
+  const tok=NET.att={},st=s=>{if(NET.att===tok&&!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> '+s};
+  showView('wait',{title:'Raum beitreten',code,stat:'<span class="spin"></span> Verbinde mit dem Server …'});
+  setTimeout(()=>{if(NET.att===tok&&!NET.hiOk&&!NET.on)netFail('Der Raum antwortet nicht. Tippe auf „Zurück“ und versuch es nochmal.')},25000);
+  try{await loadPeer()}catch(e){if(NET.att===tok)noPeer();return}
+  if(NET.att!==tok)return;
   const peer=new Peer(peerOpts());NET.peer=peer;
-  peer.on('open',()=>{if(NET.peer!==peer)return;setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
+  peer.on('open',()=>{if(NET.peer!==peer||NET.conn||NET.on)return;st('Verbinde mit dem Raum …');setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
   peer.on('error',e=>{if(NET.peer===peer&&!NET.on)peerErr(e)});
   peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed&&!NET.on)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})}
 function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/tank-war</b>',true)}
 function netReset(){const c=NET.conn,p=NET.peer;NET.conn=null;NET.peer=null;
   try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  advStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false});
+  advStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null});
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   $('netpill').hidden=true;document.body.classList.remove('online')}
 function netFail(html){if(NET.on){netLost(html);return}netReset();
@@ -1261,11 +1266,11 @@ function brokers(){const q=new URLSearchParams(location.search).get('mq');return
 const LOB={br:null,adv:null,rooms:{},iv:null,t0:0};
 const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
 function roomMsg(){const r=NET.room||{};return JSON.stringify({c:NET.code,n:r.name,l:r.pw?1:0,f:NET.conn?1:0,v:NETV,ts:Date.now()})}
-function advStart(){advStop();if(typeof WebSocket==='undefined')return;const top=RTOP+NET.code;
+function advStart(){advStop();if(typeof WebSocket==='undefined')return;const top=RTOP+NET.code;LOB.advCode=NET.code;
   LOB.adv=brokers().map(u=>{const c=MQ(u,()=>{},{topic:top,msg:''},()=>{if(c.ok)c.pub(top,roomMsg(),true)});return c});
   LOB.advIv=setInterval(advRoom,20000)}
 function advRoom(){if(!LOB.adv||!NET.code)return;const m=roomMsg();LOB.adv.forEach(c=>c.ok&&c.pub(RTOP+NET.code,m,true))}
-function advStop(){clearInterval(LOB.advIv);if(!LOB.adv)return;const top=RTOP+NET.code,list=LOB.adv;LOB.adv=null;
+function advStop(){clearInterval(LOB.advIv);if(!LOB.adv)return;const top=RTOP+LOB.advCode,list=LOB.adv;LOB.adv=null;
   list.forEach(c=>{if(c.ok)c.pub(top,'',true);setTimeout(()=>c.close(),300)})}
 function onRoom(topic,msg){const code=topic.slice(RTOP.length);if(!/^[A-Z0-9]{4}$/.test(code))return;
   if(!msg){delete LOB.rooms[code];return renderRooms()}
@@ -1388,7 +1393,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
 <script>
-{const BUILD="20261217-094028";
+{const BUILD="20261217-095932";
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const upd=document.getElementById('upd');document.getElementById('updb').onclick=()=>location.reload();
 const check=()=>{if(!navigator.onLine)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.trim()!==BUILD)upd.hidden=false}).catch(()=>{})};
