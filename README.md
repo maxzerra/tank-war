@@ -18,4 +18,4 @@ Die Spiel-Quelle ist `tools/spiel.html`. `index.html`, `sw.js` und `version.txt`
 
 Schriften: Bungee und Rubik (SIL Open Font License), lokal in `fonts/`.
 
-Live: https://maxzerra.github.io/panzer-ayris/
+Live: https://maxzerra.github.io/Panzer-ayris/
