@@ -28,4 +28,4 @@ Die Spiel-Quelle ist `tools/spiel.html`. `index.html`, `sw.js` und `version.txt`
 Schriften: Bungee und Rubik (SIL Open Font License), lokal in `fonts/`.
 Online: PeerJS 1.5.4 (MIT-Lizenz, `licenses/peerjs-LICENSE.txt`) als `peerjs.min.js`.
 
-Live: https://maxzerra.github.io/Panzer-ayris/
+Live: https://maxzerra.github.io/tank-war/

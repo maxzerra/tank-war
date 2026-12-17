@@ -1198,7 +1198,7 @@ async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.
   peer.on('open',()=>{if(NET.peer!==peer)return;setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
   peer.on('error',e=>{if(NET.peer===peer&&!NET.on)peerErr(e)});
   peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed&&!NET.on)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})}
-function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/Panzer-ayris</b>',true)}
+function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/tank-war</b>',true)}
 function netReset(){const c=NET.conn,p=NET.peer;NET.conn=null;NET.peer=null;
   try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
