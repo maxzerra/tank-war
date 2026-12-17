@@ -15,16 +15,16 @@
 <meta name="claude:search" content="Panzer Ayris ist ein Panzer-Duell für zwei Spieler an einem iPad: Zwei kleine Panzer fahren durch ein zufälliges Labyrinth von oben gesehen und schießen Kugeln, die von den Wänden abprallen. Jeder Spieler steuert mit einem Joystick und einem Feuerknopf auf seiner Bildschirmseite. Power-ups wie Schild, Turbo, Dauerfeuer, Schrot, Laser, Riesenkugel, zielsuchende Rakete, Mine, Geist durch Wände, Teleport, Kugelhagel, Frost, Mini und Bohrer liegen im Labyrinth; Explosionen sprengen Wände weg, jede Runde hat eine andere Labyrinth-Art (Labyrinth, Säulenhalle, Räume, Ringe, Brücken, Kistenlager) mit explosiven Fässern, Kisten, Teleportern, Sprungfeldern und Schiebewänden, Hot-Potato-Runden mit heißer Kartoffel, Live-Events wie Meteor-Regen, Blackout und Wand-Beben, Krone für 2 Match-Siege in Folge (7 statt 5 Schuss), Comeback-Schild, Mystery-Box, Sudden Death, Match-Auszeichnungen, Siegesserie und Gesamtstand; jede Runde spielt in einer von zehn Arenen wie Weltraum, Ozean, Candy, Fabrik oder Eisfläche (dort immer mit Glatteis), oft mit Modifiern wie Lava-Boden (Felder blinken und werden zu tödlicher Lava), schrumpfendem Todeskreis, Nebel, Glatteis, Power-up-Regen oder bröckelnden Wänden. Ein roter Panzer mit Anarcho-A-Skin oder in Orange gegen einen türkisen Panzer, der Skins wie Tarnfleck, Hai, Gold, Galaxie oder Flammen tragen kann.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#2b211c,#1a1411);--ink:#f6ead6}
+:root{color-scheme:light dark;--bg:#2b211c;--ink:#f6ead6}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior:none;height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,calc((100dvh - 80px) * 2))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,calc((100vh - 80px) * 2));width:min(100%,calc((100dvh - 80px) * 2))}
 h1{font:400 clamp(22px,3.4vw,34px)/1 Bungee,sans-serif;margin:0;color:#ffb27a}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 button{font:600 16px Rubik,sans-serif;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:#f6ead6;color:#2b211c;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
-canvas{display:block;width:min(100%,calc((100dvh - 80px) * 2));height:auto;border-radius:14px;touch-action:none;box-shadow:0 12px 30px #0007}
+canvas{display:block;width:min(100%,calc((100vh - 80px) * 2));width:min(100%,calc((100dvh - 80px) * 2));height:auto;border-radius:14px;touch-action:none;box-shadow:0 12px 30px #0007}
 #skm{position:fixed;inset:0;background:#000c;z-index:10;display:flex;align-items:center;justify-content:center;padding:12px}#skm[hidden]{display:none}
 .skp{background:#1b1714;border-radius:18px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px #000a}
 .skh{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;flex-wrap:wrap}#sktabs{display:flex;gap:6px}#sktabs button{background:#3a322c;color:#f6ead6}#sktabs button.on{background:#ffb27a;color:#2b211c}
@@ -489,7 +489,7 @@ function keyUpd(){
 }
 
 // ---------- Zeichnen ----------
-function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function rr(x,y,w,h,r){g.beginPath();if(g.roundRect){g.roundRect(x,y,w,h,r);return}r=Math.max(0,Math.min(r,w/2,h/2));g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function drawPup(u){
   const d=PU[u.k],bob=RM?0:Math.sin(u.t*.08)*3,sc=Math.min(1,u.t/15);
   g.save();g.translate(u.x,u.y+bob);g.scale(sc,sc);
@@ -955,9 +955,41 @@ document.getElementById('snd').onclick=e=>{sound=!sound;e.target.textContent='To
 newRound();loop();
 }
 </script>
+<style>#inst[hidden],#upd[hidden]{display:none!important}</style><div id="inst" hidden style="position:fixed;inset:0;z-index:30;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="background:#1b1714;color:#f6ead6;border-radius:18px;max-width:440px;padding:20px 22px;box-shadow:0 20px 60px #000a;font:16px/1.5 Rubik,system-ui,sans-serif">
+<h2 style="margin:0 0 6px;font:400 22px/1.2 Bungee,sans-serif;color:#ffb27a">Als App speichern</h2>
+<p id="instb" style="margin:0 0 6px"></p><p id="instn" style="margin:0 0 14px;opacity:.7;font-size:14px"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="instfs" hidden>⛶ Vollbild</button><button id="instok">OK</button></div></div></div>
+<script>
+{const ua=navigator.userAgent,iOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>0),android=/Android/.test(ua);
+const mm=q=>window.matchMedia&&matchMedia(q).matches,standalone=mm('(display-mode: standalone)')||mm('(display-mode: fullscreen)')||navigator.standalone===true;
+const br=iOS?(/CriOS/.test(ua)?'chrome':/FxiOS/.test(ua)?'firefox':/EdgiOS/.test(ua)?'edge':/OPiOS|OPT\//.test(ua)?'opera':/Safari/.test(ua)?'safari':'other')
+  :/SamsungBrowser/.test(ua)?'samsung':/Firefox\//.test(ua)?'firefox':/Edg(A|e)?\//.test(ua)?'edge':/OPR\//.test(ua)?'opera':/Chrome\//.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
+const T={
+ 'ios-safari':['Tippe auf <b>Teilen</b> (□ mit Pfeil) und dann auf <b>„Zum Home-Bildschirm“</b> → <b>„Hinzufügen“</b>.',''],
+ 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> (□ mit Pfeil), dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-firefox':['Tippe auf das <b>Menü</b> (☰), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-edge':['Tippe auf das <b>Menü</b> (…), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-other':['Öffne das <b>Teilen</b>-Menü und wähle <b>„Zum Home-Bildschirm“</b>.','Am sichersten klappt es in Safari.'],
+ 'android-firefox':['Tippe auf das <b>Menü</b> (⋮) und dann auf <b>„Installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.',''],
+ 'android':['Tippe auf das <b>Menü</b> (⋮) und dann auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.',''],
+ 'desk-safari':['Mac: Menü <b>„Ablage“</b> → <b>„Zum Dock hinzufügen“</b>.',''],
+ 'desk-firefox':['Firefox am Computer kann keine Apps speichern – spielen geht hier aber ganz normal.','Als App klappt es mit Chrome oder Edge.'],
+ 'desk':['Klicke rechts in der Adressleiste auf das <b>Installieren</b>-Symbol oder im Menü auf <b>„App installieren“</b>.','']};
+const key=iOS?'ios-'+(T['ios-'+br]?br:'other'):android?(br==='firefox'?'android-firefox':'android'):br==='safari'?'desk-safari':br==='firefox'?'desk-firefox':'desk';
+const box=document.getElementById('inst'),fs=document.getElementById('instfs');let deferred=null;
+document.getElementById('instok').onclick=()=>box.hidden=true;
+if(document.fullscreenEnabled&&!standalone){fs.hidden=false;fs.onclick=()=>{box.hidden=true;document.documentElement.requestFullscreen().catch(()=>{})}}
+const btns=document.querySelector('.btns');
+if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='📲 App';btns.prepend(b);
+  b.onclick=()=>{if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
+    document.getElementById('instb').innerHTML=T[key][0];document.getElementById('instn').textContent=T[key][1];box.hidden=false};
+  addEventListener('appinstalled',()=>b.remove())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
+</script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
 <script>
-{const BUILD="20261217-085339";
+{const BUILD="20261217-090107";
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const upd=document.getElementById('upd');document.getElementById('updb').onclick=()=>location.reload();
 const check=()=>{if(!navigator.onLine)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.trim()!==BUILD)upd.hidden=false}).catch(()=>{})};

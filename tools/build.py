@@ -16,7 +16,42 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2b211c">
 '''
 html = html.replace('<title>', head + '<title>', 1)
-tail = '''<div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
+
+INSTALL = r"""<style>#inst[hidden],#upd[hidden]{display:none!important}</style><div id="inst" hidden style="position:fixed;inset:0;z-index:30;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="background:#1b1714;color:#f6ead6;border-radius:18px;max-width:440px;padding:20px 22px;box-shadow:0 20px 60px #000a;font:16px/1.5 Rubik,system-ui,sans-serif">
+<h2 style="margin:0 0 6px;font:400 22px/1.2 Bungee,sans-serif;color:#ffb27a">Als App speichern</h2>
+<p id="instb" style="margin:0 0 6px"></p><p id="instn" style="margin:0 0 14px;opacity:.7;font-size:14px"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="instfs" hidden>⛶ Vollbild</button><button id="instok">OK</button></div></div></div>
+<script>
+{const ua=navigator.userAgent,iOS=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>0),android=/Android/.test(ua);
+const mm=q=>window.matchMedia&&matchMedia(q).matches,standalone=mm('(display-mode: standalone)')||mm('(display-mode: fullscreen)')||navigator.standalone===true;
+const br=iOS?(/CriOS/.test(ua)?'chrome':/FxiOS/.test(ua)?'firefox':/EdgiOS/.test(ua)?'edge':/OPiOS|OPT\//.test(ua)?'opera':/Safari/.test(ua)?'safari':'other')
+  :/SamsungBrowser/.test(ua)?'samsung':/Firefox\//.test(ua)?'firefox':/Edg(A|e)?\//.test(ua)?'edge':/OPR\//.test(ua)?'opera':/Chrome\//.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
+const T={
+ 'ios-safari':['Tippe auf <b>Teilen</b> (□ mit Pfeil) und dann auf <b>„Zum Home-Bildschirm“</b> → <b>„Hinzufügen“</b>.',''],
+ 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> (□ mit Pfeil), dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-firefox':['Tippe auf das <b>Menü</b> (☰), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-edge':['Tippe auf das <b>Menü</b> (…), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-other':['Öffne das <b>Teilen</b>-Menü und wähle <b>„Zum Home-Bildschirm“</b>.','Am sichersten klappt es in Safari.'],
+ 'android-firefox':['Tippe auf das <b>Menü</b> (⋮) und dann auf <b>„Installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.',''],
+ 'android':['Tippe auf das <b>Menü</b> (⋮) und dann auf <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b>.',''],
+ 'desk-safari':['Mac: Menü <b>„Ablage“</b> → <b>„Zum Dock hinzufügen“</b>.',''],
+ 'desk-firefox':['Firefox am Computer kann keine Apps speichern – spielen geht hier aber ganz normal.','Als App klappt es mit Chrome oder Edge.'],
+ 'desk':['Klicke rechts in der Adressleiste auf das <b>Installieren</b>-Symbol oder im Menü auf <b>„App installieren“</b>.','']};
+const key=iOS?'ios-'+(T['ios-'+br]?br:'other'):android?(br==='firefox'?'android-firefox':'android'):br==='safari'?'desk-safari':br==='firefox'?'desk-firefox':'desk';
+const box=document.getElementById('inst'),fs=document.getElementById('instfs');let deferred=null;
+document.getElementById('instok').onclick=()=>box.hidden=true;
+if(document.fullscreenEnabled&&!standalone){fs.hidden=false;fs.onclick=()=>{box.hidden=true;document.documentElement.requestFullscreen().catch(()=>{})}}
+const btns=document.querySelector('.btns');
+if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='📲 App';btns.prepend(b);
+  b.onclick=()=>{if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
+    document.getElementById('instb').innerHTML=T[key][0];document.getElementById('instn').textContent=T[key][1];box.hidden=false};
+  addEventListener('appinstalled',()=>b.remove())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
+</script>
+"""
+
+tail = INSTALL + '''<div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
 <script>
 {const BUILD=__BUILD__;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
