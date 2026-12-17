@@ -63,7 +63,24 @@ details.k{margin:0;font-size:14px;text-align:center}details.k summary{cursor:poi
 #netpill{display:flex;align-items:center;gap:8px;background:#0007;border:1px solid #ffffff1a;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap}
 #netpill i{width:10px;height:10px;border-radius:50%;background:#3dff7a;box-shadow:0 0 8px #3dff7a}#netpill.lag i{background:#ffb020;box-shadow:0 0 8px #ffb020}
 #npn{color:var(--pc)}#npt{opacity:.7;font-weight:400}
-#nlt{margin:6px 0 16px}
+#nlt{margin:6px 0 16px}#menu:not([data-v=main]) #mlogo,#menu:not([data-v=main]) .tag{display:none}#menu:not([data-v=main]) .logo h2{font-size:30px;margin:2px 0 10px}
+#rlist{display:flex;flex-direction:column;gap:8px;max-height:min(270px,32vh);overflow:auto;-webkit-overflow-scrolling:touch;padding:2px}
+.room{display:flex;align-items:center;gap:12px;text-align:left;background:#3b312b;color:#f6ead6;border-radius:14px;min-height:60px;padding:8px 10px 8px 16px;box-shadow:0 4px 0 #0007,inset 0 1px 0 #ffffff14;flex:none;animation:pop .2s ease-out}
+.room .ri{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.room .rn{font:400 17px/1.15 Bungee,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room .rs{font-size:12px;opacity:.7}
+.room b{background:linear-gradient(#6ce8e0,#15a19a);color:#062f2c;border-radius:10px;padding:10px 14px;font:400 14px Bungee,sans-serif;box-shadow:0 3px 0 #0006}
+.room:active{transform:translateY(2px)}.room:disabled{opacity:.5}.room:disabled b{background:#5a514b;color:#ddd}
+.rempty{padding:16px;border:2px dashed #ffffff26;border-radius:14px;opacity:.75;font-size:14px;line-height:1.4}
+#rdot{width:9px;height:9px;border-radius:50%;background:#3dff7a;box-shadow:0 0 8px #3dff7a;flex:none;animation:blink 1.6s ease-in-out infinite}#rdot.off{background:#ffb020;box-shadow:none}
+.sep:has(#rdot)::before{display:none}
+@keyframes blink{50%{opacity:.35}}
+details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-style:none}details.codej summary::-webkit-details-marker{display:none}details.codej[open] summary{margin-bottom:8px}
+.lbl{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;font-weight:600;opacity:.9}
+.fld{width:100%;font:600 18px Rubik,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid #ffffff2a;background:#0d0a08;color:#f6ead6;-webkit-user-select:text;user-select:text}
+.fld:focus{outline:none;border-color:#ffb27a}.fld.bad{border-color:#ff5a5a;animation:shk .3s}.fld[hidden]{display:none}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.seg{display:flex;gap:10px}.seg button{flex:1;display:flex;flex-direction:column;align-items:center;min-height:64px;background:#3b312b;color:#f6ead6;border:2px solid transparent;border-radius:14px;font:400 16px Bungee,sans-serif}
+.seg button small{font:600 12px Rubik,sans-serif;opacity:.7;margin-top:3px}.seg button.on{border-color:#ffb27a;background:#4d3b2e}
+#pw-s{margin:0}#pw-s.err{color:#ff9a9a;font-weight:600}
 @media (orientation:portrait){p.k::after{content:" Tipp: iPad quer halten."}}
 </style>
 </head>
@@ -85,11 +102,29 @@ details.k{margin:0;font-size:14px;text-align:center}details.k summary{cursor:poi
  </div>
  <div class="mv" data-v="online" hidden>
   <h3 class="mh">Online spielen</h3>
-  <button class="mb big or" id="m-host">➕ Raum erstellen<small>Du spielst Rot und bekommst einen Code</small></button>
-  <div class="sep">oder Code von deinem Freund eingeben</div>
-  <div class="join"><input id="m-code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Raum-Code"><button class="mb tq" id="m-join" disabled>Beitreten</button></div>
-  <p class="hint">Wer beitritt, spielt Türkis. Beide iPads brauchen Internet (WLAN oder Hotspot) – ihr könnt aber auch an ganz verschiedenen Orten sein.</p>
+  <button class="mb big or" id="m-host">➕ Raum erstellen<small>Öffentlich oder privat mit Passwort</small></button>
+  <div class="sep"><i id="rdot"></i>Offene Räume</div>
+  <div id="rlist"></div>
+  <details class="codej"><summary>Code bekommen? Hier eingeben</summary>
+   <div class="join"><input id="m-code" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Raum-Code"><button class="mb tq" id="m-join" disabled>Beitreten</button></div></details>
+  <p class="hint">Wer erstellt, spielt Rot – wer beitritt, Türkis. Beide brauchen Internet, egal wo ihr seid.</p>
   <button class="mb ds" data-back>← Zurück</button>
+ </div>
+ <div class="mv" data-v="create" hidden>
+  <h3 class="mh">Raum erstellen</h3>
+  <label class="lbl">Name des Raums<input class="fld" id="c-name" maxlength="20" autocomplete="off" spellcheck="false"></label>
+  <div class="seg"><button id="c-pub" class="on">🌍 Öffentlich<small>Jeder kann beitreten</small></button><button id="c-priv">🔒 Privat<small>Nur mit Passwort</small></button></div>
+  <input class="fld" id="c-pw" maxlength="16" placeholder="Passwort ausdenken" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" hidden>
+  <p class="hint" id="c-hint"></p>
+  <p class="hint">Raumnamen sieht jeder, der online spielt – also keinen echten Namen reinschreiben.</p>
+  <button class="mb big or" id="c-go">Raum öffnen</button>
+  <button class="mb ds" data-to="online">← Zurück</button>
+ </div>
+ <div class="mv" data-v="pw" hidden>
+  <h3 class="mh" id="pw-t"></h3><p id="pw-s"></p>
+  <input class="fld" id="pw-in" maxlength="16" placeholder="Passwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="mb big tq" id="pw-go">Beitreten</button>
+  <button class="mb ds" data-to="online">← Zurück</button>
  </div>
  <div class="mv" data-v="wait" hidden>
   <h3 class="mh" id="mw-t"></h3><p class="hint" id="mw-lbl">Dein Raum-Code</p><div id="mw-code"></div>
@@ -1109,8 +1144,9 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
     case 'r':if(NET.role==='guest')applyRound(m);break;
     case 'hi':
       if(m.v!==NETV){netFail('Ihr habt verschiedene Spielversionen. Bitte beide die App neu laden (oben „Neue Version“ antippen).');return}
+      if(NET.host&&NET.room&&NET.room.pw&&String(m.pw||'').trim().toLowerCase()!==NET.room.pw.toLowerCase()){const c=NET.conn;NET.send({t:'deny',r:'pw',n:NET.room.name});NET.conn=null;setTimeout(()=>{try{c.close()}catch(e){}},500);return}
       P[NET.host?1:0].sk=SKM[m.sk]?m.sk:P[NET.host?1:0].sk;
-      if(NET.host){NET.send({t:'hi',v:NETV,sk:EQ[0]});showReady()}else showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis Rot startet …',ok:true});
+      if(NET.host){advRoom();NET.send({t:'hi',v:NETV,sk:EQ[0]});showReady()}else showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis Rot startet …',ok:true});
       break;
     case 'go':if(NET.role==='guest')enterOnline();break;
     case 'i':if(NET.host)NET.inp=m;break;
@@ -1125,6 +1161,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
     case 'po':NET.ping=Math.round(performance.now()-m.ts);break;
     case 'bye':netLost((NET.host?'Türkis':'Rot')+' hat das Spiel verlassen.');break;
     case 'full':netFail('Dieser Raum ist schon voll.');break;
+    case 'deny':if(!NET.host){const code=NET.code,had=!!NET.pw;netReset();askPw(code,m.n,had)}break;
   }}
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='peerjs.min.js';
   sc.onload=()=>window.Peer?res():rej(new Error('nopeer'));sc.onerror=()=>rej(new Error('nopeer'));document.head.appendChild(sc);setTimeout(()=>rej(new Error('nopeer')),9000)})}
@@ -1137,23 +1174,24 @@ function peerErr(e){const t=e&&e.type;
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return netFail('Keine Verbindung zum Online-Server. Bist du im Internet? (Manche Schul-WLANs blockieren das.)');
   netFail('Online-Fehler: '+(t||e&&e.message||'unbekannt'))}
 function setupConn(c){NET.conn=c;let opened=false;
-  const to=setTimeout(()=>{if(!opened)netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host)NET.send({t:'hi',v:NETV,sk:EQ[1]})});
+  const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
+  const to=setTimeout(()=>{if(!opened&&!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
+  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host)NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''})});
   c.on('data',onMsg);
-  c.on('close',()=>{if(NET.conn===c)netLost(opened?'Die Verbindung wurde getrennt.':null)});
-  c.on('error',()=>{if(NET.conn===c)netLost('Die Verbindung wurde getrennt.')});
-  c.on('iceStateChanged',st=>{if((st==='failed'||st==='closed')&&NET.conn===c)netLost('Die Verbindung ist abgebrochen.')})}
-async function hostRoom(){netReset();NET.host=true;NET.role='host';NET.me=0;
+  c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
+  c.on('error',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
+  c.on('iceStateChanged',st=>{if((st==='failed'||st==='closed')&&NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung ist abgebrochen.')})}
+async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;NET.room=room;
   showView('wait',{title:'Raum erstellen',code:'····',stat:'<span class="spin"></span> Verbinde mit dem Server …'});
   try{await loadPeer()}catch(e){return noPeer()}
   let tries=0;const go=()=>{const code=mkCode(),peer=new Peer('panzerayris-'+code,peerOpts());NET.peer=peer;
-    peer.on('open',()=>{if(NET.peer!==peer)return;NET.code=code;showView('wait',{title:'Dein Raum ist offen',code,stat:'<span class="spin"></span> Warte auf Mitspieler …',sub:'Dein Freund tippt auf „Online spielen“ und gibt diesen Code ein.'})});
+    peer.on('open',()=>{if(NET.peer!==peer)return;NET.code=code;advStart();hostWaiting()});
     peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;if(e.type==='unavailable-id'&&tries++<6){peer.destroy();go()}else if(!NET.on||e.type!=='peer-unavailable')peerErr(e)});
     peer.on('connection',c=>{if(NET.peer!==peer)return;if(NET.conn&&NET.conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
       if(NET.conn)try{NET.conn.close()}catch(e){}setupConn(c)});
     peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})};
   go()}
-async function joinRoom(code){netReset();NET.host=false;NET.role='guest';NET.me=1;NET.code=code;
+async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.me=1;NET.code=code;NET.pw=pw||'';
   showView('wait',{title:'Raum beitreten',code,stat:'<span class="spin"></span> Verbinde …'});
   try{await loadPeer()}catch(e){return noPeer()}
   const peer=new Peer(peerOpts());NET.peer=peer;
@@ -1164,7 +1202,7 @@ function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>
 function netReset(){const c=NET.conn,p=NET.peer;NET.conn=null;NET.peer=null;
   try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  Object.assign(NET,{on:false,host:false,role:null,me:0,inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false});
+  advStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false});
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   $('netpill').hidden=true;document.body.classList.remove('online')}
 function netFail(html){if(NET.on){netLost(html);return}netReset();
@@ -1178,7 +1216,7 @@ function netWatch(){if(!NET.on)return;const now=performance.now(),idle=now-NET.l
   $('netpill').classList.toggle('lag',idle>2500);
   if(now-lastWatch>500){lastWatch=now;$('npt').textContent=idle>2500?'Verbindung hängt …':(NET.ping?NET.ping+' ms':'verbunden')}
   if(idle>15000)netLost('Keine Antwort mehr vom anderen iPad.')}
-function enterOnline(){NET.on=true;demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0],s:-1,n:0};
+function enterOnline(){NET.on=true;if(NET.host)advRoom();demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0],s:-1,n:0};
   ctl.forEach(c=>{c.fid=null;c.jid=null;c.kx=c.ky=0;c.jx=c.hx;c.jy=c.hy});P.forEach(p=>{p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   paused=false;$('pause').textContent='Pause';
   const me=P[NET.me];$('npn').textContent='Du bist '+me.name;$('netpill').style.setProperty('--pc',me.col);$('netpill').hidden=false;document.body.classList.add('online');
@@ -1189,15 +1227,79 @@ function leaveOnline(){if(NET.conn&&NET.conn.open){NET.send({t:'bye'})}setTimeou
 $('nlok').onclick=()=>{$('netlost').hidden=true;netReset();toMenu()};
 addEventListener('pagehide',()=>{if(NET.on)NET.send({t:'bye'})});
 
+
+// ---------- Raumliste (öffentliche MQTT-Broker als schwarzes Brett) ----------
+// Mini-MQTT-Client (3.1.1, QoS 0) über WebSocket – für die Raumliste
+function MQ(url,onMsg,will,onState){const te=new TextEncoder(),td=new TextDecoder();let ws,buf=new Uint8Array(0),pid=1,ping=null,dead=false,subs=[],retry=1000;const self={ok:false,url};
+  const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+  const pkt=(h,body)=>{const l=[];let n=body.length;do{let d=n%128;n=n/128|0;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...body])};
+  const send=p=>{if(ws&&ws.readyState===1)try{ws.send(p)}catch(e){}};
+  function connect(){if(dead)return;try{ws=new WebSocket(url,'mqtt')}catch(e){return later()}ws.binaryType='arraybuffer';
+    ws.onopen=()=>{const id='pa'+Math.random().toString(36).slice(2,12);let fl=2,pl=[...str(id)];
+      if(will){fl|=4|32;pl.push(...str(will.topic),...str(will.msg))}
+      send(pkt(0x10,[...str('MQTT'),4,fl,0,45,...pl]))};
+    ws.onmessage=e=>{const d=new Uint8Array(e.data),nb=new Uint8Array(buf.length+d.length);nb.set(buf);nb.set(d,buf.length);buf=nb;
+      for(;;){if(buf.length<2)break;let m=1,len=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);
+        if(buf.length<i+len)break;const h=buf[0],body=buf.slice(i,i+len);buf=buf.slice(i+len);
+        if((h>>4)===2){self.ok=true;retry=1000;subs.forEach(t=>send(pkt(0x82,[0,pid++&255||1,...str(t),0])));clearInterval(ping);ping=setInterval(()=>send(new Uint8Array([0xC0,0])),30000);onState&&onState()}
+        else if((h>>4)===3){const tl=body[0]<<8|body[1],q=(h>>1)&3,topic=td.decode(body.slice(2,2+tl)),off=2+tl+(q?2:0);try{onMsg(topic,td.decode(body.slice(off)))}catch(e){}}}};
+    ws.onerror=()=>{};ws.onclose=()=>{const was=self.ok;self.ok=false;clearInterval(ping);ws=null;if(was&&onState)onState();later()}}
+  function later(){if(dead)return;setTimeout(connect,retry);retry=Math.min(retry*2,20000)}
+  self.sub=t=>{subs.push(t);if(self.ok)send(pkt(0x82,[0,pid++&255||1,...str(t),0]))};
+  self.pub=(t,msg,ret)=>send(pkt(0x30|(ret?1:0),[...str(t),...te.encode(msg)]));
+  self.close=()=>{dead=true;clearInterval(ping);if(ws){send(new Uint8Array([0xE0,0]));try{ws.close()}catch(e){}}};
+  connect();return self}
+
+const RTOP='panzerayris/v2/rooms/';
+function brokers(){const q=new URLSearchParams(location.search).get('mq');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt']}
+const LOB={br:null,adv:null,rooms:{},iv:null,t0:0};
+const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
+function roomMsg(){const r=NET.room||{};return JSON.stringify({c:NET.code,n:r.name,l:r.pw?1:0,f:NET.conn?1:0,v:NETV,ts:Date.now()})}
+function advStart(){advStop();if(typeof WebSocket==='undefined')return;const top=RTOP+NET.code;
+  LOB.adv=brokers().map(u=>{const c=MQ(u,()=>{},{topic:top,msg:''},()=>{if(c.ok)c.pub(top,roomMsg(),true)});return c});
+  LOB.advIv=setInterval(advRoom,20000)}
+function advRoom(){if(!LOB.adv||!NET.code)return;const m=roomMsg();LOB.adv.forEach(c=>c.ok&&c.pub(RTOP+NET.code,m,true))}
+function advStop(){clearInterval(LOB.advIv);if(!LOB.adv)return;const top=RTOP+NET.code,list=LOB.adv;LOB.adv=null;
+  list.forEach(c=>{if(c.ok)c.pub(top,'',true);setTimeout(()=>c.close(),300)})}
+function onRoom(topic,msg){const code=topic.slice(RTOP.length);if(!/^[A-Z0-9]{4}$/.test(code))return;
+  if(!msg){delete LOB.rooms[code];return renderRooms()}
+  let r;try{r=JSON.parse(msg)}catch(e){return}if(!r||r.c!==code||typeof r.ts!=='number')return;
+  const old=LOB.rooms[code];if(old&&old.ts>r.ts)return;
+  LOB.rooms[code]={c:code,n:cleanName(r.n)||'Raum '+code,l:!!r.l,f:!!r.f,v:r.v,ts:r.ts};renderRooms()}
+function browse(on){
+  if(on&&!LOB.br){LOB.rooms={};LOB.t0=Date.now();if(typeof WebSocket==='undefined')return;
+    LOB.br=brokers().map(u=>{const c=MQ(u,onRoom,null,renderRooms);c.sub(RTOP+'+');return c});LOB.iv=setInterval(renderRooms,2000);renderRooms()}
+  if(!on&&LOB.br){LOB.br.forEach(c=>c.close());LOB.br=null;clearInterval(LOB.iv)}}
+function renderRooms(){if(!LOB.br)return;const now=Date.now(),el=$('rlist'),ok=LOB.br.some(c=>c.ok);
+  const list=Object.values(LOB.rooms).filter(r=>r.ts>now-75000&&r.ts<now+600000&&r.c!==NET.code).sort((a,b)=>a.f-b.f||b.ts-a.ts);
+  const sig=JSON.stringify(list.map(r=>[r.c,r.n,r.l,r.f,r.v]))+ok;if(sig===el.dataset.sig)return;el.dataset.sig=sig;
+  el.innerHTML='';
+  if(!list.length){const d=document.createElement('div');d.className='rempty';
+    d.textContent=ok?'Gerade ist kein Raum offen. Erstelle einen – deine Freunde sehen ihn dann hier!':now-LOB.t0<6000?'Suche offene Räume …':'Die Raumliste ist gerade nicht erreichbar. Mit Code beitreten geht trotzdem.';el.appendChild(d)}
+  list.forEach(r=>{const b=document.createElement('button'),old=r.v!==NETV;b.className='room';b.disabled=r.f||old;
+    b.innerHTML='<span class="ri"><span class="rn"></span><span class="rs"></span></span><b></b>';
+    b.querySelector('.rn').textContent=(r.l?'🔒 ':'🌍 ')+r.n;
+    b.querySelector('.rs').textContent=old?'Andere Spielversion – App neu laden':r.f?'Spiel läuft schon (2/2)':(r.l?'Privat · mit Passwort':'Öffentlich')+' · wartet auf Gegner (1/2)';
+    b.querySelector('b').textContent=r.f?'Voll':'Beitreten';
+    b.onclick=()=>{if(r.l)askPw(r.c,r.n,false);else joinRoom(r.c)};el.appendChild(b)});
+  $('rdot').classList.toggle('off',!ok)}
+function askPw(code,name,wrong){showView('pw');$('pw-t').textContent='🔒 '+(cleanName(name)||'Raum '+code);
+  $('pw-s').textContent=wrong?'❌ Falsches Passwort – versuch es nochmal.':'Dieser Raum ist privat. Frag den Ersteller nach dem Passwort.';$('pw-s').className=wrong?'err':'';
+  const i=$('pw-in');i.value='';i.dataset.code=code;setTimeout(()=>i.focus(),50)}
+function hostWaiting(note){const r=NET.room||{};advRoom();
+  showView('wait',{title:r.name||'Dein Raum',code:NET.code,stat:'<span class="spin"></span> '+(note||'Warte auf Mitspieler …'),
+    sub:(r.pw?'🔒 Privat – Passwort: „'+r.pw+'“. ':'🌍 Öffentlich – jeder sieht deinen Raum in der Liste. ')+'Freunde finden ihn unter „Online spielen“ oder geben den Code ein.'})}
+const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrückter','Goldener','Stiller','Feuriger'],NOUN=['Panzer','Tiger','Toaster','Blitz','Drache','Hai','Igel','Komet','Vulkan','Keks'];
+
 // ---------- Menü ----------
-function showView(v,o){menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;
+function showView(v,o){menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;menuEl.dataset.v=v;browse(v==='online'||v==='create'||v==='pw');if(v==='online'){$('rlist').dataset.sig='';renderRooms()}
   if(v==='main'){$('m-resume').hidden=!localActive}
   if(v==='wait'){o=o||{};$('mw-t').textContent=o.title||'';$('mw-code').textContent=o.code||'';$('mw-code').hidden=!o.code;$('mw-lbl').hidden=!o.code||NET.role==='guest';
     $('mw-s').innerHTML=o.stat||'';$('mw-s').className=o.err?'err':o.ok?'ok':'';$('mw-sub').textContent=o.sub||'';
     $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen'}}
 function showReady(){showView('wait',{title:'Bereit!',code:NET.code,stat:'✅ Türkis ist verbunden!',ok:true});$('mw-ready').hidden=false;
   const c=$('mw-tanks'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);drawSkinAt(x,P[0].sk,0,80,50,2.6,0);drawSkinAt(x,P[1].sk,1,240,50,2.6,Math.PI)}
-function hideMenu(){menuEl.hidden=true}
+function hideMenu(){menuEl.hidden=true;browse(false)}
 function toMenu(){$('netlost').hidden=true;if(NET.on)return;
   if(localActive&&!demo){paused=true;$('pause').textContent='Weiter'}
   else{demo=true;paused=false;newMatch()}
@@ -1210,7 +1312,16 @@ $('m-online').onclick=()=>showView('online');
 $('m-skins').onclick=openSkins;
 $('m-help').onclick=()=>showView('help');
 menuEl.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showView('main'));
-$('m-host').onclick=hostRoom;
+let cPriv=false;
+function setPriv(v){cPriv=v;$('c-pub').classList.toggle('on',!v);$('c-priv').classList.toggle('on',v);$('c-pw').hidden=!v;
+  $('c-hint').textContent=v?'Dein Raum steht mit 🔒 in der Liste. Nur wer das Passwort kennt, kann beitreten.':'Jeder sieht deinen Raum in der Liste und kann sofort beitreten.';if(v)setTimeout(()=>$('c-pw').focus(),50)}
+$('m-host').onclick=()=>{showView('create');$('c-name').value=pick(ADJ)+' '+pick(NOUN);$('c-pw').value='';setPriv(false)};
+$('c-pub').onclick=()=>setPriv(false);$('c-priv').onclick=()=>setPriv(true);
+$('c-go').onclick=()=>{const pw=$('c-pw').value.trim().slice(0,16);if(cPriv&&!pw){$('c-pw').focus();$('c-pw').classList.add('bad');setTimeout(()=>$('c-pw').classList.remove('bad'),600);return}
+  hostRoom({name:cleanName($('c-name').value)||'Panzer-Raum',pw:cPriv?pw:''})};
+$('pw-go').onclick=()=>{const i=$('pw-in'),v=i.value.trim();if(!v){i.focus();return}i.blur();joinRoom(i.dataset.code,v)};
+$('pw-in').addEventListener('keydown',e=>{if(e.key==='Enter')$('pw-go').click()});
+menuEl.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>showView(b.dataset.to));
 const codeIn=$('m-code');
 codeIn.addEventListener('input',()=>{const v=codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/[O]/g,'0').replace(/[I]/g,'1').slice(0,4);codeIn.value=v;$('m-join').disabled=v.length!==4});
 codeIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&codeIn.value.length===4)$('m-join').click()});

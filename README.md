@@ -8,12 +8,13 @@ Panzer-Duell für zwei Spieler – zu zweit an einem iPad oder online mit zwei G
 3. Ab jetzt über das Icon starten. Nach dem ersten Start funktioniert das Spiel auch ohne Internet.
 
 ## Online spielen
-1. Beide öffnen das Spiel und tippen auf **„Online spielen“**.
-2. Einer tippt **„Raum erstellen“** und bekommt einen 4-stelligen Code (spielt Rot).
-3. Der andere gibt den Code ein und tippt **„Beitreten“** (spielt Türkis).
+1. Beide tippen auf **„Online spielen“**.
+2. Einer tippt **„Raum erstellen“**, gibt dem Raum einen Namen und wählt **Öffentlich** oder **Privat (mit Passwort)**. Er spielt Rot.
+3. Der Raum erscheint bei allen anderen automatisch unter **„Offene Räume“**. Antippen → (bei Privat Passwort eingeben) → beitreten. Wer beitritt, spielt Türkis.
 4. Rot tippt **„Los geht's!“**.
 
-Beide Geräte brauchen dafür Internet. Die Verbindung läuft direkt zwischen den Geräten (WebRTC über PeerJS).
+Beide Geräte brauchen Internet. Das Spiel läuft direkt zwischen den Geräten (WebRTC über PeerJS).
+Die Raumliste läuft über öffentliche MQTT-Server (HiveMQ, EMQX, Eclipse) – Raumnamen sind für alle sichtbar, Passwörter nicht.
 
 ## Updates
 Sobald das iPad Internet hat, lädt die App beim Start die neueste Version. Läuft die App schon,
