@@ -65,7 +65,7 @@ html = html.replace('</body>', tail)
 open(os.path.join(root, 'index.html'), 'w', encoding='utf-8').write(html)
 open(os.path.join(root, 'version.txt'), 'w').write(build + '\n')
 
-core = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fonts.css', 'icon-180.png', 'icon-192.png', 'icon-512.png'] + \
+core = ['./', 'index.html', 'manifest.webmanifest', 'fonts/fonts.css', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'peerjs.min.js'] + \
        ['fonts/' + f for f in sorted(os.listdir(os.path.join(root, 'fonts'))) if f.endswith('.woff2')]
 sw = '''// Offline-Speicher fuer Panzer Ayris. Wird von tools/build.py erzeugt.
 const C='qs-__BUILD__',CORE=__CORE__;
