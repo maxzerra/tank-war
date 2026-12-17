@@ -1388,7 +1388,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 </script>
 <div id="upd" hidden style="position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20"><button id="updb" style="background:#ffb27a;box-shadow:0 6px 20px #0008">🔄 Neue Version da – tippen zum Aktualisieren</button></div>
 <script>
-{const BUILD="20261217-093249";
+{const BUILD="20261217-094028";
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const upd=document.getElementById('upd');document.getElementById('updb').onclick=()=>location.reload();
 const check=()=>{if(!navigator.onLine)return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(t&&t.trim()!==BUILD)upd.hidden=false}).catch(()=>{})};
