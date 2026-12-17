@@ -1,6 +1,6 @@
 # Tank War
 
-Panzer-Duell für zwei Spieler – zu zweit an einem iPad oder online mit zwei Geräten. Läuft im Browser und als App, lokal auch offline.
+Panzer-Spiel – zu zweit an einem iPad oder online mit 2 bis 4 Geräten (jeder gegen jeden). Läuft im Browser und als App, lokal auch offline.
 
 ## Auf dem iPad als App installieren
 1. Die Seite in **Safari** öffnen.
@@ -8,12 +8,12 @@ Panzer-Duell für zwei Spieler – zu zweit an einem iPad oder online mit zwei G
 3. Ab jetzt über das Icon starten. Nach dem ersten Start funktioniert das Spiel auch ohne Internet.
 
 ## Online spielen
-1. Beide tippen auf **„Online spielen“**.
+1. Alle tippen auf **„Online spielen“**.
 2. Einer tippt **„Raum erstellen“**, gibt dem Raum einen Namen und wählt **Öffentlich** oder **Privat (mit Passwort)**. Er spielt Rot.
-3. Der Raum erscheint bei allen anderen automatisch unter **„Offene Räume“**. Antippen → (bei Privat Passwort eingeben) → beitreten. Wer beitritt, spielt Türkis.
-4. Rot tippt **„Los geht's!“**.
+3. Der Raum erscheint bei allen anderen automatisch unter **„Offene Räume“**. Antippen → (bei Privat Passwort eingeben) → beitreten. Wer beitritt, spielt Türkis, Gelb oder Lila – bis zu 4 Spieler.
+4. Rot tippt **„Los geht's!“**, sobald alle da sind. Bei 3 Spielern ist das Feld 10×7 statt 9×6 Felder, bei 4 Spielern 12×8.
 
-Beide Geräte brauchen Internet. Das Spiel läuft direkt zwischen den Geräten (WebRTC über PeerJS).
+Alle Geräte brauchen Internet. Das Spiel läuft direkt zwischen den Geräten (WebRTC über PeerJS).
 Die Raumliste läuft über öffentliche MQTT-Server (HiveMQ, EMQX, Eclipse) – Raumnamen sind für alle sichtbar, Passwörter nicht.
 
 ## Updates
