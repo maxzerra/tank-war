@@ -371,6 +371,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <p class="hint" id="tb-s"></p>
   <button class="mb big or ic" id="tb-go" style="--ic:var(--i-play)"><span class="t" id="tb-gt"></span></button>
   <button class="mb ds ic" id="tb-end" style="--ic:var(--i-back)"><span class="t" id="tb-et">Turnier beenden</span></button>
+ </div>
  <div class="mv" data-v="solohub" hidden>
   <h3 class="mh">Solo spielen</h3>
   <button class="mb big gr ic" id="sh-kar" style="--ic:var(--i-cup)"><span class="t">Karriere<small id="sh-ks"></small></span></button>
@@ -3157,7 +3158,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-133602",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-133929",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
