@@ -264,8 +264,9 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <h3 class="mh">Konto</h3>
   <form id="ac-in" class="mvs" novalidate>
    <p class="hint">Mit einem Konto hast du Namen, Level, XP, Siege und Skins auf jedem Gerät. Was du hier schon gesammelt hast, kommt mit.</p>
-   <label class="lbl">E-Mail<input class="fld" id="ac-em" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label>
-   <label class="lbl">Passwort<input class="fld" id="ac-pw" type="password" autocomplete="current-password" placeholder="mindestens 6 Zeichen"></label>
+   <label class="lbl">Benutzername<input class="fld" id="ac-em" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="z. B. max_2012"></label>
+   <label class="lbl">Passwort<input class="fld" id="ac-pw" type="password" maxlength="72" autocomplete="current-password" placeholder="mindestens 6 Zeichen"></label>
+   <p class="hint">Merk dir dein Passwort gut. Es kann nicht zurückgesetzt werden.</p>
    <p class="hint" id="ac-s" role="status"></p>
    <button class="mb big gr ic" id="ac-login" type="submit" style="--ic:var(--i-lock)"><span class="t">Anmelden</span></button>
    <button class="mb ds ic" id="ac-new" type="button" style="--ic:var(--i-plus)">Neues Konto erstellen</button>
@@ -1399,28 +1400,23 @@ const INV=PR.inv,EQ=PR.eq;let XPG=null;
 const clean=v=>String(v||'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,12),NN=p=>p.nick||p.name;
 function myNames(){PALL.forEach((p,i)=>p.nick=i<(SOLO?1:2)?clean(PR.names[i]):'')}myNames();
 function saveSk(){try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}acQ()}
-// ---------- Konto (Supabase): gleicher Fortschritt auf allen Geräten ----------
-// Nur Projekt-URL und öffentlichen anon/publishable key eintragen – niemals den service_role key!
+// ---------- Konto (Supabase): Benutzername + Passwort, gleicher Fortschritt auf allen Geräten ----------
+// Nur Projekt-URL und öffentlichen anon/publishable key eintragen – niemals den service_role/secret key!
+// Server: Tabellen tw_konten/tw_sitzungen ohne direkten Zugriff, nur über die Funktionen tw_neu/tw_login/tw_laden/tw_speichern/tw_abmelden
 const SB_URL='',SB_KEY='';
-const AC={s:null,ok:false,busy:0,err:'',t:0,q:0,bye:0};try{AC.s=JSON.parse(localStorage.getItem('tw-acc'))}catch(e){}
+const AC={s:null,ok:false,busy:0,err:'',t:0,q:0,bye:0};try{AC.s=JSON.parse(localStorage.getItem('tw-acc'));if(AC.s&&!AC.s.t)AC.s=null}catch(e){}
 function acSave(){try{AC.s?localStorage.setItem('tw-acc',JSON.stringify(AC.s)):localStorage.removeItem('tw-acc')}catch(e){}}
-async function sb(path,o={}){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(o.tok)h.Authorization='Bearer '+o.tok;Object.assign(h,o.h);
-  const r=await fetch(SB_URL.replace(/\/+$/,'')+path,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined,keepalive:!!o.ka});
+const acName=v=>String(v||'').trim().toLowerCase();
+async function rpc(fn,b,ka){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(/^eyJ/.test(SB_KEY))h.Authorization='Bearer '+SB_KEY;
+  const r=await fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(b),keepalive:!!ka});
   const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
-  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||'HTTP '+r.status);e.code=j&&(j.error_code||j.code);e.st=r.status;throw e}return j}
-function acSet(j){AC.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000,uid:j.user.id,em:j.user.email};acSave()}
-async function acTok(){if(!AC.s)throw new Error('out');if(Date.now()<AC.s.exp)return AC.s.at;
-  try{acSet(await sb('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:AC.s.rt}}))}
-  catch(e){if(e.st>=400&&e.st<500){AC.s=null;AC.ok=false;acSave();acUI()}throw e}return AC.s.at}
-function acMsg(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
+  if(!r.ok){const e=new Error((j&&(j.message||j.msg||j.error))||'HTTP '+r.status);e.st=r.status;throw e}
+  if(j&&j.err){const e=new Error(j.err);e.code=j.err;throw e}return j}
+function acMsg(e){const c=String(e&&e.code||'');
   if(e instanceof TypeError)return 'Keine Verbindung – bist du online?';
-  if(c==='invalid_credentials'||/invalid login/i.test(m))return 'E-Mail oder Passwort stimmt nicht.';
-  if(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(m))return 'Für diese E-Mail gibt es schon ein Konto. Tippe auf „Anmelden“.';
-  if(c==='weak_password')return 'Das Passwort ist zu schwach. Nimm mindestens 6 Zeichen.';
-  if(c==='email_not_confirmed')return 'Bitte bestätige zuerst den Link in deiner E-Mail.';
-  if(c==='email_address_invalid'||c==='validation_failed')return 'Diese E-Mail wird nicht angenommen.';
-  if(e&&e.st===429||/rate limit/i.test(c+m))return 'Zu viele Versuche. Warte kurz und probier es nochmal.';
-  return 'Das hat nicht geklappt ('+(m||c||'Fehler').slice(0,80)+').'}
+  return {falsch:'Benutzername oder Passwort stimmt nicht.',vergeben:'Diesen Benutzernamen gibt es schon. Nimm einen anderen oder tippe auf „Anmelden“.',
+    name:'Benutzername: 3 bis 16 Zeichen, nur a–z, 0–9 und _.',pw:'Das Passwort braucht 6 bis 72 Zeichen.',gesperrt:'Zu viele falsche Versuche. Warte 5 Minuten.',
+    abgemeldet:'Du wurdest abgemeldet. Bitte melde dich neu an.'}[c]||(e&&e.st===429?'Zu viele Versuche. Warte kurz.':'Das hat nicht geklappt ('+String(e&&e.message||'Fehler').slice(0,80)+').')}
 // Zusammenführen: Skins vereinen, Zahlen = Maximum; Name und Skin-Wahl vom neueren Stand
 function acMerge(d){if(!d||typeof d!=='object')return;
   if(Array.isArray(d.inv))d.inv.forEach(id=>{if(SKM[id]&&!INV.includes(id))INV.push(id)});
@@ -1431,18 +1427,18 @@ function acMerge(d){if(!d||typeof d!=='object')return;
   if(nw&&Array.isArray(d.eq)){d.eq.slice(0,2).forEach((id,i)=>{if(INV.includes(id))EQ[i]=id});PR.u=+d.u}
   if(EQ[0]===EQ[1])EQ[1]=EQ[0]==='std_t'?'std_o':'std_t';
   myNames();if(!NET.on&&!SOLO&&P[0]&&P[1]){P[0].sk=EQ[0];P[1].sk=EQ[1]}try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}}
-async function acPut(ka){// Daten sofort kopieren: beim Abmelden wird das Gerät direkt danach zurückgesetzt
-  if(!AC.s)return;const b={id:AC.s.uid,data:JSON.parse(JSON.stringify({inv:INV,eq:EQ,xp:PR.xp,w:PR.w,m:PR.m,names:PR.names,u:+PR.u||0,solo:PR.solo||null})),updated_at:new Date().toISOString()};
-  await sb('/rest/v1/profiles',{m:'POST',tok:await acTok(),ka,h:{Prefer:'resolution=merge-duplicates,return=minimal'},b});AC.t=Date.now();AC.err=''}
+function acGone(e){if(e&&e.code==='abgemeldet'){AC.s=null;AC.ok=false;acSave()}}
+// Daten sofort kopieren: beim Abmelden wird das Gerät direkt danach zurückgesetzt
+async function acPut(ka){if(!AC.s)return;const d=JSON.parse(JSON.stringify({inv:INV,eq:EQ,xp:PR.xp,w:PR.w,m:PR.m,names:PR.names,u:+PR.u||0,solo:PR.solo||null}));
+  try{await rpc('tw_speichern',{t:AC.s.t,d},ka)}catch(e){acGone(e);throw e}AC.t=Date.now();AC.err=''}
 async function acSync(){if(!AC.s||!SB_URL||AC.busy)return;AC.busy++;acUI();
-  try{const tok=await acTok(),r=await sb('/rest/v1/profiles?select=data&id=eq.'+encodeURIComponent(AC.s.uid),{tok});
-    if(Array.isArray(r)&&r[0])acMerge(r[0].data);await acPut();AC.ok=true}catch(e){AC.err=acMsg(e)}
+  try{const r=await rpc('tw_laden',{t:AC.s.t});acMerge(r&&r.data);await acPut();AC.ok=true}catch(e){acGone(e);AC.err=acMsg(e)}
   AC.busy--;acUI();if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
 function acQ(){if(!AC.s||!AC.ok||!SB_URL)return;clearTimeout(AC.q);AC.q=setTimeout(()=>{AC.q=0;acPut().catch(e=>{AC.err=acMsg(e)}).finally(acUI)},1500)}
 function acUI(){const on=!!AC.s;
-  $('pf-acc').hidden=!SB_URL;$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.em.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
+  $('pf-acc').hidden=!SB_URL;$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.n.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
   $('ac-in').hidden=on;$('ac-on').hidden=!on;$('ac-login').disabled=$('ac-new').disabled=AC.busy>0;
-  if(on){$('ac-who').textContent='Angemeldet als '+AC.s.em;
+  if(on){$('ac-who').textContent='Angemeldet als '+AC.s.n;
     $('ac-st').textContent=AC.busy?'Wird abgeglichen …':AC.err?AC.err:AC.ok?'Alles gespeichert. Name, Level, XP, Siege und Skins sind auf jedem Gerät gleich, auf dem du dich anmeldest.':'Noch nicht abgeglichen.';
     $('ac-out').querySelector('.t').innerHTML=AC.bye?'Wirklich abmelden?<small>Dein Stand bleibt im Konto. Dieses Gerät startet neu.</small>':'Abmelden'}}
 // Platz am Gerät ↔ Spielfigur: lokal 0/1 = Rot/Türkis, online 0 = NET.me, 1 = NET.me2
@@ -1965,23 +1961,24 @@ $('pf-n1').oninput=()=>{$('pf-go').disabled=!clean($('pf-n1').value)};
 $('pf-go').onclick=()=>{const a=clean($('pf-n1').value);if(!a)return;PR.names=[a,clean($('pf-n2').value)];PR.u=Date.now();saveSk();myNames();showView('main')};
 // Konto-Ansicht
 function acSay(t,c){$('ac-s').textContent=t||'';$('ac-s').className='hint'+(c?' '+c:'')}
-async function acLogin(neu){const em=$('ac-em').value.trim(),pw=$('ac-pw').value;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('ac-em').classList.add('bad');setTimeout(()=>$('ac-em').classList.remove('bad'),400);return acSay('Bitte gib eine gültige E-Mail ein.','err')}
-  if(pw.length<6){$('ac-pw').classList.add('bad');setTimeout(()=>$('ac-pw').classList.remove('bad'),400);return acSay('Das Passwort braucht mindestens 6 Zeichen.','err')}
+function acBad(id){$(id).classList.add('bad');setTimeout(()=>$(id).classList.remove('bad'),400)}
+async function acLogin(neu){const n=acName($('ac-em').value),pw=$('ac-pw').value;
+  if(!/^[a-z0-9_]{3,16}$/.test(n)){acBad('ac-em');return acSay('Benutzername: 3 bis 16 Zeichen, nur a–z, 0–9 und _.','err')}
+  if(pw.length<6||pw.length>72){acBad('ac-pw');return acSay('Das Passwort braucht 6 bis 72 Zeichen.','err')}
   AC.busy++;acUI();acSay(neu?'Konto wird erstellt …':'Anmelden …');
-  try{const j=neu?await sb('/auth/v1/signup',{m:'POST',b:{email:em,password:pw}}):await sb('/auth/v1/token?grant_type=password',{m:'POST',b:{email:em,password:pw}});
-    AC.busy--;if(!j||!j.access_token){acUI();return acSay('Fast geschafft: Bitte bestätige den Link in deiner E-Mail und melde dich dann an.','ok')}
-    acSet(j);AC.ok=false;AC.err='';$('ac-pw').value='';acSay('');await acSync()}
+  try{const j=await rpc(neu?'tw_neu':'tw_login',{n,p:pw});AC.busy--;
+    AC.s={t:j.token,n:j.name};acSave();AC.ok=false;AC.err='';$('ac-pw').value='';acSay('');await acSync()}
   catch(e){AC.busy=Math.max(0,AC.busy-1);acUI();acSay(acMsg(e),'err')}}
 $('ac-in').onsubmit=e=>{e.preventDefault();acLogin(false)};
 ['ac-em','ac-pw'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!AC.busy)acLogin(false)}}));
 $('ac-new').onclick=()=>acLogin(true);
+$('ac-em').oninput=e=>{const v=e.target.value,w=v.toLowerCase().replace(/[^a-z0-9_]/g,'');if(v!==w)e.target.value=w};
 $('pf-acc').onclick=()=>showView('konto');
 $('ac-back').onclick=()=>showView('profil');
 $('ac-out').onclick=()=>{if(!AC.bye){AC.bye=1;acUI();setTimeout(()=>{AC.bye=0;acUI()},4000);return}
   AC.bye=0;const s=AC.s;clearTimeout(AC.q);AC.q=0;
   // Letzten Stand sichern, dann abmelden und dieses Gerät zurücksetzen
-  (AC.ok?acPut(true):Promise.resolve()).catch(()=>{}).finally(()=>{if(s)sb('/auth/v1/logout',{m:'POST',tok:s.at,ka:true}).catch(()=>{})});
+  (AC.ok?acPut(true):Promise.resolve()).catch(()=>{}).finally(()=>{if(s)rpc('tw_abmelden',{t:s.t},true).catch(()=>{})});
   AC.s=null;AC.ok=false;AC.err='';acSave();
   INV.splice(0,INV.length,'std_o','anarcho','std_t','camo','shark','gold','galaxy','flame');EQ[0]='anarcho';EQ[1]='std_t';
   Object.assign(PR,{xp:0,w:0,m:0,names:['',''],u:0,solo:null});try{localStorage.removeItem('tw-solo')}catch(e){}if(SOLO)ST=loadSolo();saveSk();myNames();if(!NET.on&&!SOLO){P[0].sk=EQ[0];P[1].sk=EQ[1]}showView('profil')};
@@ -2164,7 +2161,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-102124",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-102556",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
