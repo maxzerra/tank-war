@@ -43,7 +43,7 @@ const box=document.getElementById('inst'),fs=document.getElementById('instfs');l
 document.getElementById('instok').onclick=()=>box.hidden=true;
 if(document.fullscreenEnabled&&!standalone){fs.hidden=false;fs.onclick=()=>{box.hidden=true;document.documentElement.requestFullscreen().catch(()=>{})}}
 const btns=document.querySelector('.btns');
-if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='📲 App';btns.prepend(b);
+if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='App';btns.prepend(b);
   b.onclick=()=>{if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
     document.getElementById('instb').innerHTML=T[key][0];document.getElementById('instn').textContent=T[key][1];box.hidden=false};
   addEventListener('appinstalled',()=>b.remove())}
