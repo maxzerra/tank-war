@@ -197,6 +197,8 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   #rlist{max-height:38vh}
   #mw-tanks{height:64px}
   .sknext{display:none}.skbody{grid-template-columns:170px 1fr}.skprev{margin:2px 0 10px 12px;padding:8px}#skpv{width:150px}#skpn{font-size:16px}#skbars{gap:4px;margin-top:6px}.skodds{display:none}
+  .mv[data-v="create"] .mh,.mv[data-v="create"] .info{display:none}.mv[data-v="create"] .seg button{min-height:46px;flex-direction:row;gap:8px;padding:4px 10px}.mv[data-v="create"] .seg button::before{margin:0;width:18px;height:18px}.mv[data-v="create"] .seg button small{display:none}.mv[data-v="create"] .fld{padding:8px 12px 8px 16px;font-size:16px}
+  #skbars{display:none}.skprev{justify-content:center}
   .mv[data-v="online"] .info{display:none}.mv[data-v="online"] .mh{display:none}.mv[data-v="online"] #rlist{max-height:30vh}.mv[data-v="online"] .rempty{padding:8px 12px}.mv[data-v="online"] .rempty::before{width:34px;height:34px}#o-duo button{min-height:40px}.mv[data-v="online"] .mb.big{min-height:50px}
   #mw-code{font-size:44px;padding:8px 14px 8px calc(14px + .18em)}
 }
@@ -206,6 +208,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   #rot i{font-style:normal;font-size:64px;display:block;animation:rotp 2s ease-in-out infinite}
 }
 @keyframes rotp{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (max-height:700px){.sknext{display:none}}
 @media (prefers-reduced-motion:reduce){.mcard,.skp,.room{animation:none}}
 </style>
 </head>
