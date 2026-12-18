@@ -322,7 +322,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <h3 class="mh" id="sz-t"></h3><p class="hint" id="sz-i"></p>
   <div class="szbar"><b id="sz-lv"></b><small id="sz-x"></small><i><u id="sz-f"></u></i></div>
   <div id="sz-g"></div>
-  <p class="hint">🎁 Kiste = Lootbox, du öffnest sie unter Skins · ✨ Effekt = Spur, Explosionsfarbe oder Siegpose (unter Skins → Effekte) · Goldene Felder gibt es nur in dieser Saison.</p>
+  <p class="hint">🎁 Kiste = Lootbox, du öffnest sie unter Skins · ✨ Effekt = Spur, Explosionsfarbe oder Siegpose (unter Skins → Effekte) · Goldene Felder gibt es nur in dieser Saison. Stufe 1–14 je 200 XP, 15–22 je 300, 23–30 je 400.</p>
   <button class="mb ds ic" id="sz-rank" style="--ic:var(--i-cup)"><span class="t">Saison-Rangliste<small>Wer holt diese Saison die meisten XP?</small></span></button>
   <button class="mb ds ic" data-back style="--ic:var(--i-back)">Zurück</button>
  </div>
@@ -1809,7 +1809,7 @@ function winPanel(){const t=winT,a=ease((t-150)/40);if(a<=0)return;
   {const i=best(ms.wd);if(i>=0&&ms.wd[i]>0)aw.push({k:'wreck',c:'#ffa23a',t:'Abrissbirne',w:who(i),v:ms.wd[i],u:'Wände & Kisten'})}
   {const i=best(ms.pu);if(i>=0)aw.push({k:'pu',c:'#b98cff',t:'Sammler',w:who(i),v:ms.pu[i],u:'Power-ups'})}
   if(!aw.length)aw.push({k:'clean',c:'#7dff9a',t:NP>2?'Sauberes Match':'Sauberes Duell',w:{n:'Keine Eigentore',c:'#ffffffaa'},v:'',u:''});
-  const nA=Math.min(4,aw.length),nQ=XPG&&XPG.n&&XPG.n.length?26:0,nN=nQ+(XPG&&XPG.c?24:0),X=650,PW=470,PH=226+nA*48+nN,Y=Math.max(146,345-PH/2);g.save();g.globalAlpha=a;g.translate((1-a)*40,0);
+  const nA=Math.min(4,aw.length),nQ=XPG&&XPG.n&&XPG.n.length?26:0,nT=XPG&&XPG.t?24:0,nN=nQ+nT+(XPG&&XPG.c?24:0),X=650,PW=470,PH=226+nA*48+nN,Y=Math.max(146,345-PH/2);g.save();g.globalAlpha=a;g.translate((1-a)*40,0);
   g.fillStyle='#00000059';rr(X+4,Y+8,PW,PH,22);g.fill();const pg=g.createLinearGradient(0,Y,0,Y+PH);pg.addColorStop(0,'#1d2233f2');pg.addColorStop(1,'#11141ef2');g.fillStyle=pg;rr(X,Y,PW,PH,22);g.fill();
   g.strokeStyle='#ffffff1f';g.lineWidth=1;g.stroke();g.save();rr(X,Y,PW,PH,22);g.clip();g.fillStyle=matchOver.col;g.fillRect(X,Y,PW,4);g.restore();
   const cx=X+PW/2;g.textAlign='center';g.fillStyle='#ffffff80';g.font='600 11px Rubik, sans-serif';if(g.letterSpacing!==undefined)g.letterSpacing='2px';const tu=TUR&&TUR.cur&&!SOLO&&!NET.on?TUR.cur:null,tr=tu?TUR.R.findIndex(x=>x.includes(tu)):-1,SW2=tu?P.map(p=>p.score|0):ST.w;g.fillText(tu?'TURNIER · '+turRound(tr).toUpperCase():'GESAMT ALLER MATCHES',cx,Y+30);if(g.letterSpacing!==undefined)g.letterSpacing='0px';
@@ -1828,7 +1828,8 @@ function winPanel(){const t=winT,a=ease((t-150)/40);if(a<=0)return;
   // XP-Balken
   if(XPG){const v=lvl(PR.xp),xa=ease((t-215)/40),y=Y+PH-34;g.textAlign='left';
     if(nQ){g.fillStyle='#7dff9a';g.font='600 13px Rubik, sans-serif';g.textAlign='center';const nq=XPG.n.filter(x=>x[0]==='✓').length,ns=XPG.n.filter(x=>x.startsWith('🎯')).length,sb=XPG.n.some(x=>x.startsWith('🎁 Alle')),na=XPG.n.length-nq-ns-sb;let tx=XPG.n.length===1?XPG.n[0]:[nq?'✓ '+nq+(nq>1?' Aufgaben':' Aufgabe')+' geschafft':'',ns?'🎯 '+ns+(ns>1?' Startziele':' Startziel'):'',sb?'🎁 Startziele komplett':'',na?'🏆 '+na+(na>1?' neue Erfolge':' neuer Erfolg'):''].filter(Boolean).join('  ·  ');while(g.measureText(tx).width>PW-40&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,cx,y-28-(XPG.c?24:0));g.textAlign='left'}
-    if(XPG.c){g.fillStyle='#ffd21f';g.font='600 13px Rubik, sans-serif';g.textAlign='center';let tx=XPG.c;while(g.measureText(tx).width>PW-40&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,cx,y-28);g.textAlign='left'}
+    if(XPG.c){g.fillStyle='#ffd21f';g.font='600 13px Rubik, sans-serif';g.textAlign='center';let tx=XPG.c;while(g.measureText(tx).width>PW-40&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,cx,y-28-nT);g.textAlign='left'}
+    if(nT){g.fillStyle='#8fd8ff';g.font='600 13px Rubik, sans-serif';g.textAlign='center';let tx=XPG.t;while(g.measureText(tx).width>PW-40&&tx.length>8)tx=tx.slice(0,-2);g.fillText(tx,cx,y-28);g.textAlign='left'}
     pill(X+22,y-4,62,26,'#ffd21f','#ffffff40');g.fillStyle='#2b211c';g.font='13px Bungee, sans-serif';g.textAlign='center';g.fillText('LV '+v.L,X+53,y+14);
     const bx=X+96,bw=PW-96-110;g.fillStyle='#ffffff14';rr(bx,y+4,bw,10,5);g.fill();const fw=Math.max(10,bw*(XPG.up?1:v.cur/v.need)*xa);const xg=g.createLinearGradient(bx,0,bx+bw,0);xg.addColorStop(0,'#ffb400');xg.addColorStop(1,'#ffe27a');g.fillStyle=xg;rr(bx,y+4,fw,10,5);g.fill();
     g.textAlign='right';g.fillStyle='#ffd21f';g.font='14px Bungee, sans-serif';g.fillText('+'+XPG.xp+' XP',X+PW-24,y+15);
@@ -1891,7 +1892,7 @@ const FXL=[
 ].map(([id,n,r,v,z])=>({id,n,r,v,z:!!z,k:id.slice(0,2)}));
 const FXM=Object.fromEntries(FXL.map(f=>[f.id,f]));
 const FXD={tr:'Zieht beim Fahren eine Spur hinter dir her.',ex:'Färbt deine Explosionen und die Panzer, die du zerstörst.',po:'So feiert dein Panzer im 3D-Siegerbildschirm.'};
-const SZ0=Date.UTC(2026,11,14),SZD=864e5,SZL=28*SZD,SZT=200,SZN=30,SZNAME=['Polarlicht','Komet'],SZSK=['polarlicht','komet'];
+const SZ0=Date.UTC(2026,11,14),SZD=864e5,SZL=28*SZD,SZN=30,SZP=500,SZNAME=['Polarlicht','Komet'],SZSK=['polarlicht','komet'];
 const SZFX=[['tr:ice','ex:gold','tr:aurora','po:spin','ex:polar','po:tanz'],['tr:toxic','ex:neon','tr:komet','po:hop','ex:feuerwerk','po:rakete']];
 const SZBOX={5:1,10:1,15:1,20:1,25:1},SZFXT=[3,7,12,17,22,27];
 
@@ -1976,7 +1977,7 @@ const sideOf=d=>NET.on?(d?NET.me2:NET.me):d,seatOf=s=>NET.on?(s===NET.me?0:s===N
 function equip(d,id){if(!INV.includes(id)||d<0)return;const o=1-d;if(EQ[d]!==id&&typeof sgChk==='function')sgChk('skin');if(EQ[o]===id)EQ[o]=EQ[d];EQ[d]=id;PR.u=Date.now();
   [0,1].forEach(k=>{const p=SOLO&&k?null:P[sideOf(k)];if(p&&p.sk!==EQ[k]){p.sk=EQ[k];if(NET.on)NET.send({t:'sk',id:EQ[k],s:k})}});saveSk()}
 EQ.forEach((id,i)=>{if(!INV.includes(id))EQ[i]=DEFSK[i];P[i].sk=EQ[i]});if(EQ[0]===EQ[1])EQ[1]=EQ[0]==='std_t'?'std_o':'std_t';P[1].sk=EQ[1];saveSk();
-// XP: pro Spieler am Gerät 20 + 10 je gewonnene Runde + 50 für den Match-Sieg
+// XP pro Spieler am Gerät: Sieger 20 + 10 je gewonnene Runde + 50, Verlierer 40 + 5 je gewonnene Runde
 function lvl(x){let L=1;while(x>=L*100){x-=L*100;L++}return{L,cur:x,need:L*100}}
 // Lokal (2 Menschen an einem Gerät): reiner Spaß-Modus. Keine Siege, Aufgaben, Erfolge oder Rangliste, sonst könnte man allein gegen sich selbst farmen.
 // Nur 20 XP für die ersten 5 lokalen Matches am Tag und höchstens 3 Lootboxen am Tag.
@@ -1986,13 +1987,16 @@ function progMatch(w){lbNo=false;if(demo)return;
     if(PR.ld.b>=LOCB)lbNo=true;else PR.ld.b++;saveSk();
     const sn=szGain(PR.xp-x0);saveSk();XPG={xp:PR.xp-x0,up:lvl(PR.xp).L>L0,c:sn[0],n:[PR.ld.n>LOCX?'Lokal: Heute keine XP und Lootbox mehr':lbNo?'Lokal: Heute keine Lootbox mehr':'Lokal zählt nicht für Siege und Aufgaben']};return}
   const mine=SOLO?[0]:NET.on?[NET.me].concat(DU()?[NET.me2]:[]):P.map((p,i)=>i);let xp=0;
-  mine.forEach(i=>{const p=P[i];if(p&&!p.bot)xp+=20+10*(p.score|0)+(ally(p,w)?50:0)});const L0=lvl(PR.xp).L,x0=PR.xp,c0=PR.ce,won=mine.some(i=>P[i]&&!P[i].bot&&ally(P[i],w)),d=dayKey(),fw=won&&PR.fw!==d,rc=[];
+  mine.forEach(i=>{const p=P[i];if(p&&!p.bot)xp+=ally(p,w)?70+10*(p.score|0):40+5*(p.score|0)});const L0=lvl(PR.xp).L,x0=PR.xp,c0=PR.ce,won=mine.some(i=>P[i]&&!P[i].bot&&ally(P[i],w)),d=dayKey(),fw=won&&PR.fw!==d,rc=[];
   // Münzen pro Match (Sieg 30, sonst 10); erster Sieg am Tag zählt doppelt (XP und Münzen)
   let mc=won?MCW:MCL;if(fw){PR.fw=d;xp*=2;mc*=2;rc.push('⭐ Erster Sieg heute ×2')}PR.xp+=xp;PR.ce+=mc;PR.m++;if(won)PR.w++;
   // Trost für Verlierer: jede 3. Niederlage eine kleine Kiste
   if(!won&&++PR.st.lz%3===0){PR.se++;rc.push('🎁 Trostkiste')}
   if(SC)scMatch(w);const n=prMatch(w,mine.filter(i=>P[i]&&!P[i].bot)),sgn=sgChk(NET.on?'on':''),lr=lvRew();n.push(...sgn);rc.push(...szGain(PR.xp-x0));if(lr.k)rc.push('🎁 +'+lr.k+(lr.k>1?' Kisten':' Kiste'));lr.s.forEach(id=>rc.push('🎨 '+SKD(id).n));
-  saveSk();XPG={xp:PR.xp-x0,up:lvl(PR.xp).L>L0,n,c:['🪙 +'+(PR.ce-c0)+' Münzen'].concat(rc).join('  ·  ')}}
+  saveSk();XPG={xp:PR.xp-x0,up:lvl(PR.xp).L>L0,n,c:['🪙 +'+(PR.ce-c0)+' Münzen'].concat(rc).join('  ·  '),t:won?'':lossTip(mine)}}
+// Eine Tipp-Zeile für Verlierer aus der Match-Statistik der eigenen Plätze
+function lossTip(mine){const sd=mine.filter(i=>P[i]&&!P[i].bot).map(i=>P[i].side),sum=a=>sd.reduce((t,i)=>t+(a[i]|0),0),o=sum(ms.own),k=sum(ms.k);
+  return '💡 '+(o>=2?o+' Eigentore – achte auf Abpraller':o===1?'1 Eigentor – Vorsicht, Kugeln prallen zurück':!sum(ms.pu)?'Sammle Power-ups – sie entscheiden oft die Runde':!k?'Kein Treffer – schieß über Bande, um die Ecke':'Knapp! Bleib immer in Bewegung')}
 // ---------- Belohnungen: Münzen, Tagesaufgaben, Erfolge, Statistik (Auswertung nur am Match-Ende aus ms) ----------
 const PRICE=[75,175,400,900,2000],DUPC=[25,60,140,320,700],QXP=60,QC=40,QWX=200,QWC=150,MCW=30,MCL=10;
 // Kisten: ke/ko = große Kisten bekommen/geöffnet, se/so = kleine Kisten (Trost). Getrennt gezählt, damit das Konto per Maximum zusammenführen kann.
@@ -2130,14 +2134,16 @@ function statsUI(){const v=lvl(PR.xp),st=PR.st,nm=clean(PR.names[0]);$('st-t').t
   [...ACH].sort((a,b)=>PR.a.includes(b.id)-PR.a.includes(a.id)).forEach(a=>{const has=PR.a.includes(a.id);$('st-a').append(row(has?' d':' lk',a.t+' – '+a.d,'+'+a.xp+' XP',has?100:0))})}
 
 // ---------- Saison-Pass (4 Wochen, 30 Stufen) und Skin-Effekte (Spur, Explosionsfarbe, Siegpose) ----------
-// Saison n läuft 28 Tage ab Montag 14.12.2026 (UTC). Saison-XP = jede XP, die man im Match bekommt. Stufe je 200 XP, Belohnung wird beim Erreichen sofort gutgeschrieben.
+// Saison n läuft 28 Tage ab Montag 14.12.2026 (UTC). Saison-XP = jede XP, die man im Match bekommt. Stufen werden ab 15 teurer, nach Stufe 30 Prestige mit Kiste. Belohnung wird beim Erreichen sofort gutgeschrieben.
 function szNow(){const d=Date.now()-SZ0,n=Math.max(1,Math.floor(d/SZL)+1),end=SZ0+n*SZL,into=d-(n-1)*SZL;
   return{n,set:(n-1)%SZNAME.length,end,days:Math.max(1,Math.ceil((end-Date.now())/SZD)),wk:Math.min(4,Math.max(1,Math.floor(into/(7*SZD))+1))}}
-const szTier=x=>Math.min(SZN,Math.floor((+x||0)/SZT));
+// Stufe k kostet 200 XP (1–14), 300 XP (15–22), 400 XP (23–30). Danach Prestige: je 500 XP eine Kiste.
+const SZC=[0];for(let k=1;k<=SZN;k++)SZC[k]=SZC[k-1]+(k<15?200:k<23?300:400);
+const szTier=x=>{x=+x||0;let k=0;while(k<SZN&&x>=SZC[k+1])k++;return k},szPres=x=>Math.max(0,Math.floor(((+x||0)-SZC[SZN])/SZP)),szAll=x=>szTier(x)+szPres(x);
 // Belohnung je Stufe: c = Münzen, fx = Effekt, box = Skin-Kiste (Mindest-Seltenheit), sk = Saison-Skin
 function szRew(k,set){if(k===SZN)return{sk:SZSK[set]};if(SZBOX[k])return{box:SZBOX[k]};const i=SZFXT.indexOf(k);if(i>=0)return{fx:SZFX[set][i]};return{c:40+10*Math.floor(k/6)}}
 function szLabel(r){return r.sk?'Saison-Skin '+SKD(r.sk).n:r.box?'Kiste':r.fx?FXM[r.fx].n:'🪙 '+r.c}
-function szFix(){const s=szNow();let z=PR.sz;if(!z||typeof z!=='object'||+z.n!==s.n)z={n:s.n,x:0,c:0};z.x=Math.max(0,+z.x||0);z.c=Math.max(0,Math.min(SZN,+z.c||0));PR.sz=z;
+function szFix(){const s=szNow();let z=PR.sz;if(!z||typeof z!=='object'||+z.n!==s.n)z={n:s.n,x:0,c:0};z.x=Math.max(0,+z.x||0);z.c=Math.max(0,Math.floor(+z.c||0));PR.sz=z;
   let f=PR.fx;if(!f||typeof f!=='object')f={};f.o=Array.isArray(f.o)?[...new Set(f.o.filter(id=>FXM[id]))]:[];
   f.e=[0,1].map(i=>efOk(Array.isArray(f.e)?f.e[i]:null)||['','','']);PR.fx=f}
 function efOk(a){if(!Array.isArray(a))return null;return FXK.map((k,i)=>{const id=String(a[i]||'');return FXM[id]&&FXM[id].k===k?id:''})}
@@ -2147,9 +2153,9 @@ function szGrant(k){const r=szRew(k,szNow().set);
   if(r.sk){if(INV.includes(r.sk)){PR.ce+=500;return 'Saison-Skin (doppelt: +500 Münzen)'}INV.push(r.sk);return 'Saison-Skin '+SKD(r.sk).n+'!'}
   PR.ke=(+PR.ke||0)+1;return '🎁 Kiste (unter Skins öffnen)'}
 // Nach jedem Match: XP-Zuwachs auf die Saison buchen, neue Stufen auszahlen. Gibt höchstens eine Zeile für den Siegbildschirm zurück.
-function szGain(dx){szFix();if(dx<=0)return[];const z=PR.sz;z.x+=dx;const T=szTier(z.x),out=[];while(z.c<T){z.c++;out.push(szGrant(z.c))}
-  if(!out.length)return[];prAch();return['⭐ Saison-Stufe '+T+'/'+SZN]}
-function szMerge(d,nw){const z=d&&d.sz;if(z&&typeof z==='object'&&+z.n===PR.sz.n){PR.sz.x=Math.max(PR.sz.x,+z.x||0);PR.sz.c=Math.max(PR.sz.c,Math.min(SZN,+z.c||0))}
+function szGain(dx){szFix();if(dx<=0)return[];const z=PR.sz;z.x+=dx;const A=szAll(z.x),out=[];while(z.c<A){z.c++;if(z.c<=SZN)out.push(szGrant(z.c));else{PR.ke=(+PR.ke||0)+1;out.push('p')}}
+  if(!out.length)return[];prAch();const pp=szPres(z.x);return[pp?'⭐ Prestige '+pp+' · 🎁 Kiste':'⭐ Saison-Stufe '+szTier(z.x)+'/'+SZN]}
+function szMerge(d,nw){const z=d&&d.sz;if(z&&typeof z==='object'&&+z.n===PR.sz.n){PR.sz.x=Math.max(PR.sz.x,+z.x||0);PR.sz.c=Math.max(PR.sz.c,Math.floor(+z.c||0))}
   const f=d&&d.fx;if(f&&typeof f==='object'){if(Array.isArray(f.o))f.o.forEach(id=>{if(FXM[id]&&!PR.fx.o.includes(id))PR.fx.o.push(id)});
     if(nw&&Array.isArray(f.e))[0,1].forEach(i=>{const e=efOk(f.e[i]);if(e)PR.fx.e[i]=e.map(id=>id&&!PR.fx.o.includes(id)?'':id)})}}
 // Effekte eines Spielers: eigene Plätze am Gerät aus PR, andere vom Host (p.ef), Bots keine
@@ -2159,16 +2165,17 @@ const exCol=(pal,i)=>pal==='rainbow'?'hsl('+(i*47%360)+',95%,60%)':pal[i%pal.len
 function fxEquip(d,id){const f=PR.fx,it=FXM[id];if(!it||!f.o.includes(id))return;const i=FXK.indexOf(it.k);f.e[d][i]=f.e[d][i]===id?'':id;PR.u=Date.now();saveSk();
   if(NET.on)NET.send({t:'ef',e:f.e[d],s:d})}
 // Saison-Ansicht im Menü
-function szUI(){szFix();const s=szNow(),z=PR.sz,T=szTier(z.x),cur=T>=SZN?SZT:z.x-T*SZT;
+function szUI(){szFix();const s=szNow(),z=PR.sz,T=szTier(z.x),pp=szPres(z.x),b0=T>=SZN?SZC[SZN]+pp*SZP:SZC[T],need=T>=SZN?SZP:SZC[T+1]-SZC[T],cur=z.x-b0;
   $('sz-t').textContent='Saison '+s.n+' · '+SZNAME[s.set];$('sz-i').textContent='Woche '+s.wk+' von 4 · noch '+s.days+(s.days===1?' Tag':' Tage')+' · Jede XP zählt';
-  $('sz-lv').textContent='Stufe '+T+' / '+SZN;$('sz-f').style.width=(T>=SZN?100:cur/SZT*100)+'%';$('sz-x').textContent=T>=SZN?'Alle Stufen geschafft!':cur+' / '+SZT+' XP bis Stufe '+(T+1);
+  $('sz-lv').textContent=T>=SZN?'Prestige '+pp:'Stufe '+T+' / '+SZN;$('sz-f').style.width=cur/need*100+'%';$('sz-x').textContent=T>=SZN?cur+' / '+SZP+' XP bis Prestige '+(pp+1)+' (🎁 Kiste)':cur+' / '+need+' XP bis Stufe '+(T+1);
   const gr=$('sz-g');gr.innerHTML='';for(let k=1;k<=SZN;k++){const r=szRew(k,s.set),e=document.createElement('div');e.className='szc'+(k<=z.c?' d':'')+(k===T+1?' cur':'')+(r.sk?' big':'')+(r.fx&&FXM[r.fx].z?' ex':'');
     e.innerHTML='<b></b><span></span>';e.children[0].textContent=k;e.children[1].textContent=r.sk?SKD(r.sk).n:r.box?'🎁 Kiste':r.fx?'✨ '+FXM[r.fx].n:'🪙 '+r.c;
     if(r.sk){const c=document.createElement('canvas');c.width=180;c.height=110;e.insertBefore(c,e.children[1]);drawSkinAt(c.getContext('2d'),r.sk,0,90,55,3.2,-.35,false)}
     if(r.fx||r.box)e.title=szLabel(r);gr.append(e)}
+  {const e=document.createElement('div');e.className='szc big'+(T>=SZN?' cur':'');e.innerHTML='<b></b><span></span>';e.children[0].textContent='Prestige'+(pp?' '+pp:'');e.children[1].textContent='Nach Stufe 30: alle '+SZP+' XP eine 🎁 Kiste';gr.append(e)}
   const c=gr.querySelector('.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'nearest'}),0)}
-function szMain(){szFix();const s=szNow(),T=szTier(PR.sz.x),nx=T<SZN?szRew(T+1,s.set):null;$('m-szt').textContent='Saison '+s.n+' · Stufe '+T+'/'+SZN;
-  $('m-szs').textContent=(nx?'Nächste: '+szLabel(nx):'Saison geschafft')+' · noch '+s.days+' T.'}
+function szMain(){szFix();const s=szNow(),T=szTier(PR.sz.x),nx=T<SZN?szRew(T+1,s.set):null,pp=szPres(PR.sz.x);$('m-szt').textContent='Saison '+s.n+' · '+(T<SZN?'Stufe '+T+'/'+SZN:'Prestige '+pp);
+  $('m-szs').textContent=(nx?'Nächste: '+szLabel(nx):'Nächste: 🎁 Prestige-Kiste')+' · noch '+s.days+' T.'}
 function rollRar(){let r=Math.random()*100;for(let k=0;k<5;k++){r-=RAR[k].w;if(r<0)return k}return 0}
 function rollFor(side){const k=rollRar(),pool=DROP.filter(s=>s.r===k),un=pool.filter(s=>!INV.includes(s.id));return pick(un.length?un:pool)}
 // Vorschau auf beliebigem Canvas
@@ -2890,7 +2897,7 @@ async function rankLoad(){const el=$('rk-list'),me=$('rk-me'),tk=++RKT;rankSeg()
   let j;try{j=await rpc('tw_rangliste',{t:AC.s?AC.s.t:null,o:RKO})}catch(e){if(tk===RKT)el.innerHTML='<div class="rempty"></div>',el.firstChild.textContent=e&&e.st===404?'Die Rangliste ist noch nicht eingerichtet.':acMsg(e);return}
   if(tk!==RKT)return;el.innerHTML='';const top=j&&Array.isArray(j.top)?j.top:[];
   if(!top.length){el.innerHTML='<div class="rempty">Noch niemand auf der Liste. Spiel ein Match mit Konto!</div>'}
-  const sg=r=>(r.w|0)+((r.w|0)===1?' Sieg':' Siege'),val=r=>RKO==='s'?(r.s|0)+' XP':RKO==='w'?sg(r):'Level '+lvl(r.x|0).L,val2=r=>RKO==='s'?'Stufe '+szTier(r.s):RKO==='w'?'Level '+lvl(r.x|0).L:sg(r);
+  const sg=r=>(r.w|0)+((r.w|0)===1?' Sieg':' Siege'),val=r=>RKO==='s'?(r.s|0)+' XP':RKO==='w'?sg(r):'Level '+lvl(r.x|0).L,val2=r=>RKO==='s'?(szPres(r.s)?'Prestige '+szPres(r.s):'Stufe '+szTier(r.s)):RKO==='w'?'Level '+lvl(r.x|0).L:sg(r);
   top.forEach(r=>{const d=document.createElement('div');d.className='rk'+(r.me?' me':'');d.innerHTML='<b></b><span></span><small></small><small></small>';
     d.children[0].textContent=r.p|0;d.children[1].textContent=clean(r.n)||'Spieler';d.children[2].textContent=val(r);d.children[3].textContent=val2(r);el.appendChild(d)});
   const m=j&&j.me;me.textContent=!AC.s?'Melde dich mit einem Konto an, dann kommst du auch auf die Liste.':m?'Dein Platz: '+(m.p|0)+' · '+val(m)+' · '+val2(m):'Spiel ein Match, dann stehst du auch auf der Liste.';
@@ -3219,7 +3226,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-180741",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-181649",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
