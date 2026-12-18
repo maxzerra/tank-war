@@ -87,13 +87,16 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
 #rot{display:none}#hdt{display:none}
 @media (orientation:landscape) and (max-height:520px){
   body{gap:0;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(3px,env(safe-area-inset-bottom))}
-  header{position:fixed;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:auto;z-index:6;flex-direction:column;align-items:center;gap:6px}
-  header h1{display:none}
-  #hdt{display:block;min-height:30px;padding:0 14px;font-size:16px;border-radius:9px;background:#f6ead6d9;box-shadow:0 3px 10px #0006}
-  .btns{display:none;flex-direction:column;align-items:stretch;gap:6px;background:#1b1512f2;padding:8px;border-radius:14px;box-shadow:0 10px 30px #000b}
+  header{position:relative;width:min(100%,calc((100vh - 38px) * 2));width:min(100%,calc((100dvh - 38px) * 2));height:30px;flex-direction:row;align-items:center;gap:6px;z-index:6;margin-bottom:4px}
+  .hl{flex:1;gap:8px;flex-wrap:nowrap}
+  header h1{font-size:15px;margin-right:auto}
+  #netpill{font-size:12px;padding:3px 10px;gap:6px}
+  #netpill i{width:8px;height:8px}
+  #hdt{display:block;min-height:28px;padding:0 12px;font-size:18px;line-height:1;border-radius:9px;letter-spacing:1px}
+  .btns{display:none;position:absolute;top:calc(100% + 4px);right:0;flex-direction:column;align-items:stretch;gap:6px;background:#1b1512f2;padding:8px;border-radius:14px;box-shadow:0 10px 30px #000b}
   body.hdopen .btns{display:flex}
   .btns button{min-height:38px;font-size:15px}
-  canvas{width:min(100%,calc((100vh - 8px) * 2));width:min(100%,calc((100dvh - 8px) * 2));border-radius:10px}
+  canvas{width:min(100%,calc((100vh - 38px) * 2));width:min(100%,calc((100dvh - 38px) * 2));border-radius:10px}
   details.k{display:none}
   #menu,#netlost{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .mcard{width:min(700px,100%);padding:8px 16px 12px;border-radius:18px}
@@ -123,7 +126,7 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
 <div id="rot"><i>📱</i><b>Dreh dein Handy quer</b><span>Tank War spielt man im Querformat.</span></div>
 <header>
   <div class="hl"><h1>Tank War</h1><div id="netpill" hidden><i></i><span id="npn"></span><span id="npt"></span></div></div>
-  <button id="hdt" aria-label="Knöpfe anzeigen">☰</button><div class="btns"><button id="menub">☰ Menü</button><button id="skins">🎨 Skins</button><button id="new">Neues Match</button><button id="pause">Pause</button><button id="snd">Ton: an</button></div>
+  <button id="hdt" aria-label="Knöpfe anzeigen">⋯</button><div class="btns"><button id="menub">☰ Menü</button><button id="skins">🎨 Skins</button><button id="new">Neues Match</button><button id="pause">Pause</button><button id="snd">Ton: an</button></div>
 </header>
 <div id="skm" hidden><div class="skp"><div class="skh"><div id="sktabs"><button>Rot</button><button>Türkis</button></div><span id="skcount"></span><button id="skclose">Fertig</button></div>
 <div class="skodds"><span style="--rc:#b0c3d9">Gewöhnlich 55 %</span><span style="--rc:#4b69ff">Selten 26 %</span><span style="--rc:#8847ff">Episch 12 %</span><span style="--rc:#d32ce6">Mythisch 5,5 %</span><span style="--rc:#ffb400">Legendär 1,5 %</span></div>
@@ -1170,7 +1173,7 @@ function hostSend(){
   const cs=hostConns();if(!cs.length)return;
   if(frame%60===0)NET.send({t:'pi',ts:performance.now()});
   if(!NET.on)return;
-  const live=cs.filter(c=>!(c.dataChannel&&c.dataChannel.bufferedAmount>96000));if(!live.length)return;
+  const live=cs;
   const s={t:'s',rid:NET.rid,
     p:P.map(p=>[r2(p.x),r2(p.y),r2(p.a),p.alive?1:0,p.R,p.shield,p.speed,p.rapid,p.ghost,p.mini,p.frozen,p.rev,p.snail,p.wpn,p.ch,p.mf,p.score,p.sk,p.out|0,p.gone?1:0]),
     b:bullets.map(b=>[r1(b.x),r1(b.y),b.r,b.o.side,(b.std?1:0)|(b.bounced?2:0)|(b.rk?4:0)|(b.ex?8:0)|(b.pot?16:0),Math.min(41,Math.max(0,b.life|0)),b.trail?b.trail.map(r1):0]),
@@ -1183,7 +1186,7 @@ function hostSend(){
   const np=parts.filter(q=>!q._s);if(np.length){s.np=np.map(q=>[r1(q.x),r1(q.y),r2(q.vx),r2(q.vy),q.l|0,q.c,q.z||6]);np.forEach(q=>q._s=1)}
   if(NET.snd.length){s.sd=NET.snd;NET.snd=[]}
   if(NET.sc.length){s.sc=NET.sc;NET.sc=[]}
-  let W=null;live.forEach(c=>{let m=s;if(c.relay){if(frame&1){c._pd=mergeEv(c._pd,s);return}if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;m=Object.assign({},m,{w:W||(W=wallsSer())})}try{c.send(m)}catch(e){}})}
+  let W=null;live.forEach(c=>{let m=s;if((c.relay&&frame&1)||(c.dataChannel&&c.dataChannel.bufferedAmount>8000)){c._pd=mergeEv(c._pd,s);return}if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;m=Object.assign({},m,{w:W||(W=wallsSer())})}try{c.send(m)}catch(e){}})}
 function applyRound(m){if(m.n&&m.n!==NP)setPlayers(m.n);NET.rid=m.rid;theme=THEMES[m.th]||THEMES[0];layout=m.lay;objs=m.ob;tpads=m.tp;jpads=m.jp;paintFloor(m.seed);
   parts=[];bullets=[];P.forEach(p=>{p._lx=null;p.tr=0})}
 function applySnap(s){
@@ -1239,6 +1242,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
     case 'lb':lbRemote(m);break;
     case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}break;
     case 'pi':NET.send({t:'po',ts:m.ts});break;
+    case 'upok':if(!NET.host&&NET.up&&NET.conn&&NET.conn.relay){const r=NET.conn;NET.conn=NET.up;NET.up=null;r.close()}break;
     case 'po':NET.ping=Math.round(performance.now()-m.ts);break;
     case 'bye':netLost((NET.host?'Türkis':'Rot')+' hat das Spiel verlassen.');break;
     case 'full':netFail('Dieser Raum ist schon voll.');break;
@@ -1246,14 +1250,17 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   }}
 function lbRemote(m){lb=Object.assign(lb||{},{side:m.side,ph:'spin',items:m.items.map(id=>SKM[id]||SKD()),res:SKM[m.res]||SKD(),t:0,dur:330,target:m.target,off:0,tick:-1,dup:m.dup,remote:1});beep(220,.15,'square',.06)}
 // ---- Host: Sternnetz, jeder Mitspieler hat eine eigene Verbindung (Sitz 1–3) ----
-function hostConn(c){if(NET.on||Object.keys(NET.cs).length>=3){c.on('open',()=>{try{c.send({t:'full'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});return}
+function hostConn(c){
   let opened=false;c._seat=0;
   const to=setTimeout(()=>{if(!opened){c._gone=1;try{c.close()}catch(e){}}},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);c._last=performance.now()});
+  c.on('open',()=>{opened=true;clearTimeout(to);c._last=performance.now();setTimeout(()=>{if(!c._seat&&!c._gone){c._gone=1;try{c.close()}catch(e){}}},10000)});
   c.on('data',m=>hostMsg(c,m));
   c.on('close',()=>hostGone(c,'Die Verbindung wurde getrennt.'));
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;hostGone(c,'Die Verbindung wurde getrennt.')});
   c.on('iceStateChanged',st=>{if(st==='failed'||st==='closed')hostGone(c,'Die Verbindung ist abgebrochen.')})}
+function hostUp(c,m){const r=NET.rxc&&NET.rxc[m.g];if(c._seat||c.relay||!r||!r._seat||NET.cs[r._seat]!==r)return;const seat=r._seat;
+  Object.assign(c,{_seat:seat,_sk:r._sk,_inp:r._inp,_last:performance.now(),_wref:null,_wlen:-1,_pd:r._pd});NET.cs[seat]=c;
+  try{c.send({t:'upok'})}catch(e){}r._gone=2;r.cl=null;r.close()}
 function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;try{c.close()}catch(e){}},500);
   if(m.v!==NETV){try{c.send({t:'hi',v:NETV})}catch(e){}return bye()}
   if(NET.room&&NET.room.pw&&String(m.pw||'').trim().toLowerCase()!==NET.room.pw.toLowerCase()){try{c.send({t:'deny',r:'pw',n:NET.room.name})}catch(e){}return bye()}
@@ -1263,7 +1270,7 @@ function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;t
   try{c.send({t:'hi',v:NETV,sk:EQ[0],me:seat})}catch(e){}advRoom();hostLobby();lobSend()}
 function lobSend(){if(!NET.on)NET.send({t:'lob',s:[0,...Object.keys(NET.cs).map(Number)]})}
 function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.now();c._last=now;NET.last=now;const s=c._seat,p=s&&NET.on?P[s]:null;
-  if(m.t==='hi')return hostHi(c,m);if(!s)return;
+  if(m.t==='hi')return hostHi(c,m);if(m.t==='up')return hostUp(c,m);if(!s)return;
   switch(m.t){
     case 'i':c._inp=m;break;
     case 'f':if(p)fire(p);break;
@@ -1296,17 +1303,24 @@ function hostLobby(note){const cs=hostConns().filter(c=>c._seat).sort((a,b)=>a._
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='peerjs.min.js';
   sc.onload=()=>window.Peer?res():rej(new Error('nopeer'));sc.onerror=()=>rej(new Error('nopeer'));document.head.appendChild(sc);setTimeout(()=>rej(new Error('nopeer')),9000)})}
 function peerOpts(){const q=new URLSearchParams(location.search).get('peer');
-  if(q){const [h,pt]=q.split(':');return{host:h,port:+pt||9000,path:'/',secure:false,debug:0,config:{iceServers:[]}}}return{debug:0}}
+  if(q){const [h,pt]=q.split(':');return{host:h,port:+pt||9000,path:'/',secure:false,debug:0,config:{iceServers:[]}}}
+  return{debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]}}}
 function mkCode(){let c='';for(let i=0;i<4;i++)c+=CODEABC[Math.random()*CODEABC.length|0];return c}
 function peerErr(e){const t=e&&e.type;
   if(t==='peer-unavailable')return netFail('Raum nicht gefunden. Stimmt der Code? Der andere muss den Raum offen lassen.');
   if(t==='browser-incompatible'||t==='webrtc')return netFail('Dieser Browser kann leider kein Online-Spiel. Probier Safari oder Chrome.');
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return netFail('Keine Verbindung zum Online-Server. Bist du im Internet? (Manche Schul-WLANs blockieren das.)');
   netFail('Online-Fehler: '+(t||e&&e.message||'unbekannt'))}
+function tryUp(c){NET.up=c;const to=setTimeout(()=>{if(NET.up===c){NET.up=null;try{c.close()}catch(e){}}},20000);
+  c.on('open',()=>{clearTimeout(to);if(NET.up===c&&NET.conn&&NET.conn.relay)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}});
+  c.on('data',onMsg);
+  const lost=t=>{if(NET.up===c)NET.up=null;else if(NET.conn===c)netLost(t)};
+  c.on('close',()=>lost('Die Verbindung wurde getrennt.'));c.on('error',e=>{if(!(e&&e.type==='message-too-big'))lost('Die Verbindung wurde getrennt.')});
+  c.on('iceStateChanged',st=>{if(st==='failed'||st==='closed')lost('Die Verbindung ist abgebrochen.')})}
 function setupConn(c){NET.conn=c;let opened=false;
   const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
   const to=setTimeout(()=>{if(opened)return;if(NET.conn!==c){try{c.close()}catch(e){}return}if(!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host){NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
+  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
   c.on('data',onMsg);
   c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
@@ -1331,18 +1345,18 @@ async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.
   let rel=null,pun=false;
   const useRelay=()=>{if(rel||NET.att!==tok||NET.hiOk||NET.on||(NET.conn&&NET.conn.open))return;st('Direkte Verbindung blockiert – nehme die Umleitung …');
     rel=guestRelay(code,r=>{if(NET.att!==tok||NET.hiOk||NET.on||(NET.conn&&NET.conn.open)){r.close();return}
-      const old=NET.conn;NET.conn=null;try{old&&old.close()}catch(e){}setupConn(r);r.emit('open')});
+      NET.up=NET.conn||null;setupConn(r);r.emit('open')});
     setTimeout(()=>{if(NET.att===tok&&!NET.hiOk&&!NET.on&&!rel.cl&&pun)netFail('Raum nicht gefunden. Stimmt der Code? Der andere muss den Raum offen lassen.')},8000)};
   NET.relKill=()=>{if(rel&&!rel.cl)rel.close()};
   setTimeout(useRelay,7000);
   const peer=new Peer(peerOpts());NET.peer=peer;
-  peer.on('open',()=>{if(NET.peer!==peer||NET.conn||NET.on)return;st('Verbinde mit dem Raum …');setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
+  peer.on('open',()=>{if(NET.peer!==peer)return;if(NET.conn&&NET.conn.relay&&!NET.up){tryUp(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}));return}if(NET.conn||NET.on)return;st('Verbinde mit dem Raum …');setupConn(peer.connect('tankwar-'+code,{reliable:true,serialization:'json'}))});
   peer.on('error',e=>{if(NET.peer!==peer||NET.on)return;
     if(typeof WebSocket!=='undefined'&&/^(peer-unavailable|network|server-error|socket-error|socket-closed)$/.test(e.type)){if(e.type==='peer-unavailable')pun=true;useRelay();return}
     peerErr(e)});
   peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed&&!NET.on)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})}
 function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/tank-war</b>',true)}
-function closeAll(){if(NET.relKill){NET.relKill();NET.relKill=null}const c=NET.conn,cs=Object.values(NET.cs);NET.conn=null;NET.cs={};
+function closeAll(){if(NET.up){try{NET.up.close()}catch(e){}NET.up=null}if(NET.relKill){NET.relKill();NET.relKill=null}const c=NET.conn,cs=Object.values(NET.cs);NET.conn=null;NET.cs={};
   try{c&&c.close()}catch(e){}cs.forEach(x=>{x._gone=2;try{x.close()}catch(e){}})}
 function netReset(){const p=NET.peer;closeAll();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
@@ -1402,7 +1416,7 @@ function MQ(url,onMsg,will,onState){const te=new TextEncoder(),td=new TextDecode
 
 // ---------- Umleitung: Spieldaten über die MQTT-Broker, wenn die Direktverbindung blockiert ist ----------
 const XTOP='tankwar/v1/x/';
-function relayConn(code,gid,host){const h={};const c={open:false,relay:true,closed:false,peer:'relay-'+gid,cl:null,
+function relayConn(code,gid,host){const h={};const c={open:false,relay:true,closed:false,peer:'relay-'+gid,gid,cl:null,
   on(e,f){(h[e]=h[e]||[]).push(f);return c},emit(e,a){(h[e]||[]).slice().forEach(f=>{try{f(a)}catch(x){}})},
   top(){return host?XTOP+code+'/g/'+gid:XTOP+code+'/h'},
   send(m){if(c.open&&c.cl&&c.cl.ok)c.cl.pub(c.top(),JSON.stringify({g:gid,k:'d',m}))},
