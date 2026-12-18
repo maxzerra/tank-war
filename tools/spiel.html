@@ -717,6 +717,7 @@ function newRound(){
   {const top=Math.max(...P.map(p=>p.score));P.forEach(t=>{if(t.alive&&top-t.score>=3){t.shield=900;floats.push({x:t.x,y:t.y-26,t:'Comeback-Schild 15 s!',l:90,c:'#4aa8ff'})}})}
   if(M.has('potato')){pot=pick(P.filter(p=>p.alive));potT=POTT;P.forEach(p=>p.cd=60)}
   startT=0;if(NET.host&&NET.on)sendRound();
+  if(SOLO&&rnd===1)P.forEach(p=>{if(p.bot&&CHR[p.bot.ch])floats.push({x:Math.max(FX+90,Math.min(FX+FW-90,p.x)),y:Math.max(40,p.y-30),t:CHR[p.bot.ch].i+' '+CHR[p.bot.ch].n,l:150,c:p.col})});
   const parts2=[WR?'Nur '+WRN[WR]:null,...[...M].map(k=>MODS[k])].filter(Boolean);
   const gm={team:'TEAM BLAU GEGEN ORANGE!',hill:'HALTE DEN HÜGEL!',flag:'HOL DIE FLAGGE!'}[MODE];
   msg=pot?'HEISSE KARTOFFEL! '+NN(pot)+' hat sie':parts2.length?parts2.join(' + ')+'!':gm||'LOS!';if(gm&&!parts2.length)parts2.push(gm);msgT=parts2.length?100:35;beep(1046,.15);
@@ -935,7 +936,7 @@ function step(){
         for(let i=0;i<25;i++)parts.push({x:p.x,y:p.y,vx:(R()-.5)*4,vy:-R()*5,l:30+R()*20,c:i%2?'#ff7a1a':'#ffd21f',z:4});kill(p,null);if(!p.alive)continue}}
     p.R=p.mini?9:TR;
     if(p.frozen){p.frozen--;if(p.frozen===0)floats.push({x:p.x,y:p.y-20,t:'aufgetaut',l:30,c:'#9be7ff'});pushOut(p);continue}
-    const SP=TSPD*(p.speed?1.75:1)*(p.mini?1.15:1)*(M.has('turbo')?1.35:1)*(p.snail?.5:1)*(pot===p?1.12:1)*(FLG&&FLG.c===p?.88:1),TU=TURN*(p.speed?1.4:1);
+    const SP=TSPD*(p.speed?1.75:1)*(p.mini?1.15:1)*(M.has('turbo')?1.35:1)*(p.snail?.5:1)*(pot===p?1.12:1)*(FLG&&FLG.c===p?.88:1)*(p.bot&&p.bot.ch==='ra'?1.18:1),TU=TURN*(p.speed?1.4:1);
     if(p.magnet){for(const u of pups){const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy);if(d<260&&d>2){u.x+=dx/d*3;u.y+=dy/d*3}}
       for(const b of bullets){if(b.o===p||b.pot)continue;const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy);if(d<95&&d>1){const sp=Math.hypot(b.vx,b.vy);b.vx+=dx/d*.5;b.vy+=dy/d*.5;const s2=Math.hypot(b.vx,b.vy)||1;b.vx*=sp/s2;b.vy*=sp/s2}}}
     for(const u of pups)if((u.x-p.x)**2+(u.y-p.y)**2<(p.R+14)**2){u.dead=1;applyPU(p,u.k);ms.pu[p.side]++}
@@ -1398,6 +1399,7 @@ function drawMulti(){const me=P[NET.me]||P[0],x1=CW-SW;
     g.textAlign='left';g.fillStyle='#fff';g.fillText(fitTxt(p.gone?NN(p)+' (weg)':NN(p),SW-80,13,9),32,y+22);
     g.textAlign='right';g.font='22px Bungee, sans-serif';g.fillText(p.score,SW-12,y+25);
     for(let k=0;k<WINS;k++){g.fillStyle=k<p.score?'#ffd21f':'#ffffff30';g.beginPath();g.arc(20+k*13,y+42,4,0,7);g.fill()}
+    if(p.bot&&CHR[p.bot.ch]){g.font='15px sans-serif';g.textAlign='right';g.fillStyle='#fff';g.fillText(CHR[p.bot.ch].i,SW-12,y+48)}
     if(king(p))crown(SW-30,y+44,.8);g.globalAlpha=1});
   g.textAlign='center';
   const jc=MULTI?ctl[0]:ctl[NET.me],f=MULTI?ctl[1]:jc;joyDraw(jc,me.col);g.textAlign='center';
@@ -1481,6 +1483,9 @@ function draw(){
   
   if(MULTI||MODE==='team')P.forEach(p=>{if(!p.alive)return;g.strokeStyle=MODE==='team'?TEAMC[team(p)]:p.col;g.lineWidth=4;g.globalAlpha=.9;g.beginPath();g.arc(p.x,p.y,p.R+9,0,7);g.stroke();g.globalAlpha=1;
     if(p.side===NET.me||p.side===NET.me2){const y=p.y-p.R-17+Math.sin(frame*.15)*2;g.fillStyle='#fff';g.strokeStyle='#2b211c';g.lineWidth=2;g.beginPath();g.moveTo(p.x-8,y-9);g.lineTo(p.x+8,y-9);g.lineTo(p.x,y);g.closePath();g.fill();g.stroke()}});
+  P.forEach(p=>{const A=p.bai;if(!p.alive||!p.bot||p.bot.ch!=='sn'||!A||A.aim==null||!A.hold)return;const ca=Math.cos(p.a),sa=Math.sin(p.a);let d=24;
+    while(d<700&&!hitWall(p.x+ca*d,p.y+sa*d,1))d+=6;g.save();g.globalAlpha=.75;g.strokeStyle=p.col;g.lineWidth=2;g.setLineDash([8,5]);g.beginPath();g.moveTo(p.x+ca*24,p.y+sa*24);g.lineTo(p.x+ca*d,p.y+sa*d);g.stroke();
+    g.fillStyle=p.col;g.beginPath();g.arc(p.x+ca*d,p.y+sa*d,3,0,7);g.fill();g.restore()});
   P.forEach(p=>p.alive&&drawTank(p));
   if(FLG)drawFlag(FLG.c?FLG.c.x+10:FLG.x,FLG.c?FLG.c.y-14:FLG.y,FLG.c?.8:1);
   pups.forEach(drawPup);
@@ -2923,6 +2928,16 @@ $('m-snd').onclick=()=>sndSet(!sound,music);$('m-mus').onclick=()=>sndSet(sound,
 const BOTL=[{re:26,err:.2,lead:.3,dodge:.3,bank:0,pu:200,tol:.16,hold:240,safe:0},
             {re:13,err:.09,lead:.75,dodge:.7,bank:8,pu:340,tol:.1,hold:320,safe:1},
             {re:6,err:.03,lead:1,dodge:.95,bank:20,pu:500,tol:.06,hold:420,safe:1}];
+// Bot-Charaktere: verändern Stärke-Werte und Fahrverhalten. sn hält Abstand und zielt lange (Laser), ra stürmt los und schießt im Fahren,
+// sa holt jedes Power-up auf dem Feld, fe flieht, wenn man ihm nahe kommt, und wehrt sich erst in der Ecke. Wird nur im Solo vergeben (startSolo)
+const CHR={sn:{n:'Scharfschütze',i:'🎯'},ra:{n:'Rammer',i:'💥'},sa:{n:'Sammler',i:'🧲'},fe:{n:'Feigling',i:'🐔'}};
+function chrL(L,ch){const o=Object.assign({},L,{ch});if(!CHR[ch])return o;
+  if(ch==='sn'){o.err*=.5;o.tol=Math.max(.04,o.tol*.6);o.bank=Math.round(o.bank*1.5);o.hold=9999;o.pu*=.5}
+  else if(ch==='ra'){o.hold=0;o.err*=1.15;o.tol*=1.6;o.re=Math.max(4,Math.round(o.re*.8));o.pu*=.3;o.bank=0}
+  else if(ch==='sa')o.pu=2000;
+  else{o.dodge=Math.min(.98,o.dodge+.05);o.hold=9999;o.bank=Math.round(o.bank*1.3)}
+  return o}
+function botSay(p,A,t){if(frame<(A.say||0))return;A.say=frame+360;if(R()<.6)floats.push({x:p.x,y:p.y-30,t,l:70,c:p.col})}
 let soloN=1,soloL=1,nav={};try{const c=JSON.parse(localStorage.getItem('tw-solo-cfg'));if(c){soloN=Math.min(3,Math.max(1,c.n|0));soloL=Math.min(2,Math.max(0,c.l|0))}}catch(e){}
 // Solo-Statistik liegt im Fortschritt (tw-prog → PR.solo), damit sie mit dem Konto mitwandert; alter Schlüssel tw-solo wird einmal übernommen
 function loadSolo(){let o=PR.solo;if(!o)try{o=JSON.parse(localStorage.getItem('tw-solo'))}catch(e){}o=o&&typeof o==='object'?o:{s:-1,n:0};o.w=[0,1,2,3].map(i=>o.w&&o.w[i]||0);return o}
@@ -3004,15 +3019,25 @@ function botThink(p,L,A){A.aim=null;A.wp=null;A.hold=0;
     else if(p.wpn&&['frost','tele','hail','mine'].includes(p.wpn)){if(p.wpn!=='hail'||Math.hypot(tgt.x-p.x,tgt.y-p.y)<220)A.free=1}
     else{for(const q of [tgt,...foes.filter(q=>q!==tgt)]){const a=leadAng(p,q,L.lead);if(simShot(p,a,q,L.lead)>0){A.aim=a;A.tq=q;break}}
       if(A.aim==null&&L.bank&&!pot){const o=R()*7;for(let i=0;i<L.bank;i++){const a=o+i/L.bank*Math.PI*2;if(simShot(p,a,tgt,L.lead)>0){A.aim=a;A.tq=tgt;break}}}
-      if(A.aim!=null){A.aim+=(R()*2-1)*L.err;A.hold=stay||!fc&&(Math.hypot(tgt.x-p.x,tgt.y-p.y)<L.hold||!clear(p.x,p.y,tgt.x,tgt.y,2))}}}
+      if(A.aim!=null){A.aim+=(R()*2-1)*L.err;A.hold=L.ch==='ra'?0:stay||!fc&&(Math.hypot(tgt.x-p.x,tgt.y-p.y)<L.hold||!clear(p.x,p.y,tgt.x,tgt.y,2))}}}
   if(stay)return;
+  // Charakter: Feigling und Scharfschütze weichen zurück, wenn der Gegner zu nah ist (in der Ecke wird gekämpft)
+  let fl=-1;const td=tgt?Math.hypot(tgt.x-p.x,tgt.y-p.y):1e9;
+  if(!og&&tgt&&!pot&&(L.ch==='fe'&&td<230||L.ch==='sn'&&td<180)){const D=bfs(cellOf(tgt.x,tgt.y)).d;let bv=D[me];
+    for(let i=0;i<B.d.length;i++)if(B.d[i]>0&&B.d[i]<=4&&D[i]>bv){bv=D[i];fl=i}
+    if(fl>=0&&td>(L.ch==='fe'?90:0)&&(L.ch==='fe'||A.aim==null)){A.aim=null;if(L.ch==='fe')botSay(p,A,'Hilfe!')}else fl=-1}
+  if(L.ch==='ra'&&A.aim!=null&&td<300)botSay(p,A,'Angriff!');
   // Wohin fahren: Kartoffel meiden, Power-ups einsammeln, sonst zum Gegner
   let goal=-1,end=null;
-  if(og){const u=fc?null:pups.find(u=>Math.hypot(u.x-p.x,u.y-p.y)<110&&B.d[cellOf(u.x,u.y)]>=0),e=u?[u.x,u.y]:og;goal=cellOf(e[0],e[1]);end=e}
+  if(og){const u=fc?null:pups.find(u=>Math.hypot(u.x-p.x,u.y-p.y)<(L.ch==='sa'?300:110)&&B.d[cellOf(u.x,u.y)]>=0),e=u?[u.x,u.y]:og;goal=cellOf(e[0],e[1]);end=e}
   else if(!tgt)return;
+  else if(fl>=0)goal=fl;
   else if(pot&&pot!==p){const D=bfs(cellOf(pot.x,pot.y)).d;let bv=-1;for(let i=0;i<B.d.length;i++)if(B.d[i]>=0&&B.d[i]<=3&&D[i]>bv){bv=D[i];goal=i}}
   else{const u=pot?null:pups.filter(u=>Math.hypot(u.x-p.x,u.y-p.y)<L.pu&&B.d[cellOf(u.x,u.y)]>=0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
-    if(u){goal=cellOf(u.x,u.y);end=[u.x,u.y]}else{goal=cellOf(tgt.x,tgt.y);end=[tgt.x,tgt.y]}}
+    if(u){goal=cellOf(u.x,u.y);end=[u.x,u.y];if(L.ch==='sa'&&Math.hypot(u.x-p.x,u.y-p.y)>120){if(td>260)A.aim=null;if(Math.hypot(u.x-p.x,u.y-p.y)>250)botSay(p,A,'Meins!')}}
+    else if(L.ch==='sn'){let bd=99;for(let i=0;i<B.d.length;i++){if(B.d[i]<0||B.d[i]>6||B.d[i]>=bd)continue;const[x,y]=cellXY(i),d=Math.hypot(tgt.x-x,tgt.y-y);
+      if(d>280&&d<540&&clear(x,y,tgt.x,tgt.y,2)){bd=B.d[i];goal=i}}if(goal<0){goal=cellOf(tgt.x,tgt.y);end=[tgt.x,tgt.y]}else if(goal===me)return}
+    else{goal=cellOf(tgt.x,tgt.y);end=[tgt.x,tgt.y]}}
   if(goal<0)return;if(B.d[goal]<0)B=bfs(me);if(B.d[goal]<0)return;
   const path=[];for(let i=goal;i!==me&&i>=0;i=B.pr[i])path.unshift(cellXY(i));if(end)path.push(end);
   A.wp=path[0]||null;for(let i=Math.min(2,path.length-1);i>0;i--)if(clear(p.x,p.y,path[i][0],path[i][1],p.R-2)){A.wp=path[i];break}
@@ -3034,8 +3059,8 @@ function botAI(){if(NEWB&&!NEWB.go&&!startT&&P[0]&&(++NEWB.t>600||Math.hypot(P[0
     if(A.free&&!p.cd){A.free=0;if(p.wpn||!L.safe)fire(p)}}}
 // c = Karriere-Stufe oder Wochen-Challenge: {k,m,x,b:[[Name,Skin],…],mods,seed}; ohne c freies Spiel mit den Menü-Einstellungen
 function startSolo(c){if(NET.on)return;if(TUR)TUR.cur=null;endSolo();c=c&&c.b?c:null;MODE=c?c.m||'dm':GMP.s;NET.me=0;NET.me2=-1;SOLO=1;SC=c;if(SC)SC.f=0;ST=loadSolo();setPlayers(MODE==='team'?4:1+(c?c.b.length:soloN));
-  demo=false;localActive=true;paused=false;$('pause').textContent='Pause';ctl.forEach(c=>{c.fid=null;c.jid=null});const BL=c?botL(c.x):BOTL[soloL];
-  P.forEach((p,i)=>{p.bot=i?BL:null;p.bai=null;p.sk=i?(c?c.b[i-1][1]:DEFSK[i]):EQ[0];p.ta=null;p.mag=0;p.nick=i?(c?c.b[i-1][0]:MODE==='team'&&i===1?'Partner':['Bot Blitz','Bot Rost','Bot Kralle'][i-1]):clean(PR.names[0])});newMatch();hideMenu()}
+  demo=false;localActive=true;paused=false;$('pause').textContent='Pause';ctl.forEach(c=>{c.fid=null;c.jid=null});const BL=c?botL(c.x):BOTL[soloL],CK=Object.keys(CHR).sort(()=>Math.random()-.5);
+  P.forEach((p,i)=>{p.bot=i?chrL(BL,c?c.b[i-1][2]:CK[i-1]):null;p.bai=null;p.sk=i?(c?c.b[i-1][1]:DEFSK[i]):EQ[0];p.ta=null;p.mag=0;p.nick=i?(c?c.b[i-1][0]:MODE==='team'&&i===1?'Partner':['Bot Blitz','Bot Rost','Bot Kralle'][i-1]):clean(PR.names[0])});newMatch();hideMenu()}
 function endSolo(){SC=null;NEWB=null;R=Math.random;if(!SOLO&&MODE==='dm'&&!PALL.some(p=>p.bot))return;SOLO=0;MODE='dm';NET.me=0;NET.me2=-1;ST=loadS();PALL.forEach(p=>{p.bot=null;p.bai=null});setPlayers(2);P.forEach((p,i)=>p.sk=EQ[i]);myNames()}
 function soloSeg(){$('s-n').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===soloN));$('s-l').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.l===soloL));
   try{localStorage.setItem('tw-solo-cfg',JSON.stringify({n:soloN,l:soloL}))}catch(e){}}
@@ -3048,21 +3073,21 @@ let SC=null;
 function botL(x){x=Math.max(0,Math.min(2.4,x));const i=x<1?0:1,f=x-i,a=BOTL[i],b=BOTL[i+1],o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*f;
   o.re=Math.max(4,Math.round(o.re));o.err=Math.max(.015,o.err);o.lead=Math.min(1,o.lead);o.dodge=Math.min(.98,o.dodge);o.tol=Math.max(.05,o.tol);o.bank=Math.round(o.bank);o.safe=x>=.5?1:0;return o}
 const KAR=[
- {x:0,b:[['Rekrut Rudi','sand']]},{x:.25,b:[['Kiesel-Karl','oliv']]},{x:.45,b:[['Matsch-Mia','camo']]},{x:.6,b:[['Ziegel-Zora','ziegel']],mods:['crumble']},
- {x:.5,b:[['Marine-Max','marine'],['Minze-Moni','minze']]},{x:.8,b:[['Hai-Hanna','shark']],mods:['rico']},
- {m:'team',x:.8,b:[['Partner Pia','std_t'],['Wüsten-Willi','wtarn'],['Digi-Dirk','digi']]},{m:'hill',x:.9,b:[['Tiger-Tom','tiger']]},
- {x:.9,b:[['Polizei-Paul','polizei'],['Schach-Sami','schach']]},{x:1.3,b:[['Gold-Greta','gold']],boss:1},
- {m:'flag',x:1.1,b:[['Neon-Nika','neon']]},{x:1.2,b:[['Eis-Elsa','eis']],mods:['ice']},
- {x:1,b:[['Karbon-Kai','karbon'],['Flammen-Fred','flame'],['Galaxie-Gabi','galaxy']]},{x:1.4,b:[['Toxi-Tess','toxic']],mods:['fastb']},
- {x:1.7,b:[['Lava-Leo','lava']],boss:1,mods:['lava']},{m:'team',x:1.5,b:[['Partner Pia','std_t'],['Matrix-Mo','matrix'],['Holo-Hedi','holo']]},
- {m:'hill',x:1.6,b:[['Regenbogen','regenbogen'],['Diamant-Dana','diamant']]},{x:1.8,b:[['Schatten-Sid','schatten']],mods:['turbo']},
- {m:'flag',x:1.8,b:[['Gewitter-Gil','gewitter'],['Sonnenkönig','sonne']]},{x:2.1,b:[['Drache Drako','drache'],['Loch-Lotte','loch']],boss:1}];
+ {x:0,b:[['Rekrut Rudi','sand','fe']]},{x:.25,b:[['Kiesel-Karl','oliv','ra']]},{x:.45,b:[['Matsch-Mia','camo','sa']]},{x:.6,b:[['Ziegel-Zora','ziegel','sn']],mods:['crumble']},
+ {x:.5,b:[['Marine-Max','marine','ra'],['Minze-Moni','minze','sa']]},{x:.8,b:[['Hai-Hanna','shark','sn']],mods:['rico']},
+ {m:'team',x:.8,b:[['Partner Pia','std_t','sa'],['Wüsten-Willi','wtarn','ra'],['Digi-Dirk','digi','sn']]},{m:'hill',x:.9,b:[['Tiger-Tom','tiger','ra']]},
+ {x:.9,b:[['Polizei-Paul','polizei','sn'],['Schach-Sami','schach','fe']]},{x:1.3,b:[['Gold-Greta','gold','sa']],boss:1},
+ {m:'flag',x:1.1,b:[['Neon-Nika','neon','ra']]},{x:1.2,b:[['Eis-Elsa','eis','sn']],mods:['ice']},
+ {x:1,b:[['Karbon-Kai','karbon','sn'],['Flammen-Fred','flame','ra'],['Galaxie-Gabi','galaxy','sa']]},{x:1.4,b:[['Toxi-Tess','toxic','fe']],mods:['fastb']},
+ {x:1.7,b:[['Lava-Leo','lava','ra']],boss:1,mods:['lava']},{m:'team',x:1.5,b:[['Partner Pia','std_t','sa'],['Matrix-Mo','matrix','sn'],['Holo-Hedi','holo','fe']]},
+ {m:'hill',x:1.6,b:[['Regenbogen','regenbogen','sa'],['Diamant-Dana','diamant','ra']]},{x:1.8,b:[['Schatten-Sid','schatten','fe']],mods:['turbo']},
+ {m:'flag',x:1.8,b:[['Gewitter-Gil','gewitter','ra'],['Sonnenkönig','sonne','sn']]},{x:2.1,b:[['Drache Drako','drache','ra'],['Loch-Lotte','loch','sn']],boss:1}];
 const KSC=20,KBOSS=150,stars=n=>'★'.repeat(n)+' '+n+'/3',krSum=()=>PR.kr.reduce((a,b)=>a+b,0),krNext=()=>{const i=PR.kr.findIndex(v=>!v);return i<0?KAR.length-1:i};
 function krUI(){const g=$('kr-grid');g.innerHTML='';const nx=krNext();$('kr-s').textContent='★ '+krSum()+' von '+KAR.length*3+' Sternen · Neue Sterne bringen je '+KSC+' Münzen, ein Boss beim ersten Sieg '+KBOSS+'.';
   KAR.forEach((k,i)=>{const b=document.createElement('button'),open=i===0||PR.kr[i-1]>0,st=PR.kr[i]|0;b.className='kr'+(k.boss?' boss':'')+(i===nx&&!st?' nx':'');b.disabled=!open;
     const en=k.m==='team'?k.b.slice(1):k.b,sub=[k.m?GMS[k.m]:'',en.length>1?'+'+(en.length-1)+' Bot':''].filter(Boolean).join(' · ');
-    b.innerHTML='<span></span><small></small><em></em><i></i>';b.children[0].textContent=open?i+1:'🔒';b.children[1].textContent=en[0][0];b.children[2].textContent=sub||'Duell';
-    b.children[3].innerHTML='★'.repeat(st)+'<u>'+'★'.repeat(3-st)+'</u>';b.title=k.b.map(x=>x[0]).join(', ');b.onclick=()=>startKar(i);g.appendChild(b)})}
+    b.innerHTML='<span></span><small></small><em></em><i></i>';b.children[0].textContent=open?i+1:'🔒';b.children[1].textContent=en[0][0];b.children[2].textContent=en.map(x=>CHR[x[2]]?CHR[x[2]].i:'').join('')+' '+(sub||'Duell');
+    b.children[3].innerHTML='★'.repeat(st)+'<u>'+'★'.repeat(3-st)+'</u>';b.title=k.b.map(x=>x[0]+(CHR[x[2]]?' ('+CHR[x[2]].n+')':'')).join(', ');b.onclick=()=>startKar(i);g.appendChild(b)})}
 const GMS={dm:'Klassisch',team:'2 gegen 2',hill:'Hügel',flag:'Flagge'};
 function startKar(i){const k=KAR[i];if(!k||i>0&&!PR.kr[i-1])return;startSolo(Object.assign({k:'kar',i},k))}
 // Wochen-Challenge: Woche nach ISO (Mo–So), alles aus dem Wochen-Seed: Modus, Regel, Gegner und jede Arena
@@ -3070,7 +3095,8 @@ function wkKey(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMont
   const y=t.getUTCFullYear(),w1=new Date(Date.UTC(y,0,4));return y+'-W'+String(1+Math.round(((t-w1)/864e5-3+(w1.getUTCDay()+6)%7)/7)).padStart(2,'0')}
 function wkCfg(w=wkKey()){let h=7;for(const c of w)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const r=rng(h),m=['dm','dm','hill','flag'][r()*4|0],
   pool=['ice','rain','rico','crumble','turbo','fastb','lava'].concat(m==='dm'?['ring']:[]),mod=pool[r()*pool.length|0],sk=DROP.filter(k=>k.r>=2),nm=['Wochen-Wolf','Wochen-Wanda','Wochen-Willi','Wochen-Wilma'];
-  const a=r()*nm.length|0,s1=r()*sk.length|0;return{k:'wk',w,m,mods:[mod],x:1.3,seed:h,b:[[nm[a],sk[s1].id],[nm[(a+1)%nm.length],sk[(s1+1+(r()*(sk.length-1)|0))%sk.length].id]]}}
+  const a=r()*nm.length|0,s1=r()*sk.length|0,s2=(s1+1+(r()*(sk.length-1)|0))%sk.length,ck=Object.keys(CHR),c1=r()*4|0,c2=(c1+1+(r()*3|0))%4;
+  return{k:'wk',w,m,mods:[mod],x:1.3,seed:h,b:[[nm[a],sk[s1].id,ck[c1]],[nm[(a+1)%nm.length],sk[s2].id,ck[c2]]]}}
 const fmtT=z=>{z=Math.max(0,z|0);return (z/600|0)+':'+String((z/10|0)%60).padStart(2,'0')+','+z%10};
 function wkMe(){const w=wkKey();return PR.wk&&PR.wk.w===w?PR.wk:{w,b:0,n:0}}
 function wkUI(){const c=wkCfg(),m=wkMe();$('wk-d').textContent='Diese Woche: '+GMS[c.m]+' · '+MODS[c.mods[0]]+' · gegen '+c.b.map(x=>x[0]).join(' und ')+'. Jede Runde hat für alle dieselbe Arena. Es zählt die Zeit bis zum Sieg, Pausen zählen für die Rangliste mit.';
