@@ -2453,7 +2453,7 @@ function hostLobby(note){const pl=seatPlan();if(!pl.length)return hostWaiting(no
   showView('wait',{title:'Bereit!',code:NET.code,stat:'✅ '+names.join(', ')+(names.length>1?' sind':' ist')+' verbunden!',ok:true,
     sub:(note?note+' ':'')+n+'/4 Spieler'+(n<4?' – weitere können noch beitreten. ':'. ')+'Tippe auf „Los“, wenn alle da sind.'});invNote();$('mw-ready').hidden=false;
   const cv2=$('mw-tanks'),x=cv2.getContext('2d');x.clearRect(0,0,cv2.width,cv2.height);
-  const sks=hostSkins(pl);sks.map((sk,st)=>[st,sk]).forEach(([st,sk],i)=>drawSkinAt(x,sk,st,(i+.5)*cv2.width/n,cv2.height/2,n>2?2:2.6,n>2?-Math.PI/2:i?Math.PI:0))}
+  const sks=hostSkins(pl);sks.map((sk,st)=>[st,sk]).forEach(([st,sk],i)=>drawSkinAt(x,sk,st,(i+.5)*cv2.width/n,cv2.height/2,n>2?2:2.6,n>2?-Math.PI/2:i?Math.PI:0));fitMenu()}
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='peerjs.min.js';
   sc.onload=()=>window.Peer?res():rej(new Error('nopeer'));sc.onerror=()=>rej(new Error('nopeer'));document.head.appendChild(sc);setTimeout(()=>rej(new Error('nopeer')),9000)})}
 function peerOpts(){const q=new URLSearchParams(location.search).get('peer');
@@ -2672,7 +2672,7 @@ const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrüc
 // ---------- Menü ----------
 // Startmenü und Profil passen immer ohne Scrollen auf den Bildschirm: bei Bedarf wird die Karte verkleinert
 function fitMenu(){const c=menuEl.querySelector('.mcard');if(!c)return;const a=document.activeElement;if(a&&a.tagName==='INPUT'&&c.style.zoom)return;c.style.zoom='';
-  if(menuEl.hidden||!['main','profil','tur','turb'].includes(menuEl.dataset.v))return;const cs=getComputedStyle(menuEl),av=menuEl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=Math.max(c.offsetHeight,c.scrollHeight);
+  if(menuEl.hidden||!['main','profil','tur','turb','wait'].includes(menuEl.dataset.v))return;const cs=getComputedStyle(menuEl),av=menuEl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=Math.max(c.offsetHeight,c.scrollHeight);
   if(h>av)c.style.zoom=Math.max(.5,(av-2)/h).toFixed(3)}
 addEventListener('resize',()=>requestAnimationFrame(fitMenu));document.fonts&&document.fonts.ready.then(fitMenu);
 function showView(v,o){document.body.classList.remove('ingame');if(v==='main'&&!clean(PR.names[0]))v='profil';
@@ -3158,7 +3158,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-133929",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-134926",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
