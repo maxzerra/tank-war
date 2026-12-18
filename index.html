@@ -207,6 +207,15 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   #skbars{display:none}.skprev{justify-content:center}
   .mv[data-v="online"] .info{display:none}.mv[data-v="online"] .mh{display:none}.mv[data-v="online"] #rlist{max-height:30vh}.mv[data-v="online"] .rempty{padding:8px 12px}.mv[data-v="online"] .rempty::before{width:34px;height:34px}#o-duo button{min-height:40px}.mv[data-v="online"] .mb.big{min-height:50px}
   #mw-code{font-size:44px;padding:8px 14px 8px calc(14px + .18em)}
+  /* Im Spiel: Kopfzeile weg, Spielfeld nutzt die volle Höhe; Menü-Knopf und Verbindung schweben klein in der rechten oberen Feldecke */
+  body.ingame{--pl:max(6px,env(safe-area-inset-left));--pr:max(6px,env(safe-area-inset-right));--cw:min(calc(100vw - var(--pl) - var(--pr)),calc((100dvh - 6px) * 2))}
+  body.ingame canvas{width:var(--cw)}
+  body.ingame header{position:fixed;z-index:6;width:auto;height:auto;margin:0;gap:4px;top:calc(50% - var(--cw) / 4 + 5px);right:calc(var(--pr) + (100vw - var(--pl) - var(--pr) - var(--cw)) / 2 + var(--cw) / 8 + 5px)}
+  body.ingame header h1,body.ingame #npn{display:none}
+  body.ingame .hl{flex:none}
+  body.ingame #netpill{padding:2px 8px;font-size:11px;opacity:.85}
+  body.ingame #hdt{min-height:28px;width:34px;opacity:.85}
+  body.ingame .btns{min-width:190px}body.ingame .btns button{white-space:nowrap}
 }
 @media (orientation:portrait) and (max-width:600px){
   #rot{display:flex;position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 30%,#3a2618,#120d0b 70%);color:#f6ead6;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
@@ -307,7 +316,7 @@ let P=PALL.slice(0,2),NP=2,MULTI=false;
 function setField(n){[COLS,ROWS]=n>=4?[12,8]:n===3?[10,7]:[9,6];FW=COLS*CS;FH=ROWS*CS;FS=Math.min(900/FW,600/FH);FOX=(900-FW*FS)/2;FOY=(600-FH*FS)/2;
   CX=FX+FW/2;CY=FH/2;RMAX=Math.hypot(FW/2,FH/2)+20;lavaS=new Array(COLS*ROWS).fill(0)}
 function setPlayers(n){NP=n;MULTI=n>2;P=PALL.slice(0,n);PALL.forEach(p=>{p.gone=0;p.hf=0;p.score=0});setField(n);setCtl()}
-let walls=[],bullets=[],parts=[],roundEnd=0,msg='',msgT=0,pups=[],pupT=240,floats=[],mines=[],shake=0,flash=0,slow=0,startT=0,matchOver=null,theme,frame=0;
+let rnd=0,walls=[],bullets=[],parts=[],roundEnd=0,msg='',msgT=0,pups=[],pupT=240,floats=[],mines=[],shake=0,flash=0,slow=0,startT=0,matchOver=null,theme,frame=0;
 const WINS=5;
 const MODS={ring:'Todeskreis',fog:'Nebel',ice:'Glatteis',rain:'Power-up-Regen',rico:'Nur Querschläger',crumble:'Bröckelnde Wände',turbo:'Turbo für alle',fastb:'Turbo-Kugeln',lava:'Lava-Boden',potato:'Heiße Kartoffel'};
 const MODK=Object.keys(MODS).filter(k=>k!=='potato');let CX=FX+FW/2,CY=FH/2,RMAX=Math.hypot(FW/2,FH/2)+20;
@@ -423,20 +432,21 @@ function newRound(){
   bullets=[];parts=[];pups=[];floats=[];mines=[];pupT=150;roundEnd=0;slow=0;tpads=[];jpads=[];objs=[];meteors=[];chain=[];
   maze();
   if(layout==='crates')addBox('crate',18);else if(layout==='rooms')addBox('crate',6);
-  const nObj=R()<.3?0:R()<.6?1:2;
+  rnd++;const calm=rnd===1&&!demo,mild=rnd===2&&!demo;
+  const nObj=calm||R()<.3?0:R()<.6?1:2;
   while(objs.length<nObj){const o=pick(['barrels','tele','jump','crates','moving']);if(!objs.includes(o))objs.push(o)}
   if(objs.includes('tele')){const a=freeCell(30);let b=null;for(let k=0;k<40&&a;k++){const t=freeCell(30);if(t&&Math.hypot(t.x-a.x,t.y-a.y)>350){b=t;break}}if(a&&b)tpads=[{x:a.x,y:a.y},{x:b.x,y:b.y}];else objs=objs.filter(o=>o!=='tele')}
   if(objs.includes('jump'))for(let i=0;i<3;i++){const f=freeCell(30);if(f)jpads.push({x:f.x,y:f.y,a:pick([0,1,2,3])*Math.PI/2})}
   if(objs.includes('barrels'))addBox('barrel',5);
   if(objs.includes('crates'))addBox('crate',7);
   if(objs.includes('moving')){const cand=walls.filter(w=>!w.e&&!w.crate&&!w.barrel&&(w.w>50||w.h>50));for(let i=0;i<3&&cand.length;i++){const w=cand.splice(R()*cand.length|0,1)[0];w.mv={ox:w.x,oy:w.y,hz:w.w>w.h,ph:R()*7}}}
-  M=new Set();if(R()<.65){M.add(pick(MODK));if(R()<.25){let k;do{k=pick(MODK)}while(M.has(k));M.add(k)}}
-  WR=R()<.12?pick(Object.keys(WRN)):null;
-  pot=null;if(R()<.12){M=new Set(['potato']);WR=null}
+  M=new Set();if(!calm&&R()<.65){M.add(pick(MODK));if(!mild&&R()<.25){let k;do{k=pick(MODK)}while(M.has(k));M.add(k)}}
+  WR=!calm&&R()<.12?pick(Object.keys(WRN)):null;
+  pot=null;if(!calm&&R()<.12){M=new Set(['potato']);WR=null}
   lavaS.fill(0);lavaPh=0;lavaT=150;
-  ring=RMAX;modT=0;ringStart=M.has('ring')?150:1e9;ringV=.36;evT=480+R()*180;blk=0;dbl=0;roundOwn=0;
-  theme=THEMES[R()*THEMES.length|0];
-  if(theme.ice&&!M.has('ice')){if(M.size>=2)M.delete([...M].find(k=>k!=='potato'));M.add('ice')}
+  ring=RMAX;modT=0;ringStart=M.has('ring')?150:1e9;ringV=.36;evT=calm?1e9:480+R()*180;blk=0;dbl=0;roundOwn=0;
+  do theme=THEMES[R()*THEMES.length|0];while(calm&&(theme.ice||theme.deco==='stars'));
+  if(theme.ice&&!M.has('ice')){if(M.size>=(mild?1:2))M.delete([...M].find(k=>k!=='potato'));M.add('ice')}
   floorSeed=Math.random()*2147483647|0;paintFloor(floorSeed);
   const hr=ROWS>>1,SPN=NP<3?[[0,2,0,ROWS-1],[COLS-3,COLS-1,0,ROWS-1]]:[[0,2,0,hr-1],[COLS-3,COLS-1,ROWS-hr,ROWS-1],[COLS-3,COLS-1,0,hr-1],[0,2,ROWS-hr,ROWS-1]];
   P.forEach((p,i)=>{const [c0,c1,r0,r1]=SPN[i];let x=0,y=0;
@@ -506,7 +516,7 @@ fg.strokeStyle='#ffcc0055';fg.lineWidth=4;fg.setLineDash([22,16]);for(let i=0;i<
   {const vg=fg.createRadialGradient(FX+FW/2,FH/2,Math.min(FW,FH)*.3,FX+FW/2,FH/2,Math.hypot(FW,FH)*.6);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#00000030');fg.fillStyle=vg;fg.fillRect(FX,0,FW,FH);
    const e=22;[[FX,0,FW,e,FX,0,FX,e],[FX,FH-e,FW,e,FX,FH,FX,FH-e],[FX,0,e,FH,FX,0,FX+e,0],[FX+FW-e,0,e,FH,FX+FW,0,FX+FW-e,0]].forEach(([x,y,w,h,x0,y0,x1,y1])=>{const gr=fg.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#00000033');gr.addColorStop(1,'#0000');fg.fillStyle=gr;fg.fillRect(x,y,w,h)})}
 }finally{R=R0}}
-function newMatch(){matchOver=null;winT=0;lb=null;dust3=[];P.forEach(p=>{p.score=0;});ms=freshStats();newRound()}
+function newMatch(){rnd=0;matchOver=null;winT=0;lb=null;dust3=[];P.forEach(p=>{p.score=0;});ms=freshStats();newRound()}
 function poof(x,y,c){for(let i=0;i<20;i++){const a=i/20*7;parts.push({x,y,vx:Math.cos(a)*3.5,vy:Math.sin(a)*3.5,l:20,c,z:4})}}
 function dust(w,c){for(let j=0;j<14;j++)parts.push({x:w.x+R()*w.w,y:w.y+R()*w.h,vx:(R()-.5)*5,vy:(R()-.5)*5,l:35,c:c||theme.w,z:5})}
 function applyPU(p,k){
@@ -1749,12 +1759,12 @@ function hostWaiting(note){const r=NET.room||{};advRoom();
 const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrückter','Goldener','Stiller','Feuriger'],NOUN=['Panzer','Tiger','Toaster','Blitz','Drache','Hai','Igel','Komet','Vulkan','Keks'];
 
 // ---------- Menü ----------
-function showView(v,o){menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;menuEl.dataset.v=v;browse(v==='online'||v==='create'||v==='pw');if(v==='online'){$('rlist').dataset.sig='';renderRooms()}
+function showView(v,o){document.body.classList.remove('ingame');menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;menuEl.dataset.v=v;browse(v==='online'||v==='create'||v==='pw');if(v==='online'){$('rlist').dataset.sig='';renderRooms()}
   if(v==='main'){$('m-resume').hidden=!localActive}
   if(v==='wait'){o=o||{};$('mw-t').textContent=o.title||'';$('mw-code').textContent=o.code||'';$('mw-code').hidden=!o.code;$('mw-lbl').hidden=!o.code||NET.role==='guest';
     $('mw-s').innerHTML=o.stat||'';$('mw-s').className=o.err?'err':o.ok?'ok':'';$('mw-sub').textContent=o.sub||'';
     $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen'}}
-function hideMenu(){menuEl.hidden=true;browse(false)}
+function hideMenu(){menuEl.hidden=true;browse(false);document.body.classList.add('ingame')}
 function toMenu(){$('netlost').hidden=true;if(NET.on)return;
   if(localActive&&!demo){paused=true;$('pause').textContent='Weiter'}
   else{demo=true;paused=false;newMatch()}
@@ -1850,7 +1860,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-093535",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-100042",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
