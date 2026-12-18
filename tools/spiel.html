@@ -1397,7 +1397,7 @@ function saveSk(){try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e
 // ---------- Konto (Supabase): Benutzername + Passwort, gleicher Fortschritt auf allen Geräten ----------
 // Nur Projekt-URL und öffentlichen anon/publishable key eintragen – niemals den service_role/secret key!
 // Server: Tabellen tw_konten/tw_sitzungen ohne direkten Zugriff, nur über die Funktionen tw_neu/tw_login/tw_laden/tw_speichern/tw_abmelden
-const SB_URL='',SB_KEY='';
+const SB_URL='https://xftvbgqfdhtnrmdvnqet.supabase.co',SB_KEY='sb_publishable_KYtrWJnSrqNzJFn4j0pONQ_N__WfQzK';
 const AC={s:null,ok:false,busy:0,err:'',t:0,q:0,bye:0};try{AC.s=JSON.parse(localStorage.getItem('tw-acc'));if(AC.s&&!AC.s.t)AC.s=null}catch(e){}
 function acSave(){try{AC.s?localStorage.setItem('tw-acc',JSON.stringify(AC.s)):localStorage.removeItem('tw-acc')}catch(e){}}
 const acName=v=>String(v||'').trim().toLowerCase();
