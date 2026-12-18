@@ -1828,7 +1828,7 @@ function enterOnline(){let go=null;
   NET.on=true;if(NET.host)advRoom();demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0,0,0],s:-1,n:0};
   ctl.forEach(c=>{c.fid=null;c.jid=null;c.kx=c.ky=0;c.jx=c.hx;c.jy=c.hy});P.forEach(p=>{p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   paused=false;$('pause').textContent='Pause';
-  const me=P[NET.me];$('npn').textContent=DU()?'Ihr seid '+me.name+' + '+P[NET.me2].name:(me.nick?me.nick+' · ':'Du bist ')+me.name;$('netpill').style.setProperty('--pc',me.col);$('netpill').hidden=false;document.body.classList.add('online');
+  const me=P[NET.me];$('npn').textContent=DU()?'Ihr seid '+NN(me)+' + '+NN(P[NET.me2]):(me.nick?me.nick+' · ':'Du bist ')+me.name;$('netpill').style.setProperty('--pc',me.col);$('netpill').hidden=false;document.body.classList.add('online');
   if(NET.host){go.forEach(([c,m])=>{try{c.send(m)}catch(e){}});newMatch()}
   else{lb=null;matchOver=null;winT=0;bullets=[];parts=[];pups=[];floats=[];mines=[];meteors=[]}
   hideMenu()}
@@ -2130,8 +2130,8 @@ const mm=q=>window.matchMedia&&matchMedia(q).matches,standalone=mm('(display-mod
 const br=iOS?(/CriOS/.test(ua)?'chrome':/FxiOS/.test(ua)?'firefox':/EdgiOS/.test(ua)?'edge':/OPiOS|OPT\//.test(ua)?'opera':/Safari/.test(ua)?'safari':'other')
   :/SamsungBrowser/.test(ua)?'samsung':/Firefox\//.test(ua)?'firefox':/Edg(A|e)?\//.test(ua)?'edge':/OPR\//.test(ua)?'opera':/Chrome\//.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
 const T={
- 'ios-safari':['Tippe auf <b>Teilen</b> (□ mit Pfeil) und dann auf <b>„Zum Home-Bildschirm“</b> → <b>„Hinzufügen“</b>.',''],
- 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> (□ mit Pfeil), dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-safari':['1. Tippe unten auf <b>Teilen</b> <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" style=\"vertical-align:-4px\" fill=\"none\" stroke=\"#5aa9ff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5v10h14V11h-1\"/></svg><br>2. Wähle <b>„Zum Home-Bildschirm“</b> (evtl. etwas nach unten wischen)<br>3. Tippe auf <b>„Hinzufügen“</b>','Apple erlaubt kein automatisches Hinzufügen – es sind aber nur drei Tipper.'],
+ 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" style=\"vertical-align:-4px\" fill=\"none\" stroke=\"#5aa9ff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5v10h14V11h-1\"/></svg>, dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-firefox':['Tippe auf das <b>Menü</b> (☰), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-edge':['Tippe auf das <b>Menü</b> (…), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-other':['Öffne das <b>Teilen</b>-Menü und wähle <b>„Zum Home-Bildschirm“</b>.','Am sichersten klappt es in Safari.'],
@@ -2145,7 +2145,7 @@ const box=document.getElementById('inst'),fs=document.getElementById('instfs');l
 document.getElementById('instok').onclick=()=>box.hidden=true;
 if(document.fullscreenEnabled&&!standalone){fs.hidden=false;fs.onclick=()=>{box.hidden=true;document.documentElement.requestFullscreen().catch(()=>{})}}
 const btns=document.querySelector('.btns');
-if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='App';btns.prepend(b);
+if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='App installieren';btns.prepend(b);
   b.onclick=()=>{if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
     document.getElementById('instb').innerHTML=T[key][0];document.getElementById('instn').textContent=T[key][1];box.hidden=false};
   addEventListener('appinstalled',()=>b.remove())}
@@ -2161,7 +2161,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-102556",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-102951",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};

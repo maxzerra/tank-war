@@ -1822,7 +1822,7 @@ function enterOnline(){let go=null;
   NET.on=true;if(NET.host)advRoom();demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0,0,0],s:-1,n:0};
   ctl.forEach(c=>{c.fid=null;c.jid=null;c.kx=c.ky=0;c.jx=c.hx;c.jy=c.hy});P.forEach(p=>{p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   paused=false;$('pause').textContent='Pause';
-  const me=P[NET.me];$('npn').textContent=DU()?'Ihr seid '+me.name+' + '+P[NET.me2].name:(me.nick?me.nick+' · ':'Du bist ')+me.name;$('netpill').style.setProperty('--pc',me.col);$('netpill').hidden=false;document.body.classList.add('online');
+  const me=P[NET.me];$('npn').textContent=DU()?'Ihr seid '+NN(me)+' + '+NN(P[NET.me2]):(me.nick?me.nick+' · ':'Du bist ')+me.name;$('netpill').style.setProperty('--pc',me.col);$('netpill').hidden=false;document.body.classList.add('online');
   if(NET.host){go.forEach(([c,m])=>{try{c.send(m)}catch(e){}});newMatch()}
   else{lb=null;matchOver=null;winT=0;bullets=[];parts=[];pups=[];floats=[];mines=[];meteors=[]}
   hideMenu()}

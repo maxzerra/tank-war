@@ -28,8 +28,8 @@ const mm=q=>window.matchMedia&&matchMedia(q).matches,standalone=mm('(display-mod
 const br=iOS?(/CriOS/.test(ua)?'chrome':/FxiOS/.test(ua)?'firefox':/EdgiOS/.test(ua)?'edge':/OPiOS|OPT\//.test(ua)?'opera':/Safari/.test(ua)?'safari':'other')
   :/SamsungBrowser/.test(ua)?'samsung':/Firefox\//.test(ua)?'firefox':/Edg(A|e)?\//.test(ua)?'edge':/OPR\//.test(ua)?'opera':/Chrome\//.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
 const T={
- 'ios-safari':['Tippe auf <b>Teilen</b> (□ mit Pfeil) und dann auf <b>„Zum Home-Bildschirm“</b> → <b>„Hinzufügen“</b>.',''],
- 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> (□ mit Pfeil), dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
+ 'ios-safari':['1. Tippe unten auf <b>Teilen</b> <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" style=\"vertical-align:-4px\" fill=\"none\" stroke=\"#5aa9ff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5v10h14V11h-1\"/></svg><br>2. Wähle <b>„Zum Home-Bildschirm“</b> (evtl. etwas nach unten wischen)<br>3. Tippe auf <b>„Hinzufügen“</b>','Apple erlaubt kein automatisches Hinzufügen – es sind aber nur drei Tipper.'],
+ 'ios-chrome':['Tippe in der Adressleiste rechts auf <b>Teilen</b> <svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" style=\"vertical-align:-4px\" fill=\"none\" stroke=\"#5aa9ff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5v10h14V11h-1\"/></svg>, dann auf <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-firefox':['Tippe auf das <b>Menü</b> (☰), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-edge':['Tippe auf das <b>Menü</b> (…), dann <b>„Teilen“</b> → <b>„Zum Home-Bildschirm“</b>.','Klappt das nicht, öffne die Seite in Safari – das geht immer.'],
  'ios-other':['Öffne das <b>Teilen</b>-Menü und wähle <b>„Zum Home-Bildschirm“</b>.','Am sichersten klappt es in Safari.'],
@@ -43,7 +43,7 @@ const box=document.getElementById('inst'),fs=document.getElementById('instfs');l
 document.getElementById('instok').onclick=()=>box.hidden=true;
 if(document.fullscreenEnabled&&!standalone){fs.hidden=false;fs.onclick=()=>{box.hidden=true;document.documentElement.requestFullscreen().catch(()=>{})}}
 const btns=document.querySelector('.btns');
-if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='App';btns.prepend(b);
+if(!standalone&&btns){const b=document.createElement('button');b.id='appbtn';b.textContent='App installieren';btns.prepend(b);
   b.onclick=()=>{if(deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null});return}
     document.getElementById('instb').innerHTML=T[key][0];document.getElementById('instn').textContent=T[key][1];box.hidden=false};
   addEventListener('appinstalled',()=>b.remove())}
