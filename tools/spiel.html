@@ -93,6 +93,7 @@ details.k summary::before{content:"";width:14px;height:14px;background:var(--i-h
 .skodds,.tag{-webkit-font-smoothing:antialiased}.tag{display:inline-flex;align-items:center;gap:10px;color:#f6ead6a0;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin:10px 0 16px}
 .tag::before,.tag::after{content:"";width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ffb27a00,#ffb27a)}.tag::after{transform:scaleX(-1)}
 .mv{display:flex;flex-direction:column;gap:12px}
+.mvs{display:flex;flex-direction:column;gap:inherit;margin:0}.mvs[hidden]{display:none}#ac-s.err{color:#ff8a7a}#ac-s.ok{color:#9ef0a0}
 .mh{font:400 22px/1.1 Bungee,sans-serif;margin:4px 0 4px;color:#f6ead6;text-shadow:0 2px 0 #000}
 /* Spielknöpfe: dicker 3D-Rand, Glanz oben, Icon-Plakette links */
 .mb{--c1:#4a3c33;--c2:#30261f;--lip:#0d0907;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border-radius:16px;font:400 19px/1.1 Bungee,sans-serif;padding:6px 14px;color:#f6ead6;
@@ -232,11 +233,28 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
  </div>
  <div class="mv" data-v="profil" hidden>
   <h3 class="mh" id="pf-t">Dein Profil</h3><p class="hint" id="pf-lv"></p>
+  <button class="mb ds ic" id="pf-acc" hidden style="--ic:var(--i-globe2)"><span class="t" id="pf-acct"></span></button>
   <label class="lbl">Dein Name<input class="fld" id="pf-n1" maxlength="12" placeholder="Name eingeben" autocomplete="nickname" spellcheck="false"></label>
   <label class="lbl">Spieler 2 an diesem Gerät (optional)<input class="fld" id="pf-n2" maxlength="12" placeholder="Türkis" autocomplete="off" spellcheck="false"></label>
   <div class="info"><p class="hint">Den Namen sehen alle, mit denen du online spielst – also lieber einen Spitznamen nehmen.</p></div>
   <button class="mb big gr ic" id="pf-go" style="--ic:var(--i-play)" disabled><span class="t">Speichern</span></button>
   <button class="mb ds ic" id="pf-back" data-back style="--ic:var(--i-back)">Zurück</button>
+ </div>
+ <div class="mv" data-v="konto" hidden>
+  <h3 class="mh">Konto</h3>
+  <form id="ac-in" class="mvs" novalidate>
+   <p class="hint">Mit einem Konto hast du Namen, Level, XP, Siege und Skins auf jedem Gerät. Was du hier schon gesammelt hast, kommt mit.</p>
+   <label class="lbl">E-Mail<input class="fld" id="ac-em" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de"></label>
+   <label class="lbl">Passwort<input class="fld" id="ac-pw" type="password" autocomplete="current-password" placeholder="mindestens 6 Zeichen"></label>
+   <p class="hint" id="ac-s" role="status"></p>
+   <button class="mb big gr ic" id="ac-login" type="submit" style="--ic:var(--i-lock)"><span class="t">Anmelden</span></button>
+   <button class="mb ds ic" id="ac-new" type="button" style="--ic:var(--i-plus)">Neues Konto erstellen</button>
+  </form>
+  <div id="ac-on" class="mvs" hidden>
+   <div class="info"><p class="hint" id="ac-who"></p><p class="hint" id="ac-st"></p></div>
+   <button class="mb ds ic" id="ac-out" style="--ic:var(--i-lock)"><span class="t">Abmelden</span></button>
+  </div>
+  <button class="mb ds ic" id="ac-back" style="--ic:var(--i-back)">Zurück</button>
  </div>
  <div class="mv" data-v="online" hidden>
   <h3 class="mh">Online spielen</h3>
@@ -1327,10 +1345,55 @@ const INV=PR.inv,EQ=PR.eq;let XPG=null;
 // Namen: max. 12 Zeichen, ohne Sonderzeichen für HTML; leer = Farbname
 const clean=v=>String(v||'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,12),NN=p=>p.nick||p.name;
 function myNames(){PALL.forEach((p,i)=>p.nick=i<2?clean(PR.names[i]):'')}myNames();
-function saveSk(){try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}}
+function saveSk(){try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}acQ()}
+// ---------- Konto (Supabase): gleicher Fortschritt auf allen Geräten ----------
+// Nur Projekt-URL und öffentlichen anon/publishable key eintragen – niemals den service_role key!
+const SB_URL='',SB_KEY='';
+const AC={s:null,ok:false,busy:0,err:'',t:0,q:0,bye:0};try{AC.s=JSON.parse(localStorage.getItem('tw-acc'))}catch(e){}
+function acSave(){try{AC.s?localStorage.setItem('tw-acc',JSON.stringify(AC.s)):localStorage.removeItem('tw-acc')}catch(e){}}
+async function sb(path,o={}){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(o.tok)h.Authorization='Bearer '+o.tok;Object.assign(h,o.h);
+  const r=await fetch(SB_URL.replace(/\/+$/,'')+path,{method:o.m||'GET',headers:h,body:o.b?JSON.stringify(o.b):undefined,keepalive:!!o.ka});
+  const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||'HTTP '+r.status);e.code=j&&(j.error_code||j.code);e.st=r.status;throw e}return j}
+function acSet(j){AC.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((+j.expires_in||3600)-60)*1000,uid:j.user.id,em:j.user.email};acSave()}
+async function acTok(){if(!AC.s)throw new Error('out');if(Date.now()<AC.s.exp)return AC.s.at;
+  try{acSet(await sb('/auth/v1/token?grant_type=refresh_token',{m:'POST',b:{refresh_token:AC.s.rt}}))}
+  catch(e){if(e.st>=400&&e.st<500){AC.s=null;AC.ok=false;acSave();acUI()}throw e}return AC.s.at}
+function acMsg(e){const c=String(e&&e.code||''),m=String(e&&e.message||'');
+  if(e instanceof TypeError)return 'Keine Verbindung – bist du online?';
+  if(c==='invalid_credentials'||/invalid login/i.test(m))return 'E-Mail oder Passwort stimmt nicht.';
+  if(c==='user_already_exists'||c==='email_exists'||/already registered/i.test(m))return 'Für diese E-Mail gibt es schon ein Konto. Tippe auf „Anmelden“.';
+  if(c==='weak_password')return 'Das Passwort ist zu schwach. Nimm mindestens 6 Zeichen.';
+  if(c==='email_not_confirmed')return 'Bitte bestätige zuerst den Link in deiner E-Mail.';
+  if(c==='email_address_invalid'||c==='validation_failed')return 'Diese E-Mail wird nicht angenommen.';
+  if(e&&e.st===429||/rate limit/i.test(c+m))return 'Zu viele Versuche. Warte kurz und probier es nochmal.';
+  return 'Das hat nicht geklappt ('+(m||c||'Fehler').slice(0,80)+').'}
+// Zusammenführen: Skins vereinen, Zahlen = Maximum; Name und Skin-Wahl vom neueren Stand
+function acMerge(d){if(!d||typeof d!=='object')return;
+  if(Array.isArray(d.inv))d.inv.forEach(id=>{if(SKM[id]&&!INV.includes(id))INV.push(id)});
+  ['xp','w','m'].forEach(k=>PR[k]=Math.max(+PR[k]||0,+d[k]||0));
+  const nw=(+d.u||0)>(+PR.u||0);
+  if(Array.isArray(d.names)&&clean(d.names[0])&&(nw||!clean(PR.names[0])))PR.names=[clean(d.names[0]),clean(d.names[1])];
+  if(nw&&Array.isArray(d.eq)){d.eq.slice(0,2).forEach((id,i)=>{if(INV.includes(id))EQ[i]=id});PR.u=+d.u}
+  if(EQ[0]===EQ[1])EQ[1]=EQ[0]==='std_t'?'std_o':'std_t';
+  myNames();if(!NET.on&&P[0]&&P[1]){P[0].sk=EQ[0];P[1].sk=EQ[1]}try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}}
+async function acPut(ka){// Daten sofort kopieren: beim Abmelden wird das Gerät direkt danach zurückgesetzt
+  if(!AC.s)return;const b={id:AC.s.uid,data:JSON.parse(JSON.stringify({inv:INV,eq:EQ,xp:PR.xp,w:PR.w,m:PR.m,names:PR.names,u:+PR.u||0})),updated_at:new Date().toISOString()};
+  await sb('/rest/v1/profiles',{m:'POST',tok:await acTok(),ka,h:{Prefer:'resolution=merge-duplicates,return=minimal'},b});AC.t=Date.now();AC.err=''}
+async function acSync(){if(!AC.s||!SB_URL||AC.busy)return;AC.busy++;acUI();
+  try{const tok=await acTok(),r=await sb('/rest/v1/profiles?select=data&id=eq.'+encodeURIComponent(AC.s.uid),{tok});
+    if(Array.isArray(r)&&r[0])acMerge(r[0].data);await acPut();AC.ok=true}catch(e){AC.err=acMsg(e)}
+  AC.busy--;acUI();if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
+function acQ(){if(!AC.s||!AC.ok||!SB_URL)return;clearTimeout(AC.q);AC.q=setTimeout(()=>{AC.q=0;acPut().catch(e=>{AC.err=acMsg(e)}).finally(acUI)},1500)}
+function acUI(){const on=!!AC.s;
+  $('pf-acc').hidden=!SB_URL;$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.em.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
+  $('ac-in').hidden=on;$('ac-on').hidden=!on;$('ac-login').disabled=$('ac-new').disabled=AC.busy>0;
+  if(on){$('ac-who').textContent='Angemeldet als '+AC.s.em;
+    $('ac-st').textContent=AC.busy?'Wird abgeglichen …':AC.err?AC.err:AC.ok?'Alles gespeichert. Name, Level, XP, Siege und Skins sind auf jedem Gerät gleich, auf dem du dich anmeldest.':'Noch nicht abgeglichen.';
+    $('ac-out').querySelector('.t').innerHTML=AC.bye?'Wirklich abmelden?<small>Dein Stand bleibt im Konto. Dieses Gerät startet neu.</small>':'Abmelden'}}
 // Platz am Gerät ↔ Spielfigur: lokal 0/1 = Rot/Türkis, online 0 = NET.me, 1 = NET.me2
 const sideOf=d=>NET.on?(d?NET.me2:NET.me):d,seatOf=s=>NET.on?(s===NET.me?0:s===NET.me2?1:-1):s;
-function equip(d,id){if(!INV.includes(id)||d<0)return;const o=1-d;if(EQ[o]===id)EQ[o]=EQ[d];EQ[d]=id;
+function equip(d,id){if(!INV.includes(id)||d<0)return;const o=1-d;if(EQ[o]===id)EQ[o]=EQ[d];EQ[d]=id;PR.u=Date.now();
   [0,1].forEach(k=>{const p=P[sideOf(k)];if(p&&p.sk!==EQ[k]){p.sk=EQ[k];if(NET.on)NET.send({t:'sk',id:EQ[k],s:k})}});saveSk()}
 EQ.forEach((id,i)=>{if(!INV.includes(id))EQ[i]=DEFSK[i];P[i].sk=EQ[i]});if(EQ[0]===EQ[1])EQ[1]=EQ[0]==='std_t'?'std_o':'std_t';P[1].sk=EQ[1];saveSk();
 // XP: pro Spieler am Gerät 20 + 10 je gewonnene Runde + 50 für den Match-Sieg
@@ -1768,8 +1831,9 @@ const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrüc
 
 // ---------- Menü ----------
 function showView(v,o){if(v==='main'&&!clean(PR.names[0]))v='profil';
-  if(v==='profil'){const v2=lvl(PR.xp),first=!clean(PR.names[0]);$('pf-t').textContent=first?'Willkommen! Wie heißt du?':'Dein Profil';$('pf-lv').textContent=first?'Dein Name wird gespeichert – zusammen mit Level, XP und deinen Skins.':'Level '+v2.L+' · '+v2.cur+'/'+v2.need+' XP · '+PR.w+' Siege · '+PR.m+' Matches';$('pf-n1').value=PR.names[0]||'';$('pf-n2').value=PR.names[1]||'';$('pf-back').hidden=first;$('pf-go').disabled=first}
-  if(v==='main'){const v2=lvl(PR.xp);$('m-pn').textContent=clean(PR.names[0])+' · Level '+v2.L}
+  if(v==='profil'){const v2=lvl(PR.xp),first=!clean(PR.names[0]);$('pf-t').textContent=first?'Willkommen! Wie heißt du?':'Dein Profil';$('pf-lv').textContent=first?'Dein Name wird gespeichert – zusammen mit Level, XP und deinen Skins.':'Level '+v2.L+' · '+v2.cur+'/'+v2.need+' XP · '+PR.w+' Siege · '+PR.m+' Matches';$('pf-n1').value=PR.names[0]||'';$('pf-n2').value=PR.names[1]||'';$('pf-back').hidden=first;$('pf-go').disabled=first;acUI()}
+  if(v==='konto'){acSay('');acUI()}
+  if(v==='main'){const v2=lvl(PR.xp);$('m-pn').textContent=clean(PR.names[0])+' · Level '+v2.L+(AC.s&&SB_URL?' · ☁':'')}
   menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;menuEl.dataset.v=v;browse(v==='online'||v==='create'||v==='pw');if(v==='online'){$('rlist').dataset.sig='';renderRooms()}
   if(v==='main'){$('m-resume').hidden=!localActive}
   if(v==='wait'){o=o||{};$('mw-t').textContent=o.title||'';$('mw-code').textContent=o.code||'';$('mw-code').hidden=!o.code;$('mw-lbl').hidden=!o.code||NET.role==='guest';
@@ -1785,7 +1849,33 @@ function startLocal(){myNames();demo=false;localActive=true;paused=false;$('paus
 $('m-local').onclick=startLocal;
 $('m-prof').onclick=()=>showView('profil');
 $('pf-n1').oninput=()=>{$('pf-go').disabled=!clean($('pf-n1').value)};
-$('pf-go').onclick=()=>{const a=clean($('pf-n1').value);if(!a)return;PR.names=[a,clean($('pf-n2').value)];saveSk();myNames();showView('main')};
+$('pf-go').onclick=()=>{const a=clean($('pf-n1').value);if(!a)return;PR.names=[a,clean($('pf-n2').value)];PR.u=Date.now();saveSk();myNames();showView('main')};
+// Konto-Ansicht
+function acSay(t,c){$('ac-s').textContent=t||'';$('ac-s').className='hint'+(c?' '+c:'')}
+async function acLogin(neu){const em=$('ac-em').value.trim(),pw=$('ac-pw').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('ac-em').classList.add('bad');setTimeout(()=>$('ac-em').classList.remove('bad'),400);return acSay('Bitte gib eine gültige E-Mail ein.','err')}
+  if(pw.length<6){$('ac-pw').classList.add('bad');setTimeout(()=>$('ac-pw').classList.remove('bad'),400);return acSay('Das Passwort braucht mindestens 6 Zeichen.','err')}
+  AC.busy++;acUI();acSay(neu?'Konto wird erstellt …':'Anmelden …');
+  try{const j=neu?await sb('/auth/v1/signup',{m:'POST',b:{email:em,password:pw}}):await sb('/auth/v1/token?grant_type=password',{m:'POST',b:{email:em,password:pw}});
+    AC.busy--;if(!j||!j.access_token){acUI();return acSay('Fast geschafft: Bitte bestätige den Link in deiner E-Mail und melde dich dann an.','ok')}
+    acSet(j);AC.ok=false;AC.err='';$('ac-pw').value='';acSay('');await acSync()}
+  catch(e){AC.busy=Math.max(0,AC.busy-1);acUI();acSay(acMsg(e),'err')}}
+$('ac-in').onsubmit=e=>{e.preventDefault();acLogin(false)};
+['ac-em','ac-pw'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!AC.busy)acLogin(false)}}));
+$('ac-new').onclick=()=>acLogin(true);
+$('pf-acc').onclick=()=>showView('konto');
+$('ac-back').onclick=()=>showView('profil');
+$('ac-out').onclick=()=>{if(!AC.bye){AC.bye=1;acUI();setTimeout(()=>{AC.bye=0;acUI()},4000);return}
+  AC.bye=0;const s=AC.s;clearTimeout(AC.q);AC.q=0;
+  // Letzten Stand sichern, dann abmelden und dieses Gerät zurücksetzen
+  (AC.ok?acPut(true):Promise.resolve()).catch(()=>{}).finally(()=>{if(s)sb('/auth/v1/logout',{m:'POST',tok:s.at,ka:true}).catch(()=>{})});
+  AC.s=null;AC.ok=false;AC.err='';acSave();
+  INV.splice(0,INV.length,'std_o','anarcho','std_t','camo','shark','gold','galaxy','flame');EQ[0]='anarcho';EQ[1]='std_t';
+  Object.assign(PR,{xp:0,w:0,m:0,names:['',''],u:0});saveSk();myNames();if(!NET.on){P[0].sk=EQ[0];P[1].sk=EQ[1]}showView('profil')};
+addEventListener('online',()=>{if(AC.s&&!AC.ok)acSync()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&AC.q){clearTimeout(AC.q);AC.q=0;acPut(true).catch(()=>{})}
+  else if(document.visibilityState==='visible'&&AC.s&&Date.now()-AC.t>60000)acSync()});
+acUI();if(AC.s&&SB_URL)acSync();
 $('m-resume').onclick=()=>{paused=false;$('pause').textContent='Pause';hideMenu()};
 $('m-online').onclick=()=>showView('online');
 let DUO=false;try{DUO=localStorage.getItem('tw-duo')==='1'}catch(e){}
