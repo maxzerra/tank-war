@@ -156,7 +156,8 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   details.k{display:none}
   #menu,#netlost{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
   .mcard{width:min(700px,100%);padding:12px 16px 14px;border-radius:18px;box-shadow:0 0 0 1px #000,0 0 0 4px #1d1612,0 0 0 5px #ffffff12,0 30px 60px #000d,inset 0 1px 0 #ffffff1c}
-  #mlogo{max-width:260px}
+  #mlogo{max-width:300px;margin-bottom:4px}
+  .logo h2{margin-top:-2px}
   .logo h2{font-size:30px}
   .tag{margin:4px 0 8px;font-size:10px}
   .mv{gap:9px}
@@ -1733,7 +1734,7 @@ function drawLogo(){const W=logoC.width,H=logoC.height;lgx.clearRect(0,0,W,H);
   const gr=lgx.createRadialGradient(bx,by,0,bx,by,22);gr.addColorStop(0,'#ffd21f99');gr.addColorStop(1,'#ffd21f00');lgx.fillStyle=gr;lgx.fillRect(bx-22,by-22,44,44);
   {const dir=Math.cos(t*1.3)>=0?1:-1,tg=lgx.createLinearGradient(bx-dir*120,by,bx,by);tg.addColorStop(0,'#ffd21f00');tg.addColorStop(1,'#ffd21fb0');lgx.strokeStyle=tg;lgx.lineWidth=5;lgx.lineCap='round';lgx.beginPath();lgx.moveTo(bx-dir*120,by-Math.cos(t*2.6)*6*dir);lgx.lineTo(bx,by);lgx.stroke()}
   lgx.fillStyle='#2b211c';lgx.beginPath();lgx.arc(bx,by,9,0,7);lgx.fill();lgx.fillStyle='#ffd21f';lgx.beginPath();lgx.arc(bx,by,6.5,0,7);lgx.fill();
-  lgx.fillStyle='#00000059';[W/2-310,W/2+310].forEach(x=>{lgx.beginPath();lgx.ellipse(x+6,H/2+48,62,10,0,0,7);lgx.fill()});drawSkinAt(lgx,P[0].sk,0,W/2-310,H/2,3.8,Math.sin(t)*.25);drawSkinAt(lgx,P[1].sk,1,W/2+310,H/2,3.8,Math.PI-Math.sin(t)*.25)}
+  lgx.fillStyle='#00000059';[W/2-310,W/2+310].forEach(x=>{lgx.beginPath();lgx.ellipse(x+5,H/2+42,54,9,0,0,7);lgx.fill()});drawSkinAt(lgx,P[0].sk,0,W/2-310,H/2,3.4,Math.sin(t)*.25);drawSkinAt(lgx,P[1].sk,1,W/2+310,H/2,3.4,Math.PI-Math.sin(t)*.25)}
 showView('main');
 
 {const b=document.body;$('hdt').onclick=e=>{e.stopPropagation();b.classList.toggle('hdopen')};document.querySelector('.btns').addEventListener('click',()=>setTimeout(()=>b.classList.remove('hdopen'),0));addEventListener('pointerdown',e=>{if(!e.target.closest('header'))b.classList.remove('hdopen')},true)}
