@@ -2386,15 +2386,15 @@ function drawLootbox(){const w=P[lb.side];
       g.globalAlpha=al;g.fillStyle='#ffffff80';g.font='600 11px Rubik, sans-serif';if(g.letterSpacing!==undefined)g.letterSpacing='2px';g.fillText('SO SIEHT ER IM SPIEL AUS',LBX,138);if(g.letterSpacing!==undefined)g.letterSpacing='0px';g.globalAlpha=1}}
     g.textAlign='center';
     g.font='600 17px Rubik, sans-serif';g.fillStyle=lb.dup?'#ffffffaa':'#7dff9a';g.fillText(lb.remote?(lb.dup?NN(w)+' hat den schon':'NEU für '+NN(w)+'!'):lb.dup?'Doppelt – dafür bekommst du +'+(lb.cn||0)+' Münzen':'NEU in deiner Sammlung! ('+INV.filter(id=>!SKM[id].hid).length+'/'+SKV.length+')',LBX,478);
-    if(lb.remote){if(lb.rt>25){g.fillStyle='#ffffff99';g.font='600 16px Rubik, sans-serif';g.fillText('Warte auf '+NN(w)+' …',LBX,536)}}
+    if(lb.remote){if(lb.rt>25){g.fillStyle='#ffffff99';g.font='600 16px Rubik, sans-serif';g.fillText(NET.on&&NET.rdy&&NET.rdy.has(NET.me)?rdyTxt():'Warte auf '+NN(w)+' … · Tippen für Nochmal',LBX,536)}}
     else if(lb.rt>45){const eqd=EQ[seatOf(lb.side)]===r.id;[['eq',eqd?'✓ Ausgerüstet':'Ausrüsten',eqd?'#3a3d4a':w.col],['go','Weiter','#f6ead6']].forEach(([k,t,c])=>{const [x,y,bw,bh]=LBB[k];g.fillStyle=c;rr(x,y,bw,bh,12);g.fill();
       g.fillStyle=k==='go'?'#2b211c':'#fff';g.font='600 18px Rubik, sans-serif';g.fillText(t,x+bw/2,y+33)})}}
 }
-function lbTap(q){if(!lb)return false;if(NET.on&&lb.side!==NET.me&&lb.side!==NET.me2)return lb.ph!=='done';
+function lbTap(q){if(!lb)return false;if(NET.on&&lb.side!==NET.me&&lb.side!==NET.me2){if(lb.ph==='done')return false;if(winT>90)reqNew();return true}
   if(lb.ph==='ready'){if(winT>200){lbStart()}return true}
   if(lb.ph==='spin')return true;
   if(lb.ph==='reveal'){if(lb.rt<=45)return true;const [x,y,w,h]=LBB.eq;if(q.x>x&&q.x<x+w&&q.y>y&&q.y<y+h){equip(seatOf(lb.side),lb.res.id);beep(880,.1);return true}
-    lb.ph='done';winT=Math.max(winT,300);if(NET.on)NET.send({t:'lbd'});return true}
+    lb.ph='done';winT=Math.max(winT,300);if(NET.on){NET.send({t:'lbd'});rdyCheck()}return true}
   return false}
 // Sammlungs-Fenster
 const skm=document.getElementById('skm'),skGrid=document.getElementById('skgrid');let skSide=0,skWasPaused=false,skOpen=false,skCv=[];
@@ -2565,7 +2565,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
     case 'lob':if(NET.role==='guest'&&NET.hiOk&&!NET.on&&Array.isArray(m.s)){if(m.me)NET.me=m.me;$('mw-s').innerHTML='✅ '+(NET.duo&&m.me<3?'Ihr seid <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b> + <b style="color:'+PALL[NET.me+1].col+'">'+PALL[NET.me+1].name+'</b>':'Du bist <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b>')+' · '+m.s.length+'/4 Spieler – warte, bis '+(NET.hn||'Rot')+' startet …'}break;
     case 'f':if(NET.host&&NET.on)fire(P[1-NET.me]);break;
     case 'pause':if(NET.host){paused=!!m.v;$('pause').textContent=paused?'Weiter':'Pause'}break;
-    case 'new':if(NET.host&&NET.on&&m.f)newMatch();else if(NET.host&&NET.on&&matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))rdyMark([1-NET.me]);break;
+    case 'new':if(NET.host&&NET.on&&m.f)newMatch();else if(NET.host&&NET.on&&matchOver&&!roundEnd&&winT>90)rdyMark([1-NET.me]);break;
     case 'sk':if(SKM[m.id]&&!m.s)P[NET.host?1:0].sk=m.id;break;
     case 'lb':lbRemote(m);break;
     case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}break;
@@ -2622,11 +2622,11 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
     case 'f':if(p)fire(m.x&&c._seat2?P[c._seat2]:p);break;
     case 'rs':sendRound(c);break;
     case 'pause':if(!m.v&&holdOn())break;paused=!!m.v;NET.autoP=false;$('pause').textContent=paused?'Weiter':'Pause';break;
-    case 'new':if(NET.on&&m.f)newMatch();else if(NET.on&&matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))rdyMark([c._seat,c._seat2]);break;
+    case 'new':if(NET.on&&m.f)newMatch();else if(NET.on&&matchOver&&!roundEnd&&winT>90)rdyMark([c._seat,c._seat2]);break;
     case 'ef':{const e=efOk(m.e);if(e){if(m.s){c._ef2=e;if(c._seat2&&NET.on)P[c._seat2].ef=e}else{c._ef=e;if(c._seat!=null&&NET.on&&P[c._seat])P[c._seat].ef=e}}}break;
     case 'sk':if(SKM[m.id]){if(m.s){c._sk2=m.id;if(c._seat2&&NET.on)P[c._seat2].sk=m.id}else{c._sk=m.id;if(p)p.sk=m.id}if(!NET.on)hostLobby()}break;
     case 'lb':if(p){lbRemote(m);hostConns().forEach(x=>{if(x!==c)try{x.send(m)}catch(e){}})}break;
-    case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}hostConns().forEach(x=>{if(x!==c)try{x.send(m)}catch(e){}});break;
+    case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}hostConns().forEach(x=>{if(x!==c)try{x.send(m)}catch(e){}});rdyCheck();break;
     case 'pi':try{c.send({t:'po',ts:m.ts})}catch(e){}break;
     case 'po':c._ping=Math.round(now-m.ts);NET.ping=Math.max(0,...hostConns().map(x=>x._ping||0));break;
     case 'bye':hostGone(c,(NET.on?NN(P[s]):'Türkis')+' hat das Spiel verlassen.',true);break;
@@ -2635,7 +2635,7 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
 // „Nochmal“ im selben Raum: jeder tippt, das nächste Match startet erst, wenn alle Menschen bereit sind
 const rdyNeed=()=>P.map((p,i)=>i).filter(i=>!P[i].bot&&!P[i].gone);
 function rdyMark(seats){if(!NET.host||!NET.on||!matchOver)return;const r=NET.rdy||(NET.rdy=new Set());seats.forEach(st=>{if(st!=null&&st>=0&&P[st])r.add(st)});rdyCheck()}
-function rdyCheck(){if(!NET.host||!NET.on||!matchOver||!NET.rdy)return;const need=rdyNeed();if(need.every(i=>NET.rdy.has(i))){newMatch();return}NET.send({t:'rdy',r:[...NET.rdy]})}
+function rdyCheck(){if(!NET.host||!NET.on||!matchOver||!NET.rdy)return;if(lb&&lb.ph!=='done'){NET.send({t:'rdy',r:[...NET.rdy]});return}const need=rdyNeed();if(need.every(i=>NET.rdy.has(i))){newMatch();return}NET.send({t:'rdy',r:[...NET.rdy]})}
 function rdyTxt(){const r=NET.rdy||new Set(),need=rdyNeed(),n=need.filter(i=>r.has(i)).length;
   if(r.has(NET.me)){const w=need.filter(i=>!r.has(i)).map(i=>NN(P[i]));return 'Du bist bereit · Warte auf '+(w.join(', ')||'…')}
   return 'Tippen für Nochmal'+(n?' · '+n+'/'+need.length+' bereit':'')}
@@ -3082,8 +3082,15 @@ $('m-quick').onclick=()=>{const b=$('m-quick'),tk=++QUICK.t,t0=Date.now();if(b.d
   const step=()=>{if(tk!==QUICK.t||menuEl.dataset.v!=='online')return done();const r=quickRoom(),ok=lobOk();
     if(r){done();return joinRoom(r.c)}
     if(Date.now()-LOB.t0<(ok?2500:6000)||Date.now()-t0<600+Math.random()*900)return setTimeout(step,250);
-    done();hostRoom({name:pick(ADJ)+' '+pick(NOUN),pw:''})};
+    done();hostRoom({name:pick(ADJ)+' '+pick(NOUN),pw:''});quickBot(tk)};
   step()};
+// Schnelles Spiel: Kommt 20 s lang niemand in den eigenen Raum, geht es solo gegen einen Bot weiter (zählt nicht online)
+function quickBot(tk){const t0=Date.now(),tick=()=>{if(tk!==QUICK.t||!NET.host||NET.on||NET.role!=='host'||seatPlan().length)return;
+    const left=20-Math.floor((Date.now()-t0)/1000);
+    if(left>0){if(!menuEl.hidden&&menuEl.dataset.v==='wait'&&NET.code)$('mw-sub').textContent='Niemand da? In '+left+' s spielst du solange gegen einen Bot.';return setTimeout(tick,1000)}
+    QUICK.t++;netReset();const keep=[GMP.s,soloN,soloL];GMP.s='dm';soloN=1;soloL=1;startSolo();[GMP.s,soloN,soloL]=keep;
+    msg='Niemand online – du spielst gegen '+NN(P[1]);msgT=160};
+  setTimeout(tick,1000)}
 // ---------- Rangliste (nur Spieler mit Konto) ----------
 let RKO='e',RKT=0;
 function rankSeg(){$('rk-o').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.o===RKO))}
