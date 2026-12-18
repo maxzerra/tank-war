@@ -1,4 +1,5 @@
--- Tank War: Saison-Pass (nach setup.sql, rangliste.sql und schutz.sql ausführen). Kann mehrfach ausgeführt werden.
+-- Tank War: Saison-Pass (nach setup.sql, rangliste.sql, schutz.sql und belohnungen.sql ausführen). Kann mehrfach ausgeführt werden.
+-- Enthält schon die Grenzen aus belohnungen.sql (260 XP pro Match + 1000, 6000 XP pro Tag). belohnungen.sql danach NICHT mehr ausführen, sonst fehlen die Saison-XP.
 -- Saison n dauert 28 Tage ab Montag 14.12.2026 00:00 UTC (gleich wie im Spiel: SZ0).
 -- Saison-XP für die Rangliste = die geprüften XP aus schutz.sql (dx), gezählt nur in der laufenden Saison.
 -- Der Saison-Stand im Spiel (data.sz, data.fx) wird wie bisher im data-JSON gespeichert.
@@ -37,7 +38,7 @@ begin
   dw := greatest(0, tw_zahl(d, 'w') - tw_zahl(k.data, 'w'));
   dw := least(dw, dm, greatest(0, 60 - k.r_tw));
   dx := greatest(0, tw_zahl(d, 'xp') - tw_zahl(k.data, 'xp'));
-  dx := least(dx, case when dm > 0 then dm * 130 + 700 else 0 end, greatest(0, 5000 - k.r_tx));
+  dx := least(dx, case when dm > 0 then dm * 260 + 1000 else 0 end, greatest(0, 6000 - k.r_tx));
   update tw_konten set data = d, updated_at = now(),
     rm = rm + dm, rw = rw + dw, rx = rx + dx,
     r_at = case when dm > 0 then now() else r_at end,
