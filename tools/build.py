@@ -75,7 +75,7 @@ ver.onclick=()=>{if(latest&&latest!==BUILD)return go();ver.textContent='⏳ Prü
 if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
 show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check);addEventListener('focus',check);
 setInterval(check,2*60*1000);setTimeout(check,1500);
-const mn=document.getElementById('menu');setInterval(()=>{const h=!!(mn&&(mn.hidden||mn.dataset.v!=='main'))&&!ver.classList.contains('new');if(ver.hidden!==h)ver.hidden=h},400);}
+const mn=document.getElementById('menu');setInterval(()=>{const sk=document.getElementById('skm'),h=!!(mn&&(mn.hidden||mn.dataset.v!=='main'||(sk&&!sk.hidden)))&&!ver.classList.contains('new');if(ver.hidden!==h)ver.hidden=h},400);}
 </script>
 </body>'''.replace('__BUILD__', json.dumps(build))
 assert html.count('</body>') == 1
