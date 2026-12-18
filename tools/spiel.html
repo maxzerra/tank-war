@@ -90,6 +90,13 @@ details.k summary::before{content:"";width:14px;height:14px;background:var(--i-h
 .rk:nth-child(odd){background:#ffffff08}.rk.me{background:#6ce8e026;box-shadow:inset 0 0 0 1.5px #6ce8e077}
 .rk b{font:400 16px/1 Bungee,sans-serif;color:#ffd21f;text-align:center}.rk:nth-child(n+4) b{color:#f6ead6a0}.mv[data-v=rang] .seg button{min-height:42px;padding:4px 10px}.rk span{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk small{opacity:.75;font-size:13px;white-space:nowrap}
 #rk-list .rempty::before{display:none}
+#fr-list{display:flex;flex-direction:column;gap:4px;max-height:44vh;overflow:auto;padding:6px;background:#00000040;border-radius:14px;box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff12}#fr-list .rempty::before{display:none}#fr-list .rempty{padding:10px 12px;font-size:14px;box-shadow:none;background:none}#fr-list .sep{margin:4px 4px 0}
+.fr{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;color:#f6ead6}.fr:nth-child(odd){background:#ffffff08}.fr .ri{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}.fr .rn{font:400 15px/1.15 Bungee,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr .rs{font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frb{flex:none;border:0;cursor:pointer;border-radius:9px;padding:8px 11px;min-height:38px;font:400 12px Bungee,sans-serif;color:#03302b;background:linear-gradient(#ffffff45,#ffffff00 55%),linear-gradient(#6cefe4,#109a90);box-shadow:0 3px 0 #075a53,inset 0 1px 0 #ffffff90}.frb:active{transform:translateY(2px);box-shadow:0 1px 0 #075a53}
+.frb.add{color:#3a2600;background:linear-gradient(#ffffff55,#ffffff00 55%),linear-gradient(#ffe066,#e0a800);box-shadow:0 3px 0 #8a6400,inset 0 1px 0 #ffffffa0}.frb.x{color:#f6ead6;background:#ffffff14;box-shadow:inset 0 0 0 1.5px #ffffff30;min-width:38px}
+#fr-me{user-select:all;-webkit-user-select:all}.mwrow{display:flex;gap:10px}.mwrow .mb{flex:1 1 0;min-width:0}.mwrow:not(:has(.mb:not([hidden]))){display:none}.mv[data-v=freunde]{max-height:calc(100dvh - 60px);overflow:auto}@media (max-height:500px){#fr-list{max-height:none;overflow:visible}.mv[data-v=freunde] .mh{display:none}.mv[data-v=freunde] .mb.big{min-height:50px}}#fr-code{flex:1;min-width:0;font:400 22px Bungee,sans-serif;letter-spacing:.2em;text-align:center;border-radius:14px;border:2px solid #ffffff1a;background:#0a0706;box-shadow:inset 0 3px 8px #000c;color:#ffd21f;padding:6px 0 6px .2em;text-transform:uppercase;-webkit-user-select:text;user-select:text}#fr-code::placeholder{color:#ffffff30;font-size:15px;letter-spacing:.08em}#fr-code:focus{outline:none;border-color:#6ce8e0}#fr-add[hidden],#fr-rev[hidden],#fr-acc[hidden],#mw-fr[hidden],#invb[hidden]{display:none}
+#invb{position:fixed;z-index:11;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:min(560px,calc(100vw - 20px));padding:10px 10px 10px 16px;border-radius:16px;color:#f6ead6;background:linear-gradient(#2a3a38,#142120);box-shadow:0 10px 30px #000c,inset 0 0 0 1.5px #6ce8e077;animation:invin .25s ease-out}@keyframes invin{from{transform:translate(-50%,-12px);opacity:0}}
+#invb .ri{flex:1;display:flex;flex-direction:column;min-width:0}#invb b{font:400 16px/1.2 Bungee,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#invb small{font-size:12px;opacity:.75}#invb .mb{flex:none;min-height:44px;margin:0;padding:8px 14px}#invb #inv-no{width:44px;padding:0;justify-content:center}
 #menu[hidden],#netlost[hidden],#mw-share[hidden],.mb[hidden],.mv[hidden],#mw-ready[hidden],#netpill[hidden],#mw-code[hidden],#mw-lbl[hidden]{display:none}
 .mcard{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;
   background:radial-gradient(120% 60% at 50% 0%,#4a332433,#4a332400 70%),linear-gradient(180deg,#30251ef8,#16110ef8);
@@ -327,6 +334,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <div class="seg" id="o-duo"><button id="o-1" style="--ic:var(--i-online)">1 Spieler<small>auf diesem Gerät</small></button><button id="o-2" style="--ic:var(--i-local)">2 Spieler<small>auf diesem Gerät</small></button></div>
   <button class="mb big gr ic" id="m-quick" style="--ic:var(--i-play)"><span class="t">Schnelles Spiel<small>Sofort in einen offenen Raum</small></span></button>
   <button class="mb big or ic" id="m-host" style="--ic:var(--i-plus)"><span class="t">Raum erstellen<small>Öffentlich oder privat mit Passwort</small></span></button>
+  <button class="mb ds ic" id="m-fr" style="--ic:var(--i-local)"><span class="t">Freunde &amp; Revanche<small>Letzte Gegner mit einem Tipp einladen</small></span></button>
   <div class="sep"><i id="rdot"></i>Offene Räume</div>
   <div id="rlist"></div>
   <details class="codej"><summary>Code bekommen? Hier eingeben</summary>
@@ -353,9 +361,21 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
  <div class="mv" data-v="wait" hidden>
   <h3 class="mh" id="mw-t"></h3><p class="hint" id="mw-lbl">Dein Raum-Code</p><div id="mw-code"></div>
   <p id="mw-s"></p><p class="hint" id="mw-sub"></p>
-  <button class="mb tq ic" id="mw-share" hidden style="--ic:var(--i-join)"><span class="t">Freunde einladen<small>Link schicken – ein Tipp und sie sind drin</small></span></button>
+  <div class="mwrow">
+  <button class="mb tq ic" id="mw-share" hidden style="--ic:var(--i-join)"><span class="t">Link schicken<small>Wer ihn öffnet, ist direkt drin</small></span></button>
+  <button class="mb tq ic" id="mw-fr" hidden style="--ic:var(--i-local)"><span class="t">Freunde einladen<small>Mit einem Tipp – ohne Code</small></span></button></div>
   <div id="mw-ready" hidden><canvas id="mw-tanks" width="320" height="100" aria-hidden="true"></canvas><button class="mb big gr ic" id="mw-go" style="--ic:var(--i-play)"><span class="t">Los geht's!</span></button></div>
   <button class="mb ds" id="mw-cancel">Abbrechen</button>
+ </div>
+ <div class="mv" data-v="freunde" hidden>
+  <h3 class="mh">Freunde</h3>
+  <button class="mb big or ic" id="fr-rev" hidden style="--ic:var(--i-play)"><span class="t">Revanche<small></small></span></button>
+  <div id="fr-list"></div>
+  <p class="hint" id="fr-me"></p>
+  <div class="join" id="fr-add" hidden><input id="fr-code" maxlength="6" placeholder="FREUNDES-CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Freundes-Code"><button class="mb tq" id="fr-go" disabled>Hinzufügen</button></div>
+  <p class="hint" id="fr-s" role="status"></p>
+  <button class="mb ds ic" id="fr-acc" hidden style="--ic:var(--i-lock)"><span class="t">Konto anmelden</span></button>
+  <button class="mb ds ic" id="fr-back" style="--ic:var(--i-back)"><span class="t">Zurück</span></button>
  </div>
  <div class="mv" data-v="help" hidden>
   <h3 class="mh">Anleitung</h3>
@@ -370,6 +390,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <button class="mb ds ic" data-back style="--ic:var(--i-back)">Zurück</button>
  </div>
 </div></div>
+<div id="invb" hidden role="alert"><span class="ri"><b id="invt"></b><small id="invs"></small></span><button class="mb tq" id="inv-ok">Beitreten</button><button class="mb ds" id="inv-no" aria-label="Ablehnen">✕</button></div>
 <div id="netlost" hidden><div class="mcard"><h3 class="mh" id="nlh">Verbindung weg</h3><p id="nlt"></p><button class="mb big or" id="nlok">Zum Menü</button><button class="mb ds" id="nlx" hidden></button></div></div>
 <canvas id="c" width="1200" height="600" aria-label="Spielfeld mit Labyrinth und zwei Panzern"></canvas>
 <details class="k"><summary>Anleitung anzeigen</summary><p>Jeder hat seine Seite: unten der Joystick zum Fahren (Finger irgendwo in die untere Hälfte legen), oben der Feuerknopf (gedrückt halten = Dauerfeuer). Die Kugeln prallen von den Wänden ab – pass auf, dass du dich nicht selbst triffst! Sammle Power-ups ein: Schild, Turbo, Dauerfeuer, Schrot, Laser, Riesenkugel, Rakete, Mine, Geist (fährt durch Wände), Teleport, Kugelhagel, Frost (friert den Gegner 5 s ein), Mini, Bohrer – und die Mystery-Box „?“ (meistens gut, manchmal fies). Jede Runde ist anders: sechs Labyrinth-Arten, Fässer, Kisten, Teleporter, Sprungfelder, Schiebewände, oft ein oder zwei Modifier, manchmal „Waffe der Runde“ oder „Heiße Kartoffel“ oder „Lava-Boden“ (Felder blinken und werden zu Lava – wer drauf steht, ist raus) (nur wer die Kartoffel hat, kann schießen; ein Treffer gibt sie weiter, nach 35 Sekunden explodiert sie bei dem, der sie gerade hat) und alle 10–15 Sekunden ein Live-Event. Nach 30 Sekunden kommt der Todeskreis. Wer zwei Matches in Folge gewinnt, trägt die Krone und hat 7 statt 5 Schuss – bis er ein Match verliert. Wer 3 Punkte hinten liegt, startet jede Runde mit 15 Sekunden Schild. Wer zuerst 5 Punkte hat, holt das Match und darf eine Lootbox öffnen: Skins von Gewöhnlich bis Legendär (mit Effekten wie Flügeln, Blitzen oder Feuerspur), auswählbar unter „🎨 Skins“; Siegesserie und Gesamtstand werden gespeichert. Tastatur: W A S D + Q · Pfeile + Enter.</p></details>
@@ -1391,7 +1412,7 @@ function draw(){
       drawCrateBtn(bx,by-6,(.56+.08*easeBack(a2))*(1+Math.sin(frame*.1)*.03),matchOver.col);
       g.translate(bx+72,by-4);g.scale(pu,pu);g.textAlign='left';g.font='24px Bungee, sans-serif';g.fillStyle='#00000080';g.fillText('LOOTBOX ÖFFNEN',0,3);g.fillStyle='#ffd21f';g.shadowColor='#ffb400';g.shadowBlur=16;g.fillText('LOOTBOX ÖFFNEN',0,0);g.shadowBlur=0;
       g.fillStyle='#ffffffb0';g.font='600 13px Rubik, sans-serif';g.fillText(NN(matchOver)+' tippt aufs Spielfeld',0,22);g.restore()}}
-    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText('Tippen für ein neues Match',CW/2,CH-14);g.globalAlpha=1}
+    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText(NET.on?'Tippen für die Revanche':'Tippen für ein neues Match',CW/2,CH-14);g.globalAlpha=1}
     if(!RM&&winT>250&&frame%5===0&&!(lb&&lb.ph!=='ready'&&lb.ph!=='done'))parts.push({x:Math.random()*CW,y:-10,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,l:260,c:['#ffd21f',matchOver.col,'#fff'][frame%3],z:6});
     if(lb&&(lb.ph==='spin'||lb.ph==='reveal'))drawLootbox();
     parts.forEach(q=>{g.globalAlpha=Math.min(1,q.l/30);g.fillStyle=q.c;const z=q.z||6;g.fillRect(q.x-z/2,q.y-z/2,z,z)});g.globalAlpha=1}
@@ -1709,6 +1730,27 @@ function saveSk(){try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e
 const SB_URL='https://xftvbgqfdhtnrmdvnqet.supabase.co',SB_KEY='sb_publishable_KYtrWJnSrqNzJFn4j0pONQ_N__WfQzK';
 const AC={s:null,ok:false,busy:0,err:'',t:0,q:0,bye:0};try{AC.s=JSON.parse(localStorage.getItem('tw-acc'));if(AC.s&&!AC.s.t)AC.s=null}catch(e){}
 function acSave(){try{AC.s?localStorage.setItem('tw-acc',JSON.stringify(AC.s)):localStorage.removeItem('tw-acc')}catch(e){}}
+// ---------- Freunde & Revanche: Zustand ----------
+// Jedes Gerät hat eine zufällige Geräte-ID (d), jedes Konto einen öffentlichen Freundes-Code (f, nie den Benutzernamen).
+// MIT = zuletzt online getroffene Spieler, LAST = Gegner des letzten Online-Spiels (für die Revanche).
+let DID='';try{DID=localStorage.getItem('tw-did')||''}catch(e){}
+if(!/^[a-z0-9]{10}$/.test(DID)){DID=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,10).padEnd(10,'0');try{localStorage.setItem('tw-did',DID)}catch(e){}}
+const FR={f:'',l:[],neu:[],ok:false,busy:0,err:'',sent:[],inv:null,seen:{},cl:null,subs:new Set(),rm:''};
+const okD=d=>typeof d==='string'&&/^[a-z0-9]{10}$/.test(d)?d:'',okF=f=>typeof f==='string'&&/^[A-Z2-9]{6}$/.test(f)?f:'';
+try{const o=JSON.parse(localStorage.getItem('tw-fr')||'null');if(o&&AC.s&&o.a===AC.s.n){FR.f=okF(o.f);FR.l=Array.isArray(o.l)?o.l.filter(x=>x&&okF(x.f)):[]}}catch(e){}
+let MIT=[],LAST=null;try{const a=JSON.parse(localStorage.getItem('tw-mit')||'[]');if(Array.isArray(a))MIT=a.filter(x=>x&&okD(x.d)).slice(0,12);
+  const l=JSON.parse(localStorage.getItem('tw-last')||'null');if(l&&Array.isArray(l.l)&&+l.t)LAST=l}catch(e){}
+function myId(){return{d:DID,f:AC.s&&FR.f?FR.f:''}}
+function cleanId(o){return o&&typeof o==='object'?{d:okD(o.d),f:okF(o.f)}:{d:'',f:''}}
+function frSave(){try{localStorage.setItem('tw-fr',JSON.stringify({a:AC.s&&AC.s.n,f:FR.f,l:FR.l}))}catch(e){}}
+function mitSave(){try{localStorage.setItem('tw-mit',JSON.stringify(MIT));localStorage.setItem('tw-last',JSON.stringify(LAST))}catch(e){}}
+// Beim Spielstart online: alle anderen Geräte merken (Bots und das eigene Gerät nicht)
+function mitRecord(ids){if(!Array.isArray(ids))return;const now=Date.now(),seen=new Set(),opp=[];
+  ids.forEach((o,i)=>{const id=cleanId(o);if(!id.d||id.d===DID||seen.has(id.d)||!PALL[i])return;seen.add(id.d);
+    const n=clean(PALL[i].nick)||PALL[i].name;opp.push({d:id.d,f:id.f,n});
+    let e=MIT.find(x=>x.d===id.d||(id.f&&x.f===id.f));if(!e){e={c:0};MIT.unshift(e)}Object.assign(e,{d:id.d,f:id.f||e.f||'',n,t:now,c:(e.c|0)+1})});
+  if(!opp.length)return;MIT.sort((a,b)=>b.t-a.t);MIT=MIT.slice(0,12);LAST={t:now,l:opp};mitSave()}
+function revOk(){return !!(LAST&&LAST.l.length&&Date.now()-LAST.t<3600000)}
 const acName=v=>String(v||'').trim().toLowerCase();
 async function rpc(fn,b,ka){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(/^eyJ/.test(SB_KEY))h.Authorization='Bearer '+SB_KEY;
   const r=await fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(b),keepalive:!!ka});
@@ -1719,7 +1761,7 @@ function acMsg(e){const c=String(e&&e.code||'');
   if(e instanceof TypeError)return 'Keine Verbindung – bist du online?';
   return {falsch:'Benutzername oder Passwort stimmt nicht.',vergeben:'Diesen Benutzernamen gibt es schon. Nimm einen anderen oder tippe auf „Anmelden“.',
     name:'Benutzername: 3 bis 16 Zeichen, nur a–z, 0–9 und _.',pw:'Das Passwort braucht 6 bis 72 Zeichen.',gesperrt:'Zu viele falsche Versuche. Warte 5 Minuten.',
-    abgemeldet:'Du wurdest abgemeldet. Bitte melde dich neu an.'}[c]||(e&&e.st===429?'Zu viele Versuche. Warte kurz.':'Das hat nicht geklappt ('+String(e&&e.message||'Fehler').slice(0,80)+').')}
+    abgemeldet:'Du wurdest abgemeldet. Bitte melde dich neu an.',unbekannt:'Diesen Freundes-Code gibt es nicht.',selbst:'Das ist dein eigener Code.',voll:'Du hast schon 100 Freunde.'}[c]||(e&&e.st===429?'Zu viele Versuche. Warte kurz.':'Das hat nicht geklappt ('+String(e&&e.message||'Fehler').slice(0,80)+').')}
 // Zusammenführen: Skins vereinen, Zahlen = Maximum; Name und Skin-Wahl vom neueren Stand
 function acMerge(d){if(!d||typeof d!=='object')return;
   if(Array.isArray(d.inv))d.inv.forEach(id=>{if(SKM[id]&&!INV.includes(id))INV.push(id)});
@@ -1736,7 +1778,7 @@ async function acPut(ka){if(!AC.s)return;const d=JSON.parse(JSON.stringify({inv:
   try{await rpc('tw_speichern',{t:AC.s.t,d},ka)}catch(e){acGone(e);throw e}AC.t=Date.now();AC.err=''}
 async function acSync(){if(!AC.s||!SB_URL||AC.busy)return;AC.busy++;acUI();
   try{const r=await rpc('tw_laden',{t:AC.s.t});acMerge(r&&r.data);await acPut();AC.ok=true}catch(e){acGone(e);AC.err=acMsg(e)}
-  AC.busy--;acUI();if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
+  AC.busy--;acUI();if(AC.ok)frLoad();if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
 function acQ(){if(!AC.s||!AC.ok||!SB_URL)return;clearTimeout(AC.q);AC.q=setTimeout(()=>{AC.q=0;acPut().catch(e=>{AC.err=acMsg(e)}).finally(acUI)},1500)}
 function acUI(){const on=!!AC.s;
   $('pf-acc').hidden=$('pf-rank').hidden=!SB_URL;$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.n.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
@@ -2024,7 +2066,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
       {NET.hiOk=true;showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis '+(NET.hn||'Rot')+' startet …',ok:true})}
       break;
     case 'go':if(NET.role==='guest'&&NET.on&&m.re){NET.rc=null;NET.hw=false;NET.tok=m.tok||NET.tok;NET.buf=null;NET.off=null;NET.last=performance.now();break}
-      if(NET.role==='guest'&&!NET.on){NET.tok=m.tok||'';MODE=GM[m.gm]?m.gm:'dm';if(Array.isArray(m.nm))PALL.forEach((p,i)=>p.nick=clean(m.nm[i]));NET.me=m.me||1;NET.me2=m.me2||-1;setPlayers(m.n||2);P[NET.me].sk=SKM[m.sk]?m.sk:EQ[0];if(DU())P[NET.me2].sk=SKM[m.sk2]?m.sk2:DEFSK[NET.me2];enterOnline()}break;
+      if(NET.role==='guest'&&!NET.on){NET.tok=m.tok||'';MODE=GM[m.gm]?m.gm:'dm';if(Array.isArray(m.nm))PALL.forEach((p,i)=>p.nick=clean(m.nm[i]));mitRecord(m.ids);NET.me=m.me||1;NET.me2=m.me2||-1;setPlayers(m.n||2);P[NET.me].sk=SKM[m.sk]?m.sk:EQ[0];if(DU())P[NET.me2].sk=SKM[m.sk2]?m.sk2:DEFSK[NET.me2];enterOnline()}break;
     case 'lob':if(NET.role==='guest'&&NET.hiOk&&!NET.on&&Array.isArray(m.s)){if(m.me)NET.me=m.me;$('mw-s').innerHTML='✅ '+(NET.duo&&m.me<3?'Ihr seid <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b> + <b style="color:'+PALL[NET.me+1].col+'">'+PALL[NET.me+1].name+'</b>':'Du bist <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b>')+' · '+m.s.length+'/4 Spieler – warte, bis '+(NET.hn||'Rot')+' startet …'}break;
     case 'f':if(NET.host&&NET.on)fire(P[1-NET.me]);break;
     case 'pause':if(NET.host){paused=!!m.v;$('pause').textContent=paused?'Weiter':'Pause'}break;
@@ -2051,7 +2093,7 @@ function hostConn(c){
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;hostGone(c,'Die Verbindung wurde getrennt.')});
   c.on('iceStateChanged',st=>{if(st==='failed'||st==='closed')hostGone(c,'Die Verbindung ist abgebrochen.')})}
 function hostUp(c,m){const r=NET.rxc&&NET.rxc[m.g];if(c._seat||c.relay||!r||!r._seat||NET.cs[r._seat]!==r)return;const seat=r._seat;
-  Object.assign(c,{_seat:seat,_sk:r._sk,_sk2:r._sk2,_nm:r._nm,_inp:r._inp,_last:performance.now(),_wref:null,_wlen:-1,_pd:r._pd,_iq:r._iq});NET.cs[seat]=c;
+  Object.assign(c,{_seat:seat,_sk:r._sk,_sk2:r._sk2,_nm:r._nm,_id:r._id,_inp:r._inp,_last:performance.now(),_wref:null,_wlen:-1,_pd:r._pd,_iq:r._iq});NET.cs[seat]=c;
   try{c.send({t:'upok'})}catch(e){}r._gone=2;r.cl=null;r.close()}
 function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;try{c.close()}catch(e){}},500);
   if(m.v!==NETV){try{c.send({t:'hi',v:NETV})}catch(e){}return bye()}
@@ -2059,7 +2101,7 @@ function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;t
   if(NET.on)return hostRejoin(c,m,bye);
   let seat=0;for(let i=1;i<=3;i++)if(!NET.cs[i]){seat=i;break}
   if(NET.on||!seat||seatsUsed()+(m.d?2:1)>4){try{c.send({t:'full'})}catch(e){}return bye()}
-  c._seat=seat;NET.cs[seat]=c;c._sk=SKM[m.sk]?m.sk:null;c._sk2=SKM[m.sk2]?m.sk2:null;c._nm=Array.isArray(m.nm)?[clean(m.nm[0]),clean(m.nm[1])]:['',''];c._duo=!!m.d;c._jt=performance.now();
+  c._seat=seat;NET.cs[seat]=c;c._sk=SKM[m.sk]?m.sk:null;c._sk2=SKM[m.sk2]?m.sk2:null;c._nm=Array.isArray(m.nm)?[clean(m.nm[0]),clean(m.nm[1])]:['',''];c._duo=!!m.d;c._id=cleanId(m.id);c._jt=performance.now();
   try{c.send({t:'hi',v:NETV,sk:EQ[0],hn:clean(PR.names[0]),me:seatPlan().find(x=>x[0]===c)[1]})}catch(e){}advRoom();hostLobby();lobSend()}
 // Wiedereinstieg ins laufende Match: per Token (automatisch) oder neu beigetreten auf einen freien Warte-Platz
 function hostRejoin(c,m,bye){let e=m.re&&NET.wt.find(x=>x.tok===m.re);
@@ -2119,7 +2161,7 @@ function seatsGone(s,s2,t){if(NP<=2)return netLost(t,true);
 function hostLobby(note){const pl=seatPlan();if(!pl.length)return hostWaiting(note);
   const n=seatsUsed(),names=pl.flatMap(([c,st,st2])=>[(c._nm&&c._nm[0])||PALL[st].name].concat(st2?[(c._nm&&c._nm[1])||PALL[st2].name]:[]));
   showView('wait',{title:'Bereit!',code:NET.code,stat:'✅ '+names.join(', ')+(names.length>1?' sind':' ist')+' verbunden!',ok:true,
-    sub:(note?note+' ':'')+n+'/4 Spieler'+(n<4?' – weitere können noch beitreten. ':'. ')+'Tippe auf „Los“, wenn alle da sind.'});$('mw-ready').hidden=false;
+    sub:(note?note+' ':'')+n+'/4 Spieler'+(n<4?' – weitere können noch beitreten. ':'. ')+'Tippe auf „Los“, wenn alle da sind.'});invNote();$('mw-ready').hidden=false;
   const cv2=$('mw-tanks'),x=cv2.getContext('2d');x.clearRect(0,0,cv2.width,cv2.height);
   const sks=hostSkins(pl);sks.map((sk,st)=>[st,sk]).forEach(([st,sk],i)=>drawSkinAt(x,sk,st,(i+.5)*cv2.width/n,cv2.height/2,n>2?2:2.6,n>2?-Math.PI/2:i?Math.PI:0))}
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='peerjs.min.js';
@@ -2144,7 +2186,7 @@ function tryUp(c){NET.up=c;const to=setTimeout(()=>{if(NET.up===c){NET.up=null;t
 function setupConn(c){NET.conn=c;let opened=false;
   const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
   const to=setTimeout(()=>{if(opened)return;if(NET.conn!==c){try{c.close()}catch(e){}return}if(!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[0],sk2:NET.duo?EQ[1]:undefined,nm:[PR.names[0],NET.duo?PR.names[1]:''],pw:NET.pw||'',d:NET.duo?1:0,re:NET.on?NET.tok:undefined});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
+  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[0],sk2:NET.duo?EQ[1]:undefined,nm:[PR.names[0],NET.duo?PR.names[1]:''],id:myId(),pw:NET.pw||'',d:NET.duo?1:0,re:NET.on?NET.tok:undefined});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
   c.on('data',onMsg);
   c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
@@ -2182,7 +2224,7 @@ async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.
 function noPeer(){netFail('Online geht nur in der App-Version des Spiels:<br><b>maxzerra.github.io/tank-war</b>',true)}
 function closeAll(){if(NET.up){try{NET.up.close()}catch(e){}NET.up=null}if(NET.relKill){NET.relKill();NET.relKill=null}const c=NET.conn,cs=Object.values(NET.cs);NET.conn=null;NET.cs={};
   try{c&&c.close()}catch(e){}cs.forEach(x=>{x._gone=2;try{x.close()}catch(e){}})}
-function netReset(){const p=NET.peer;NET.hn='';closeAll();NET.peer=null;
+function netReset(){const p=NET.peer;NET.hn='';closeAll();invClear();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
   advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,me2:-1,duo:false,wt:[],rc:null,hw:false,haway:false,autoP:false,resumeAt:0,tok:'',swt:null,srs:0,ovl:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0,buf:null,off:null,jit:0});setPlayers(2);
@@ -2194,8 +2236,8 @@ function netFail(html){if(NET.on){netLost(html);return}netReset();
 function netLost(t,fin){if(NET.lostShown||(!NET.on&&!t))return;
   if(!NET.on){if(t)netFail(t);return}
   if(NET.role==='guest'&&!fin)return guestRe();
-  NET.lostShown=true;NET.rc=null;closeAll();paused=true;ovl('Verbindung weg',t||'Die Verbindung ist weg.','Zum Menü')}
-function ovl(h,t,b,x){$('nlh').textContent=h;$('nlt').textContent=t;$('nlok').textContent=b||'';$('nlok').hidden=!b;$('nlx').textContent=x||'';$('nlx').hidden=!x;$('netlost').hidden=false;NET.ovl=1}
+  NET.lostShown=true;NET.rc=null;closeAll();paused=true;const rv=revOk();ovl('Verbindung weg',t||'Die Verbindung ist weg.','Zum Menü',rv?'Revanche – alle neu einladen':'');NET.ovlRev=rv}
+function ovl(h,t,b,x){NET.ovlRev=false;$('nlh').textContent=h;$('nlt').textContent=t;$('nlok').textContent=b||'';$('nlok').hidden=!b;$('nlx').textContent=x||'';$('nlx').hidden=!x;$('netlost').hidden=false;NET.ovl=1}
 function ovlOff(){if(NET.ovl&&!NET.lostShown){NET.ovl=0;$('netlost').hidden=true}}
 // Gast: Verbindung weg → bis zu 60 s alle 4 s neu verbinden, dann ist das Match vorbei
 function guestRe(){if(NET.rc||!NET.on||NET.lostShown)return;NET.rc={t0:performance.now(),last:0,keep:NET.hw};
@@ -2226,7 +2268,8 @@ function enterOnline(){let go=null;
   if(NET.host){const pl=seatPlan();if(!pl.length)return;const sks=hostSkins(pl),hum=seatsUsed();MODE=NET.room&&GM[NET.room.mode]?NET.room.mode:'dm';const n=MODE==='team'?4:hum;NET.cs={};NET.me2=NET.duo?1:-1;setPlayers(n);sks.forEach((sk,st)=>P[st].sk=sk);
     // 2 gegen 2 mit weniger als 4 Leuten: freie Plätze übernehmen Bots (rechnet nur der Host)
     P.forEach((p,i)=>{p.bai=null;p.bot=i>=hum?BOTL[1]:null;if(p.bot)p.sk=DEFSK[i]});const nm=PALL.map((p,i)=>i>=hum&&i<n?'Bot':'');nm[0]=clean(PR.names[0]);if(NET.duo)nm[1]=clean(PR.names[1]);pl.forEach(([c,st,st2])=>{const k=c._nm||[];nm[st]=k[0]||'';if(st2)nm[st2]=k[1]||''});PALL.forEach((p,i)=>p.nick=nm[i]);
-    go=pl.map(([c,st,st2])=>{c._seat=st;c._seat2=st2;c._tok=Math.random().toString(36).slice(2,10);NET.cs[st]=c;c._inp=null;c._wref=null;c._last=performance.now();return[c,{t:'go',n:NP,gm:MODE,me:st,me2:st2||undefined,sk:sks[st],sk2:st2?sks[st2]:undefined,nm,tok:c._tok}]})}
+    const ids=PALL.map(()=>null);ids[0]=myId();if(NET.duo)ids[1]=ids[0];pl.forEach(([c,st,st2])=>{ids[st]=c._id||null;if(st2)ids[st2]=c._id||null});mitRecord(ids);invClear();
+    go=pl.map(([c,st,st2])=>{c._seat=st;c._seat2=st2;c._tok=Math.random().toString(36).slice(2,10);NET.cs[st]=c;c._inp=null;c._wref=null;c._last=performance.now();return[c,{t:'go',n:NP,gm:MODE,me:st,me2:st2||undefined,sk:sks[st],sk2:st2?sks[st2]:undefined,nm,ids,tok:c._tok}]})}
   NET.on=true;if(NET.host)advRoom();demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0,0,0],s:-1,n:0};
   ctl.forEach(c=>{c.fid=null;c.jid=null;c.kx=c.ky=0;c.jx=c.hx;c.jy=c.hy});P.forEach(p=>{p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   paused=false;$('pause').textContent='Pause';
@@ -2239,7 +2282,7 @@ function hostSkins(pl){const a=[EQ[0]];if(NET.duo)a[1]=EQ[1]!==EQ[0]?EQ[1]:DEFSK
   pl.forEach(([c,st,st2])=>{a[st]=c._sk&&!taken.has(c._sk)?c._sk:DEFSK[st];taken.add(a[st]);if(st2){a[st2]=c._sk2&&!taken.has(c._sk2)?c._sk2:DEFSK[st2];taken.add(a[st2])}});return a}
 function leaveOnline(){NET.send({t:'bye'});setTimeout(()=>{netReset();toMenu()},120);NET.lostShown=true}
 $('nlok').onclick=()=>{$('netlost').hidden=true;NET.ovl=0;if(NET.on&&!NET.lostShown){leaveOnline();return}netReset();toMenu()};
-$('nlx').onclick=()=>{if(NET.host)NET.wt.slice().forEach(waitEnd)};
+$('nlx').onclick=()=>{if(NET.lostShown&&NET.ovlRev){$('netlost').hidden=true;NET.ovl=0;const l=LAST.l;netReset();invite(l);return}if(NET.host)NET.wt.slice().forEach(waitEnd)};
 // App-Wechsel: Gast meldet sich ab/zurück, Host pausiert für alle
 document.addEventListener('visibilitychange',()=>{if(!NET.on||NET.lostShown)return;const hid=document.hidden,now=performance.now();
   if(NET.host){NET.haway=hid;if(hid){NET.resumeAt=0;if(!paused){paused=true;NET.autoP=true}NET.send({t:'hw',v:1})}else{Object.values(NET.cs).forEach(c=>{if(c)c._last=now});NET.send({t:'hw',v:0});hostResume()}}
@@ -2331,9 +2374,9 @@ function renderRooms(){if(!LOB.br)return;const now=Date.now(),el=$('rlist'),ok=L
 function askPw(code,name,wrong){showView('pw');$('pw-t').textContent='🔒 '+(cleanName(name)||'Raum '+code);
   $('pw-s').textContent=wrong?'❌ Falsches Passwort – versuch es nochmal.':'Dieser Raum ist privat. Frag den Ersteller nach dem Passwort.';$('pw-s').className=wrong?'err':'';
   const i=$('pw-in');i.value='';i.dataset.code=code;setTimeout(()=>i.focus(),50)}
-function hostWaiting(note){const r=NET.room||{};advRoom();
+function hostWaiting(note){const r=NET.room||{};advRoom();if(r.inv&&NET.code){invSend(r.inv);r.inv=null}
   showView('wait',{title:r.name||'Dein Raum',code:NET.code,stat:'<span class="spin"></span> '+(note||'Warte auf Mitspieler …'),
-    sub:(r.pw?'🔒 Privat – Passwort: „'+r.pw+'“. ':'🌍 Öffentlich – jeder sieht deinen Raum in der Liste. ')+'Freunde finden ihn unter „Online spielen“ oder geben den Code ein.'})}
+    sub:(r.pw?'🔒 Privat – Passwort: „'+r.pw+'“. ':'🌍 Öffentlich – jeder sieht deinen Raum in der Liste. ')+'Freunde finden ihn unter „Online spielen“ oder geben den Code ein.'});invNote()}
 const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrückter','Goldener','Stiller','Feuriger'],NOUN=['Panzer','Tiger','Toaster','Blitz','Drache','Hai','Igel','Komet','Vulkan','Keks'];
 
 // ---------- Menü ----------
@@ -2351,9 +2394,10 @@ function showView(v,o){document.body.classList.remove('ingame');if(v==='main'&&!
   if(v==='main'){$('m-resume').hidden=!localActive}
   if(v==='wait'){o=o||{};$('mw-t').textContent=o.title||'';$('mw-code').textContent=o.code||'';$('mw-code').hidden=!o.code;$('mw-lbl').hidden=!o.code||NET.role==='guest';
     $('mw-s').innerHTML=o.stat||'';$('mw-s').className=o.err?'err':o.ok?'ok':'';$('mw-sub').textContent=o.sub||'';
-    $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen';$('mw-share').hidden=!(NET.host&&!NET.on&&/^[A-Z0-9]{4}$/.test(o.code||''))}
-  if(v==='rang')rankLoad();fitMenu()}
-function hideMenu(){menuEl.hidden=true;browse(false);document.body.classList.add('ingame')}
+    $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen';$('mw-share').hidden=!(NET.host&&!NET.on&&/^[A-Z0-9]{4}$/.test(o.code||''));$('mw-fr').hidden=$('mw-share').hidden||!(MIT.length||FR.l.length)}
+  if(v==='freunde'){frRender();frLoad()}if(v==='online')frBtn();
+  if(v==='rang')rankLoad();fitMenu();invShow()}
+function hideMenu(){menuEl.hidden=true;browse(false);invShow();document.body.classList.add('ingame')}
 function toMenu(){$('netlost').hidden=true;if(NET.on)return;
   if(localActive&&!demo){paused=true;$('pause').textContent='Weiter'}
   else{demo=true;paused=false;newMatch()}
@@ -2400,7 +2444,7 @@ $('ac-out').onclick=()=>{if(!AC.bye){AC.bye=1;acUI();setTimeout(()=>{AC.bye=0;ac
   AC.bye=0;const s=AC.s;clearTimeout(AC.q);AC.q=0;
   // Letzten Stand sichern, dann abmelden und dieses Gerät zurücksetzen
   (AC.ok?acPut(true):Promise.resolve()).catch(()=>{}).finally(()=>{if(s)rpc('tw_abmelden',{t:s.t},true).catch(()=>{})});
-  AC.s=null;AC.ok=false;AC.err='';acSave();
+  AC.s=null;AC.ok=false;AC.err='';acSave();Object.assign(FR,{f:'',l:[],neu:[],ok:false});frSave();
   INV.splice(0,INV.length,'std_o','anarcho','std_t','camo','shark','gold','galaxy','flame');EQ[0]='anarcho';EQ[1]='std_t';
   Object.assign(PR,{xp:0,w:0,m:0,names:['',''],u:0,solo:null,ce:0,cs:0,qn:0,st:null,q:null,a:null});prFix();try{localStorage.removeItem('tw-solo')}catch(e){}if(SOLO)ST=loadSolo();saveSk();myNames();if(!NET.on&&!SOLO){P[0].sk=EQ[0];P[1].sk=EQ[1]}showView('profil')};
 addEventListener('online',()=>{if(AC.s&&!AC.ok)acSync()});
@@ -2465,6 +2509,78 @@ async function rankLoad(){const el=$('rk-list'),me=$('rk-me'),tk=++RKT;rankSeg()
     d.children[0].textContent=r.p|0;d.children[1].textContent=clean(r.n)||'Spieler';d.children[2].textContent=val(r);d.children[3].textContent=val2(r);el.appendChild(d)});
   const m=j&&j.me;me.textContent=!AC.s?'Melde dich mit einem Konto an, dann kommst du auch auf die Liste.':m?'Dein Platz: '+(m.p|0)+' · '+val(m)+' · '+val2(m):'Spiel ein Match, dann stehst du auch auf der Liste.';
   const mine=el.querySelector('.me');if(mine)mine.scrollIntoView({block:'nearest'})}
+// ---------- Freunde & Revanche: Einladen mit einem Tipp ----------
+// Einladungen laufen über die MQTT-Broker an tankwar/v1/inv/d/<Gerät> und /f/<Freundes-Code>. Sie werden gemerkt (retained),
+// gelten 3 Minuten und kommen nur an, wenn man schon zusammen gespielt hat oder befreundet ist.
+const ITOP='tankwar/v1/inv/';
+function invTops(){const t=[ITOP+'d/'+DID];if(AC.s&&FR.f)t.push(ITOP+'f/'+FR.f);return t}
+function invListen(){if(typeof WebSocket==='undefined')return;if(!FR.cl)FR.cl=brokers().map(u=>MQ(u,onInv,null,null));
+  invTops().forEach(t=>{if(!FR.subs.has(t)){FR.subs.add(t);FR.cl.forEach(c=>c.sub(t))}})}
+function known(id){return MIT.some(x=>x.d===id.d||(id.f&&x.f===id.f))||(!!id.f&&FR.l.some(x=>x.f===id.f))}
+function onInv(topic,msg){if(!msg||!invTops().includes(topic))return;let m;try{m=JSON.parse(msg)}catch(e){return}if(!m||typeof m!=='object')return;
+  const id=cleanId(m);if(!id.d||id.d===DID||!known(id)||Math.abs(Date.now()-(+m.ts||0))>180000)return;
+  if(m.k==='inv'){const c=joinCode(m.c);if(!c||typeof m.i!=='string'||FR.seen[m.i]||(NET.code===c&&NET.role))return;FR.seen[m.i]=1;
+    FR.inv={c,pw:String(m.pw||'').slice(0,16),n:clean(m.n)||'Ein Freund',md:GM[m.md]?m.md:'dm',d:id.d,f:id.f,ts:+m.ts};
+    if(!NET.on&&!menuEl.hidden){beep(660,.1,'sine',.06);setTimeout(()=>beep(880,.12,'sine',.06),120);vib(80)}invShow()}
+  else if(m.k==='no'&&NET.host&&!NET.on&&m.c===NET.code){FR.rm=(clean(m.n)||'Dein Freund')+' kann gerade nicht.';invNote()}}
+function invPub(to,o){invListen();const s=JSON.stringify(Object.assign({d:DID,f:AC.s&&FR.f||'',n:clean(PR.names[0]),ts:Date.now()},o)),tops=[];
+  if(okD(to.d))tops.push(ITOP+'d/'+to.d);if(okF(to.f))tops.push(ITOP+'f/'+to.f);const ret=o.k==='inv';
+  if(ret)tops.forEach(t=>{if(!FR.sent.includes(t))FR.sent.push(t)});
+  const go=()=>{let n=0;(FR.cl||[]).forEach(c=>{if(c.ok){n++;tops.forEach(t=>c.pub(t,s,ret))}});return n};
+  if(go()<(FR.cl||[]).length)setTimeout(go,3000)}
+// Gemerkte Einladungen löschen, sobald der Raum zu ist oder das Spiel läuft
+function invClear(){const l=FR.sent;FR.sent=[];if(l.length)(FR.cl||[]).forEach(c=>c.ok&&l.forEach(t=>c.pub(t,'',true)))}
+// Einladen: in den offenen eigenen Raum, sonst einen privaten Raum öffnen (Passwort geht mit der Einladung mit)
+function invite(list){list=(list||[]).map(x=>Object.assign(cleanId(x),{n:clean(x.n)||'Spieler'})).filter(x=>x.d||x.f);if(!list.length)return;
+  if(NET.host&&!NET.on&&NET.code&&NET.room){invSend(list);hostLobby();return}
+  hostRoom({name:'Raum von '+(clean(PR.names[0])||'Panzer'),pw:String(1000+Math.floor(Math.random()*9000)),mode:GMP.o,inv:list})}
+function invSend(list){const r=NET.room;if(!r||!NET.code)return;r.invd=r.invd||[];FR.rm='';
+  list.forEach(x=>{invPub(x,{k:'inv',c:NET.code,pw:r.pw||'',md:r.mode||'dm',i:NET.code+Math.random().toString(36).slice(2,8)});if(!r.invd.includes(x.n))r.invd.push(x.n)})}
+function invNote(){const r=NET.room;if(!NET.host||NET.on||!r||!r.invd||!r.invd.length)return;
+  $('mw-sub').textContent='✉️ Eingeladen: '+r.invd.join(', ')+'. '+(FR.rm||'Ein Tipp auf „Beitreten“ und sie sind drin.')}
+// Einladungs-Banner (nur im Menü, nie mitten im Online-Spiel)
+function invShow(){const v=FR.inv;if(v&&Date.now()-v.ts>180000)FR.inv=null;
+  const show=!!FR.inv&&!menuEl.hidden&&!NET.on&&!(NET.code===FR.inv.c&&NET.role);$('invb').hidden=!show;
+  if(show){$('invt').textContent=FR.inv.n+' lädt dich ein!';$('invs').textContent=(FR.inv.md!=='dm'?GM[FR.inv.md]+' · ':'')+'Ein Tipp und du bist im Raum'}}
+setInterval(invShow,5000);
+$('inv-ok').onclick=()=>{const v=FR.inv;FR.inv=null;invShow();if(!v)return;QUICK.t++;joinRoom(v.c,v.pw)};
+$('inv-no').onclick=()=>{const v=FR.inv;FR.inv=null;invShow();if(v)invPub(v,{k:'no',c:v.c})};
+// Freunde-Ansicht
+function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'gerade eben':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'vor '+Math.round(m/1440)+(m<2160?' Tag':' Tagen')}
+async function frLoad(){if(!AC.s||!SB_URL)return frRender();FR.busy++;frRender();
+  try{const j=await rpc('tw_freunde',{t:AC.s.t})||{};FR.f=okF(j.f);FR.l=(Array.isArray(j.l)?j.l:[]).filter(x=>x&&okF(x.f));FR.neu=(Array.isArray(j.neu)?j.neu:[]).filter(x=>x&&okF(x.f));FR.ok=true;FR.err='';frSave();invListen()}
+  catch(e){acGone(e);FR.err=e&&e.st===404?'Freunde sind auf dem Server noch nicht eingerichtet.':acMsg(e)}
+  FR.busy--;frRender()}
+async function frSet(f,an){if(!AC.s)return showView('konto');$('fr-s').textContent='';
+  try{await rpc('tw_freund',{t:AC.s.t,f,an})}catch(e){acGone(e);$('fr-s').textContent=e&&e.st===404?'Freunde sind auf dem Server noch nicht eingerichtet.':acMsg(e);$('fr-s').className='hint err';return false}
+  $('fr-s').className='hint ok';$('fr-s').textContent=an?'✓ Freund hinzugefügt.':'Freund entfernt.';await frLoad();return true}
+function frRow(name,sub,btns){const d=document.createElement('div');d.className='fr';d.innerHTML='<span class="ri"><span class="rn"></span><span class="rs"></span></span>';
+  d.querySelector('.rn').textContent=name;d.querySelector('.rs').textContent=sub;
+  btns.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='frb '+cls;b.textContent=t;b.onclick=()=>fn(b);d.appendChild(b)});return d}
+function frEmpty(t){const d=document.createElement('div');d.className='rempty';d.textContent=t;return d}
+function frRender(){const el=$('fr-list');el.innerHTML='';const on=!!(AC.s&&SB_URL),isF=f=>!!f&&FR.l.some(x=>x.f===f);
+  const rv=revOk();$('fr-rev').hidden=!rv;if(rv)$('fr-rev').querySelector('small').textContent='Gegen '+LAST.l.map(x=>x.n).join(', ')+' – mit einem Tipp einladen';
+  const sec=t=>{const s=document.createElement('div');s.className='sep';s.textContent=t;el.appendChild(s)},inv=x=>['Einladen','go',()=>invite([x])];
+  if(on){sec('Freunde');
+    FR.neu.forEach(x=>el.appendChild(frRow(clean(x.n)||'Spieler','Will dein Freund sein',[['Annehmen','add',()=>frSet(x.f,true)],inv(x)])));
+    if(!FR.l.length&&!FR.neu.length)el.appendChild(frEmpty(FR.busy?'Lade Freunde …':FR.err||'Noch keine Freunde. Tippe unten bei einem Gegner auf „+ Freund“ oder gib einen Freundes-Code ein.'));
+    FR.l.forEach(x=>el.appendChild(frRow(clean(x.n)||'Spieler','Level '+lvl(x.x|0).L+(x.m?' · Freunde':' · wartet auf Bestätigung'),
+      [inv(x),['✕','x',b=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Weg?';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='✕'}},3000);return}frSet(x.f,false)}]])))}
+  sec('Zuletzt gespielt');
+  if(!MIT.length)el.appendChild(frEmpty('Noch niemand. Nach einem Online-Spiel stehen deine Mitspieler hier.'));
+  MIT.forEach(x=>{const b=[inv(x)];if(on&&x.f&&!isF(x.f)&&x.f!==FR.f)b.push(['+ Freund','add',()=>frSet(x.f,true)]);
+    el.appendChild(frRow(x.n||'Spieler',ago(x.t)+' · '+(x.c|0)+'× zusammen gespielt',b))});
+  $('fr-me').textContent=on?(FR.f?'Dein Freundes-Code: '+FR.f+' – gib ihn Freunden, damit sie dich hinzufügen.':''):'Mit einem Konto speicherst du Freunde und kannst sie auf jedem Gerät einladen.';
+  $('fr-add').hidden=!on;$('fr-acc').hidden=on||!SB_URL;$('fr-back').querySelector('.t').textContent=NET.host&&!NET.on&&NET.code?'Zurück zum Raum':'Zurück'}
+function frBtn(){$('m-fr').querySelector('small').textContent=revOk()?'Revanche gegen '+LAST.l.map(x=>x.n).join(', '):'Letzte Gegner mit einem Tipp einladen'}
+$('m-fr').onclick=()=>showView('freunde');$('mw-fr').onclick=()=>showView('freunde');
+$('fr-rev').onclick=()=>{if(revOk())invite(LAST.l)};
+$('fr-acc').onclick=()=>showView('konto');
+$('fr-back').onclick=()=>{if(NET.host&&!NET.on&&NET.code)hostLobby();else showView('online')};
+{const i=$('fr-code');i.addEventListener('input',()=>{const v=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);i.value=v;$('fr-go').disabled=!okF(v)});
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('fr-go').disabled)$('fr-go').click()});
+  $('fr-go').onclick=async()=>{$('fr-go').disabled=true;if(await frSet(i.value,true))i.value='';else $('fr-go').disabled=!okF(i.value)}}
+invListen();
 $('mw-go').onclick=()=>{if(NET.host&&!NET.on)enterOnline()};
 $('menub').onclick=()=>{if(NET.on){if(confirm('Online-Spiel verlassen?'))leaveOnline();return}toMenu()};
 $('m-snd').onclick=()=>sndSet(!sound,music);$('m-mus').onclick=()=>sndSet(sound,!music);sndSet(sound,music);
