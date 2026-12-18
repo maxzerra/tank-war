@@ -84,6 +84,13 @@ details.k{margin:0;font-size:14px;text-align:center}details.k summary{cursor:poi
 details.k summary::before{content:"";width:14px;height:14px;background:var(--i-help) center/contain no-repeat;opacity:.7}details.k summary::-webkit-details-marker{display:none}details.k p{margin:6px 0 0;opacity:.75}
 /* ---- Menü ---- */
 #menu,#netlost{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 42%,#2b1a1066,#070403f0 72%);-webkit-backdrop-filter:blur(6px) saturate(.8);backdrop-filter:blur(6px) saturate(.8)}
+#kr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:4px 0}
+.kr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:4px 3px;border:0;border-radius:12px;background:linear-gradient(#4a3c33,#30261f);color:#f6ead6;font:400 17px/1 Bungee,sans-serif;box-shadow:0 3px 0 #0d0907;cursor:pointer;min-width:0}
+.kr small{font:600 10px/1.15 Rubik,sans-serif;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kr i{font-style:normal;font-size:12px;letter-spacing:1px;color:#ffd21f}.kr i u{text-decoration:none;color:#ffffff30}
+.kr.boss{background:linear-gradient(#7a2a14,#45140a)}.kr.nx{box-shadow:0 0 0 2px #ffd21f,0 3px 0 #0d0907}.kr:disabled{opacity:.38;cursor:default}
+#wk-list .rk{grid-template-columns:34px 1fr auto}
+@media (orientation:landscape) and (max-height:500px){.kr{min-height:50px;font-size:14px}#kr-grid{gap:5px}.mv[data-v=karriere] .hint:last-of-type{display:none}}
 #netlost{z-index:12;background:#000c}#netlost .mcard{text-align:center}#netlost .mb{width:100%;margin-top:12px;justify-content:center}#netlost .mb[hidden]{display:none}
 #rk-list{display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto;padding:6px;background:#00000040;border-radius:14px;box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff12}
 .rk{display:grid;grid-template-columns:2.4em 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;font-weight:600;font-size:15px;color:#f6ead6}
@@ -225,7 +232,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   .mv[data-v="main"][hidden]{display:none}
   .mv[data-v="main"]>#m-resume,.mv[data-v="main"]>#m-solo,.mv[data-v="main"]>.mrow{grid-column:1/-1}
   #s-n button,#s-l button{min-height:44px}.mv[data-v="solo"] .mh{display:none}
-  .mv[data-v="solo"] .seg small{display:none}.mv[data-v="solo"] .seg button{min-height:38px}.mv[data-v="solo"]:not([hidden]){display:grid;grid-template-columns:2fr 1fr}.mv[data-v="solo"]>*{grid-column:1/-1}.mv[data-v="solo"]>#s-go,.mv[data-v="solo"]>[data-back]{grid-column:auto}
+  .mv[data-v="solo"] .seg small{display:none}.mv[data-v="solo"] .seg button{min-height:38px}.mv[data-v="solo"]:not([hidden]){display:grid;grid-template-columns:2fr 1fr}.mv[data-v="solo"]>*{grid-column:1/-1}.mv[data-v="solo"]>#s-go,.mv[data-v="solo"]>[data-to]{grid-column:auto}
   .mv[data-v="main"]>#m-prof{grid-column:1/-1}
   .mh{font-size:18px}
   #rlist{max-height:38vh}
@@ -341,6 +348,28 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <p class="hint" id="tb-s"></p>
   <button class="mb big or ic" id="tb-go" style="--ic:var(--i-play)"><span class="t" id="tb-gt"></span></button>
   <button class="mb ds ic" id="tb-end" style="--ic:var(--i-back)"><span class="t" id="tb-et">Turnier beenden</span></button>
+ <div class="mv" data-v="solohub" hidden>
+  <h3 class="mh">Solo spielen</h3>
+  <button class="mb big gr ic" id="sh-kar" style="--ic:var(--i-cup)"><span class="t">Karriere<small id="sh-ks"></small></span></button>
+  <button class="mb big or ic" id="sh-wk" style="--ic:var(--i-play)"><span class="t">Wochen-Challenge<small id="sh-ws"></small></span></button>
+  <button class="mb big tq ic" id="sh-free" style="--ic:var(--i-bot)"><span class="t">Freies Spiel<small>Modus, Gegner und Stärke selbst wählen</small></span></button>
+  <button class="mb ds ic" data-back style="--ic:var(--i-back)">Zurück</button>
+ </div>
+ <div class="mv" data-v="karriere" hidden>
+  <h3 class="mh">Karriere</h3>
+  <p class="hint" id="kr-s"></p>
+  <div id="kr-grid"></div>
+  <p class="hint">★ Sieg · ★★ Gegner höchstens 2 Punkte · ★★★ höchstens 1 Punkt und kein Eigentor</p>
+  <button class="mb ds ic" data-to="solohub" style="--ic:var(--i-back)">Zurück</button>
+ </div>
+ <div class="mv" data-v="woche" hidden>
+  <h3 class="mh">Wochen-Challenge</h3>
+  <p class="hint" id="wk-d"></p>
+  <p class="hint" id="wk-me"></p>
+  <button class="mb big gr ic" id="wk-go" style="--ic:var(--i-play)"><span class="t">Los geht's<small>Gewinne so schnell wie möglich</small></span></button>
+  <div class="sep">Wochen-Rangliste</div>
+  <div id="wk-list"></div>
+  <button class="mb ds ic" data-to="solohub" style="--ic:var(--i-back)">Zurück</button>
  </div>
  <div class="mv" data-v="solo" hidden>
   <h3 class="mh">Solo gegen Computer</h3>
@@ -351,7 +380,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   <div class="sep">Schwierigkeit</div>
   <div class="seg" id="s-l"><button data-l="0">Leicht<small>Zum Üben</small></button><button data-l="1">Normal<small>Faire Gegner</small></button><button data-l="2">Schwer<small>Zielen mit Vorhalt</small></button></div>
   <button class="mb big gr ic" id="s-go" style="--ic:var(--i-play)"><span class="t">Los geht's</span></button>
-  <button class="mb ds ic" data-back style="--ic:var(--i-back)">Zurück</button>
+  <button class="mb ds ic" data-to="solohub" style="--ic:var(--i-back)">Zurück</button>
  </div>
  <div class="mv" data-v="online" hidden>
   <h3 class="mh">Online spielen</h3>
@@ -634,6 +663,7 @@ function maze(){
   if(layout==='hall')for(let r=1;r<ROWS;r++)for(let c=1;c<COLS;c++)if(R()<.45)walls.push({x:FX+c*CS-16,y:r*CS-16,w:32,h:32});
 }
 function newRound(){
+  R=SC&&SC.seed?rng(SC.seed+rnd*7919):Math.random;// Wochen-Challenge: jede Runde hat für alle dieselbe Arena
   bullets=[];parts=[];pups=[];floats=[];mines=[];pupT=150;roundEnd=0;slow=0;tpads=[];jpads=[];objs=[];meteors=[];chain=[];
   maze();
   if(layout==='crates')addBox('crate',18);else if(layout==='rooms')addBox('crate',6);
@@ -650,11 +680,12 @@ function newRound(){
   WR=!calm&&R()<.12?pick(Object.keys(WRN)):null;
   pot=null;if(!calm&&MODE==='dm'&&R()<.12){M=new Set(['potato']);WR=null}
   if(RESP()){M.delete('ring');M.delete('fog')}rw=null;hz=null;FLG=null;
+  if(SC&&SC.mods){M=new Set(SC.mods);WR=null}
   lavaS.fill(0);lavaPh=0;lavaT=150;
   ring=RMAX;modT=0;ringStart=M.has('ring')?150:1e9;ringV=.36;evT=calm?1e9:480+R()*180;blk=0;dbl=0;roundOwn=0;
   do theme=THEMES[R()*THEMES.length|0];while(calm&&(theme.ice||theme.deco==='stars'));
   if(theme.ice&&!M.has('ice')){if(M.size>=(mild?1:2))M.delete([...M].find(k=>k!=='potato'));M.add('ice')}
-  floorSeed=Math.random()*2147483647|0;paintFloor(floorSeed);
+  floorSeed=R()*2147483647|0;paintFloor(floorSeed);
   const hr=ROWS>>1,SPN=NP<3?[[0,2,0,ROWS-1],[COLS-3,COLS-1,0,ROWS-1]]:MODE==='team'?[[0,2,0,hr-1],[0,2,ROWS-hr,ROWS-1],[COLS-3,COLS-1,0,hr-1],[COLS-3,COLS-1,ROWS-hr,ROWS-1]]:[[0,2,0,hr-1],[COLS-3,COLS-1,ROWS-hr,ROWS-1],[COLS-3,COLS-1,0,hr-1],[0,2,ROWS-hr,ROWS-1]];
   // Hügel bzw. Flagge in der Feldmitte: Platz drumherum freiräumen
   if(MODE==='hill'||MODE==='flag'){const r=MODE==='hill'?78:46;walls=walls.filter(w=>w.e||!cRect(CX,CY,r,w));if(tpads.some(t=>Math.hypot(t.x-CX,t.y-CY)<r+30))tpads=[];jpads=jpads.filter(t=>Math.hypot(t.x-CX,t.y-CY)>r+30);
@@ -1468,10 +1499,11 @@ function draw(){
       drawCrateBtn(bx,by-6,(.56+.08*easeBack(a2))*(1+Math.sin(frame*.1)*.03),matchOver.col);
       g.translate(bx+72,by-4);g.scale(pu,pu);g.textAlign='left';g.font='24px Bungee, sans-serif';g.fillStyle='#00000080';g.fillText('LOOTBOX ÖFFNEN',0,3);g.fillStyle='#ffd21f';g.shadowColor='#ffb400';g.shadowBlur=16;g.fillText('LOOTBOX ÖFFNEN',0,0);g.shadowBlur=0;
       g.fillStyle='#ffffffb0';g.font='600 13px Rubik, sans-serif';g.fillText(NN(matchOver)+' tippt aufs Spielfeld',0,22);g.restore()}}
-    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText(FIRST&&SOLO?'Tippen zum Weitermachen':TUR&&TUR.cur?'Tippen für den Turnierbaum':NET.on?'Tippen für die Revanche':'Tippen für ein neues Match',CW/2,CH-14);g.globalAlpha=1}
+    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText(SC&&SC.msg||(FIRST&&SOLO?'Tippen zum Weitermachen':TUR&&TUR.cur?'Tippen für den Turnierbaum':NET.on?'Tippen für die Revanche':'Tippen für ein neues Match'),CW/2,CH-14);g.globalAlpha=1}
     if(!RM&&winT>250&&frame%5===0&&!(lb&&lb.ph!=='ready'&&lb.ph!=='done'))parts.push({x:Math.random()*CW,y:-10,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,l:260,c:['#ffd21f',matchOver.col,'#fff'][frame%3],z:6});
     if(lb&&(lb.ph==='spin'||lb.ph==='reveal'))drawLootbox();
     parts.forEach(q=>{g.globalAlpha=Math.min(1,q.l/30);g.fillStyle=q.c;const z=q.z||6;g.fillRect(q.x-z/2,q.y-z/2,z,z)});g.globalAlpha=1}
+  if(SC&&SC.k==='wk'&&!matchOver){g.font='18px Bungee, sans-serif';g.textAlign='center';g.fillStyle='#000a';g.fillText('⏱ '+fmtT(SC.f/6),CW/2+2,CH-38);g.fillStyle='#ffd21f';g.fillText('⏱ '+fmtT(SC.f/6),CW/2,CH-40)}
   if(msgT){g.font='34px Bungee, sans-serif';const mw=Math.max(520,g.measureText(msg).width+60);g.globalAlpha=Math.min(1,msgT/15);g.fillStyle='#00000059';rr(CW/2-mw/2+4,CH/2-38,mw,84,18);g.fill();g.fillStyle='#17110ef0';rr(CW/2-mw/2,CH/2-42,mw,84,18);g.fill();
     g.save();rr(CW/2-mw/2,CH/2-42,mw,84,18);g.clip();g.fillStyle=stripePat;g.fillRect(CW/2-mw/2,CH/2-42,mw,6);g.fillRect(CW/2-mw/2,CH/2+36,mw,6);g.restore();
     g.strokeStyle='#ffffff26';g.lineWidth=1.5;rr(CW/2-mw/2,CH/2-42,mw,84,18);g.stroke();
@@ -1831,7 +1863,7 @@ function acMerge(d){if(!d||typeof d!=='object')return;
   myNames();if(!NET.on&&!SOLO&&P[0]&&P[1]){P[0].sk=EQ[0];P[1].sk=EQ[1]}try{localStorage.setItem('tw-prog',JSON.stringify(PR))}catch(e){}}
 function acGone(e){if(e&&e.code==='abgemeldet'){AC.s=null;AC.ok=false;acSave()}}
 // Daten sofort kopieren: beim Abmelden wird das Gerät direkt danach zurückgesetzt
-async function acPut(ka){if(!AC.s)return;const d=JSON.parse(JSON.stringify({inv:INV,eq:EQ,xp:PR.xp,w:PR.w,m:PR.m,names:PR.names,u:+PR.u||0,solo:PR.solo||null,ce:PR.ce,cs:PR.cs,qn:PR.qn,st:PR.st,q:PR.q,a:PR.a,qw:PR.qw,ke:PR.ke,ko:PR.ko,se:PR.se,so:PR.so,lr:PR.lr,fw:PR.fw}));
+async function acPut(ka){if(!AC.s)return;const d=JSON.parse(JSON.stringify({inv:INV,eq:EQ,xp:PR.xp,w:PR.w,m:PR.m,names:PR.names,u:+PR.u||0,solo:PR.solo||null,ce:PR.ce,cs:PR.cs,qn:PR.qn,st:PR.st,q:PR.q,a:PR.a,qw:PR.qw,ke:PR.ke,ko:PR.ko,se:PR.se,so:PR.so,lr:PR.lr,fw:PR.fw,kr:PR.kr,wk:PR.wk||null}));
   try{await rpc('tw_speichern',{t:AC.s.t,d},ka)}catch(e){acGone(e);throw e}AC.t=Date.now();AC.err=''}
 async function acSync(){if(!AC.s||!SB_URL||AC.busy)return;AC.busy++;acUI();
   try{const r=await rpc('tw_laden',{t:AC.s.t});acMerge(r&&r.data);await acPut();AC.ok=true}catch(e){acGone(e);AC.err=acMsg(e)}
@@ -1863,7 +1895,7 @@ function progMatch(w){lbNo=false;if(demo)return;
   let mc=won?MCW:MCL;if(fw){PR.fw=d;xp*=2;mc*=2;rc.push('⭐ Erster Sieg heute ×2')}PR.xp+=xp;PR.ce+=mc;PR.m++;if(won)PR.w++;
   // Trost für Verlierer: jede 3. Niederlage eine kleine Kiste
   if(!won&&++PR.st.lz%3===0){PR.se++;rc.push('🎁 Trostkiste')}
-  const n=prMatch(w,mine.filter(i=>P[i]&&!P[i].bot)),lr=lvRew();if(lr.k)rc.push('🎁 +'+lr.k+(lr.k>1?' Kisten':' Kiste'));lr.s.forEach(id=>rc.push('🎨 '+SKD(id).n));
+  if(SC)scMatch(w);const n=prMatch(w,mine.filter(i=>P[i]&&!P[i].bot)),lr=lvRew();if(lr.k)rc.push('🎁 +'+lr.k+(lr.k>1?' Kisten':' Kiste'));lr.s.forEach(id=>rc.push('🎨 '+SKD(id).n));
   saveSk();XPG={xp:PR.xp-x0,up:lvl(PR.xp).L>L0,n,c:['🪙 +'+(PR.ce-c0)+' Münzen'].concat(rc).join('  ·  ')}}
 // ---------- Belohnungen: Münzen, Tagesaufgaben, Erfolge, Statistik (Auswertung nur am Match-Ende aus ms) ----------
 const PRICE=[75,175,400,900,2000],DUPC=[25,60,140,320,700],QXP=60,QC=40,QWX=200,QWC=150,MCW=30,MCL=10;
@@ -1882,7 +1914,7 @@ function openBox(){const big=boxes()>0;if(!big&&!sboxes())return null;if(big)PR.
 const coins=()=>Math.max(0,(+PR.ce||0)-(+PR.cs||0));
 function prFix(){['ce','cs','qn','ke','ko','se','so'].forEach(k=>PR[k]=+PR[k]||0);PR.lr=+PR.lr||1;if(typeof PR.fw!=='string')PR.fw='';if(!PR.qw||typeof PR.qw!=='object'||!Array.isArray(PR.qw.l))PR.qw={d:'',l:[]};const s=PR.st&&typeof PR.st==='object'?PR.st:{};
   ['k','own','pu','wd','rw','bmax','cl','cr','lz'].forEach(k=>s[k]=+s[k]||0);if(!s.wp||typeof s.wp!=='object')s.wp={};PR.st=s;
-  if(!Array.isArray(PR.a))PR.a=[];if(!PR.q||typeof PR.q!=='object'||!Array.isArray(PR.q.l))PR.q={d:'',l:[]}}
+  if(!Array.isArray(PR.a))PR.a=[];PR.kr=[...Array(20)].map((_,i)=>Math.max(0,Math.min(3,+(Array.isArray(PR.kr)&&PR.kr[i])|0)));if(PR.wk&&(typeof PR.wk!=='object'||typeof PR.wk.w!=='string'))PR.wk=null;if(!PR.q||typeof PR.q!=='object'||!Array.isArray(PR.q.l))PR.q={d:'',l:[]}}
 const sum=(a,ix)=>ix.reduce((s,i)=>s+(+(a&&a[i])||0),0);
 // Aufgaben-Pool: v(w,mine) = Fortschritt aus einem Match
 const WON=(w,m)=>m.some(i=>P[i]&&ally(P[i],w)),RWN=m=>m.reduce((s,i)=>s+(P[i]?P[i].score|0:0),0),PKS=(m,k)=>m.reduce((s,i)=>s+(+(ms.pk&&ms.pk[i]&&ms.pk[i][k])||0),0),
@@ -1965,6 +1997,8 @@ function prMatch(w,mine){const st=PR.st,won=mine.some(i=>P[i]&&ally(P[i],w)),not
 function prMerge(d){prFix();const s=d.st;if(s&&typeof s==='object'){for(const k in PR.st)if(k!=='wp')PR.st[k]=Math.max(PR.st[k],+s[k]||0);
     if(s.wp&&typeof s.wp==='object')for(const k in s.wp)if(PU[k])PR.st.wp[k]=Math.max(PR.st.wp[k]||0,+s.wp[k]||0)}
   if(Array.isArray(d.a))d.a.forEach(id=>{if(ACH.some(a=>a.id===id)&&!PR.a.includes(id))PR.a.push(id)});
+  if(Array.isArray(d.kr))PR.kr=PR.kr.map((v,i)=>Math.max(v,Math.min(3,+d.kr[i]|0)));
+  const wk=d.wk;if(wk&&typeof wk==='object'&&typeof wk.w==='string'){if(!PR.wk||PR.wk.w<wk.w)PR.wk={w:wk.w,b:+wk.b|0,n:+wk.n|0};else if(PR.wk.w===wk.w){PR.wk.n=Math.max(PR.wk.n,+wk.n|0);if(+wk.b>0&&(!PR.wk.b||+wk.b<PR.wk.b))PR.wk.b=+wk.b|0}}
   ['ke','ko','se','so','lr'].forEach(k=>PR[k]=Math.max(PR[k],+d[k]||0));if(typeof d.fw==='string'&&d.fw>PR.fw&&d.fw===dayKey())PR.fw=d.fw;
   const qm=(q,cur,pool,key)=>{if(!q||!Array.isArray(q.l)||typeof q.d!=='string')return cur;if(q.d===cur.d){cur.l.forEach(x=>{const o=q.l.find(y=>y&&y.id===x.id);if(o){x.p=Math.max(x.p,+o.p||0);x.d=x.d||(o.d?1:0)}});return cur}
     return q.d===key?{d:q.d,l:q.l.filter(x=>x&&pool.some(y=>y.id===x.id)).slice(0,3).map(x=>({id:x.id,p:+x.p||0,d:x.d?1:0}))}:cur};
@@ -2172,7 +2206,7 @@ function guestTick(){frame++;
   const m2=DU()&&P[NET.me2];if(m2)i.x=[m2.ta==null?null:r2(m2.ta),m2.mag||0,m2.fwd||0,m2.rot||0,ctl[1].fid!=null?1:0];const js=JSON.stringify(i);
   const u=NET.conn&&NET.conn._u&&NET.conn._u.readyState==='open'?NET.conn._u:null;
   if((js!==lastInp&&!(NET.conn&&NET.conn.relay&&frame&1))||++inpT>(u?4:20)){lastInp=js;inpT=0;const m=Object.assign({t:'i',q:++NET.iq},i);if(u){try{u.send(JSON.stringify(m))}catch(e){}}else NET.send(m)}}
-function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else if(FIRST&&SOLO){FIRST=false;endSolo();localActive=false;demo=true;newMatch();showView('profil')}else if(turDone())return;else newMatch()}
+function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else if(FIRST&&SOLO){FIRST=false;endSolo();localActive=false;demo=true;newMatch();showView('profil')}else if(turDone())return;else if(SC&&SC.k==='kar'&&SC.nx!=null&&SC.nx!==SC.i)startKar(SC.nx);else{if(SC)SC.f=0,SC.msg='';newMatch()}}
 function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   switch(m.t){
     case 'w':if(NET.role==='guest'&&m.w)walls=m.w.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3],e:a[4]&1,crate:a[4]&2,barrel:a[4]&4,mv:a[4]&8?{}:undefined,mir:a[4]&16,sw:a[4]&32?1:0}));break;
@@ -2506,7 +2540,7 @@ addEventListener('resize',()=>requestAnimationFrame(fitMenu));document.fonts&&do
 function showView(v,o){document.body.classList.remove('ingame');if(v==='main'&&!clean(PR.names[0]))v='profil';
   if(v==='profil'){const v2=lvl(PR.xp),first=!clean(PR.names[0]);$('pf-t').textContent=first?(PR.m?'Gut gekämpft! Wie heißt du?':'Willkommen! Wie heißt du?'):'Dein Profil';$('pf-n2').parentNode.style.display=first?'none':'';$('pf-lv').textContent=first?'Dein Name wird gespeichert – zusammen mit Level, XP und deinen Skins.':'Level '+v2.L+' · '+v2.cur+'/'+v2.need+' XP · '+PR.w+' Siege · '+PR.m+' Matches';$('pf-n1').value=PR.names[0]||'';$('pf-n2').value=PR.names[1]||'';$('pf-back').hidden=first;$('pf-go').disabled=first;acUI()}
   if(v==='konto'){acSay('');acUI()}
-  if(v==='stats')statsUI();
+  if(v==='stats')statsUI();if(v==='solohub')shUI();if(v==='karriere')krUI();
   if(v==='main'){const v2=lvl(PR.xp),q=qToday(),qd=q.l.filter(x=>x.d).length;$('m-pn').innerHTML='';$('m-pn').append(clean(PR.names[0])+' · Level '+v2.L+(AC.s&&SB_URL?' · ☁':''));const sm=document.createElement('small');sm.textContent=(qd<3?'Aufgaben heute: '+qd+'/3':'Alle Aufgaben geschafft ✓')+' · 🪙 '+coins()+(boxes()+sboxes()?' · 🎁 '+(boxes()+sboxes()):'');$('m-pn').append(sm)}
   menuEl.querySelectorAll('.mv').forEach(e=>e.hidden=e.dataset.v!==v);menuEl.hidden=false;menuEl.dataset.v=v;if(v==='help')puList();browse(v==='online'||v==='create'||v==='pw');if(v==='online'){$('rlist').dataset.sig='';renderRooms()}
   if(v==='main'){$('m-resume').hidden=!localActive}
@@ -2599,7 +2633,7 @@ $('ac-out').onclick=()=>{if(!AC.bye){AC.bye=1;acUI();setTimeout(()=>{AC.bye=0;ac
   (AC.ok?acPut(true):Promise.resolve()).catch(()=>{}).finally(()=>{if(s)rpc('tw_abmelden',{t:s.t},true).catch(()=>{})});
   AC.s=null;AC.ok=false;AC.err='';acSave();Object.assign(FR,{f:'',l:[],neu:[],ok:false});frSave();
   INV.splice(0,INV.length,'std_o','anarcho','std_t','camo','shark','gold','galaxy','flame');EQ[0]='anarcho';EQ[1]='std_t';
-  Object.assign(PR,{xp:0,w:0,m:0,names:['',''],u:0,solo:null,ce:0,cs:0,qn:0,st:null,q:null,a:null,qw:null,ke:0,ko:0,se:0,so:0,lr:1,fw:''});prFix();try{localStorage.removeItem('tw-solo')}catch(e){}if(SOLO)ST=loadSolo();saveSk();myNames();if(!NET.on&&!SOLO){P[0].sk=EQ[0];P[1].sk=EQ[1]}showView('profil')};
+  Object.assign(PR,{xp:0,w:0,m:0,names:['',''],u:0,solo:null,ce:0,cs:0,qn:0,st:null,q:null,a:null,qw:null,ke:0,ko:0,se:0,so:0,lr:1,fw:'',kr:null,wk:null});prFix();try{localStorage.removeItem('tw-solo')}catch(e){}if(SOLO)ST=loadSolo();saveSk();myNames();if(!NET.on&&!SOLO){P[0].sk=EQ[0];P[1].sk=EQ[1]}showView('profil')};
 addEventListener('online',()=>{if(AC.s&&!AC.ok)acSync()});
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&AC.q){clearTimeout(AC.q);AC.q=0;acPut(true).catch(()=>{})}
   else if(document.visibilityState==='visible'&&AC.s&&Date.now()-AC.t>60000)acSync()});
@@ -2740,9 +2774,10 @@ $('m-snd').onclick=()=>sndSet(!sound,music);$('m-mus').onclick=()=>sndSet(sound,
 // ---------- Solo gegen Computer (Bots) ----------
 // re = Reaktionszeit in Frames, err = Zielfehler (rad), lead = Vorhalt (0–1), dodge = Ausweich-Chance, bank = Querschläger-Versuche pro Denkschritt,
 // pu = Radius für Power-ups, tol = nötige Zielgenauigkeit vor dem Schuss, hold = ab dieser Entfernung stehen bleiben und schießen
-const BOTL=[{re:26,err:.2,lead:.3,dodge:.3,bank:0,pu:200,tol:.16,hold:240},
-            {re:13,err:.09,lead:.75,dodge:.7,bank:8,pu:340,tol:.1,hold:320},
-            {re:6,err:.03,lead:1,dodge:.95,bank:20,pu:500,tol:.06,hold:420}];
+// safe = Abprallbahn vor dem Schuss genau prüfen (auch wohin der Bot gleich fährt) und eigenen Kugeln früh ausweichen. Leicht darf sich weiter selbst treffen.
+const BOTL=[{re:26,err:.2,lead:.3,dodge:.3,bank:0,pu:200,tol:.16,hold:240,safe:0},
+            {re:13,err:.09,lead:.75,dodge:.7,bank:8,pu:340,tol:.1,hold:320,safe:1},
+            {re:6,err:.03,lead:1,dodge:.95,bank:20,pu:500,tol:.06,hold:420,safe:1}];
 let soloN=1,soloL=1,nav={};try{const c=JSON.parse(localStorage.getItem('tw-solo-cfg'));if(c){soloN=Math.min(3,Math.max(1,c.n|0));soloL=Math.min(2,Math.max(0,c.l|0))}}catch(e){}
 // Solo-Statistik liegt im Fortschritt (tw-prog → PR.solo), damit sie mit dem Konto mitwandert; alter Schlüssel tw-solo wird einmal übernommen
 function loadSolo(){let o=PR.solo;if(!o)try{o=JSON.parse(localStorage.getItem('tw-solo'))}catch(e){}o=o&&typeof o==='object'?o:{s:-1,n:0};o.w=[0,1,2,3].map(i=>o.w&&o.w[i]||0);return o}
@@ -2761,24 +2796,52 @@ function clear(x0,y0,x1,y1,r){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y
 // Vorhalt: wohin zielen, damit die Kugel den fahrenden Gegner trifft
 function leadAng(p,t,k){const s=p.rapid?6.6:BSPD,dx=t.x-p.x,dy=t.y-p.y,vx=t._vx*k,vy=t._vy*k,a=vx*vx+vy*vy-s*s,b=2*(dx*vx+dy*vy),D=b*b-4*a*(dx*dx+dy*dy);
   const T=D>=0?Math.max(0,(-b-Math.sqrt(D))/(2*a)):0;return Math.atan2(dy+vy*T,dx+vx*T)}
+// Abprall wie im Spiel (Normale der Wand, an Ecken schräg)
+function bnc(h,ox,oy,x,y,vx,vy){let nx,ny;
+  if(h.d>0){nx=h.dx/h.d;ny=h.dy/h.d}else{nx=Math.sign(ox-x);ny=Math.sign(oy-y);const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l}
+  if(Math.abs(nx)>.92){nx=Math.sign(nx);ny=0}else if(Math.abs(ny)>.92){ny=Math.sign(ny);nx=0}
+  const d=vx*nx+vy*ny;return d<0?[vx-2*d*nx,vy-2*d*ny]:[vx,vy]}
+// Weg einer fliegenden Kugel mit Abprallern: wann kommt sie p näher als m? Liefert Zeit, Richtung und Versatz zur Flugbahn
+function bPath(b,p,T,m){let x=b.x,y=b.y,vx=b.vx,vy=b.vy;const n=Math.max(1,Math.ceil(Math.hypot(vx,vy)/4));
+  for(let t=1;t<=T;t++)for(let i=0;i<n;i++){const ox=x,oy=y;x+=vx/n;y+=vy/n;const h=hitWall(x,y,b.r);
+    if(h){if(h.w.crate||h.w.barrel||b.rk||b.dr)return null;[vx,vy]=bnc(h,ox,oy,x,y,vx,vy);x=ox;y=oy;continue}
+    if((x-p.x)**2+(y-p.y)**2<m*m){const v2=vx*vx+vy*vy||1,tt=((p.x-x)*vx+(p.y-y)*vy)/v2;return{t,vx,vy,sp:Math.sqrt(v2),cx:x+vx*tt-p.x,cy:y+vy*tt-p.y}}}
+  return null}
 // Kugelbahn mit Abprallern grob vorrechnen: 1 = trifft Ziel, -1 = trifft sich selbst, 0 = nichts
-function simShot(p,a,t,k,n=170){const sp=p.rapid?6.6:BSPD,ca=Math.cos(a),sa=Math.sin(a);let x=p.x+ca*(p.R+8),y=p.y+sa*(p.R+8),vx=ca*4,vy=sa*4,bn=0;
+// mv > 0: der Bot fährt gleich weiter geradeaus (bis zu mv Frames), auch diese Stellen müssen frei bleiben; pad = Sicherheitsabstand
+function simShot(p,a,t,k,n=170,mv=0,pad=4){const sp=p.rapid?6.6:BSPD,ca=Math.cos(a),sa=Math.sin(a);let x=p.x+ca*(p.R+8),y=p.y+sa*(p.R+8),vx=ca*4,vy=sa*4,bn=0;
   if(hitWall(x,y,BR))return 0;
   for(let s=1;s<n;s++){const ox=x,oy=y;x+=vx;y+=vy;const h=hitWall(x,y,BR);
-    if(h){if(h.w.crate||h.w.barrel)return 0;bn++;if(h.d>0?Math.abs(h.dx)>Math.abs(h.dy):Math.abs(ox-x)>Math.abs(oy-y))vx=-vx;else vy=-vy;x=ox;y=oy;continue}
+    if(h){if(h.w.crate||h.w.barrel)return 0;bn++;[vx,vy]=bnc(h,ox,oy,x,y,vx,vy);x=ox;y=oy;continue}
     const f=s*4/sp;if(t){const ex=t.x+t._vx*f*k,ey=t.y+t._vy*f*k;
     if((x-ex)**2+(y-ey)**2<(t.R+BR+2)**2)return M.has('rico')&&!bn?0:1}
-    if(f>14&&(x-p.x)**2+(y-p.y)**2<(p.R+BR+4)**2)return -1}
+    if(f>14||bn&&f>4){const rr=(p.R+BR+pad)**2;if((x-p.x)**2+(y-p.y)**2<rr)return -1;
+      if(mv){const d=Math.min(f,mv)*TSPD,qx=p.x+Math.cos(p.a)*d,qy=p.y+Math.sin(p.a)*d;if((x-qx)**2+(y-qy)**2<rr&&!hitWall(qx,qy,p.R-3))return -1}}}
   return 0}
-function badCells(p){const n=COLS*ROWS,a=new Uint8Array(n);
-  for(let i=0;i<n;i++){const[x,y]=cellXY(i);if(lavaS[i]||M.has('ring')&&Math.hypot(x-CX,y-CY)>ring-45||mines.some(m=>Math.hypot(m.x-x,m.y-y)<50))a[i]=1}return a}
+// Darf der Bot jetzt schießen, ohne sich selbst zu treffen? Schrotflinte: auch die äußeren Kugeln prüfen
+function shotOk(p,L,mv){if(!L.safe)return simShot(p,p.a,null,0,300)>=0;
+  // Rohr steckt in der Wand: die Kugel startet dann in der Panzermitte und prallt fast immer zurück
+  if(hitWall(p.x+Math.cos(p.a)*(p.R+8),p.y+Math.sin(p.a)*(p.R+8),BR+2))return false;
+  const ex=p.wpn==='big'||p.wpn==='rocket'?62:10;
+  return (p.wpn==='shot'?[-.33,0,.33]:[0]).every(o=>simShot(p,p.a+o,null,0,p.wpn==='shot'?120:BLIFE*BSPD/4|0,mv?40:0,ex)>=0)}
+function badCells(p){const n=COLS*ROWS,a=new Uint8Array(n),mr=p.bot&&p.bot.safe?80:50;
+  for(let i=0;i<n;i++){const[x,y]=cellXY(i);if(lavaS[i]||M.has('ring')&&Math.hypot(x-CX,y-CY)>ring-45||mines.some(m=>Math.hypot(m.x-x,m.y-y)<mr))a[i]=1}return a}
 // Ausweichen: Kugel, die in den nächsten 45 Frames nah vorbeikommt → quer zur Flugbahn wegfahren
 function dodge(p,L){let best=null,bt=1e9;const k='_s'+p.side;
   for(const b of bullets){if(b.o===p&&b.safe)continue;
     if(b[k]==null)b[k]=b.o===p?frame:R()<L.dodge?frame+(L.re*.6|0):1e9;if(frame<b[k])continue;
-    const dx=p.x-b.x,dy=p.y-b.y,t=(dx*b.vx+dy*b.vy)/(b.vx*b.vx+b.vy*b.vy||1);if(t<0||t>45)continue;
-    const cx=b.x+b.vx*t-p.x,cy=b.y+b.vy*t-p.y;if(Math.hypot(cx,cy)>p.R+b.r+14||t>=bt||!clear(b.x,b.y,p.x,p.y,2))continue;bt=t;best=[b,cx,cy]}
-  if(!best)return null;p._db=best[0];const[b,cx,cy]=best,s=b.sp||Math.hypot(b.vx,b.vy);let nx=-b.vy/s,ny=b.vx/s;if(nx*cx+ny*cy>0){nx=-nx;ny=-ny}
+    // Normal/Schwer: eigene Kugeln samt Abprallern vorausberechnen und früh, mit mehr Abstand ausweichen
+    if(L.safe&&b.o===p){const q=bPath(b,p,Math.min(75,bt-1),p.R+b.r+24);if(q){bt=q.t;best=[q,q.cx,q.cy]}continue}
+    const own=0,dx=p.x-b.x,dy=p.y-b.y,t=(dx*b.vx+dy*b.vy)/(b.vx*b.vx+b.vy*b.vy||1);if(t<0||t>(own?75:45))continue;
+    const cx=b.x+b.vx*t-p.x,cy=b.y+b.vy*t-p.y;if(Math.hypot(cx,cy)>p.R+b.r+(own?24:14)||t>=bt||!clear(b.x,b.y,p.x,p.y,2))continue;bt=t;best=[b,cx,cy]}
+  if(!best)return null;p._db=best[0].x!=null?best[0]:{x:p.x+best[1],y:p.y+best[2]};const[b,cx,cy]=best,s=b.sp||Math.hypot(b.vx,b.vy);let nx=-b.vy/s,ny=b.vx/s;if(nx*cx+ny*cy>0){nx=-nx;ny=-ny}
+  // Normal/Schwer: die Richtung wählen, die bis zum Einschlag am weitesten von der Flugbahn wegführt (auch rückwärts, ohne zu drehen)
+  if(L.safe){const sp=TSPD*(p.speed?1.75:1)*(M.has('turbo')?1.35:1);let ba=null,bs=-1;p._bk=0;
+    for(const[a,bk]of[[Math.atan2(ny,nx),0],[Math.atan2(-ny,-nx),0],[p.a,0],[p.a,1]]){const ux=Math.cos(a)*(bk?-1:1),uy=Math.sin(a)*(bk?-1:1);
+      let d=bk?0:a-p.a;d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));const go=Math.max(0,bt-Math.max(0,d-1.25)/(TURN*1.9))*sp;
+      if(hitWall(p.x+ux*Math.min(go,30),p.y+uy*Math.min(go,30),p.R-3))continue;
+      const sc=Math.abs((ux*go-cx)*nx+(uy*go-cy)*ny);if(sc>bs){bs=sc;ba=[a,bk]}}
+    if(ba){p._bk=ba[1];return ba[0]}}
   for(const g2 of [1,-1])if(!hitWall(p.x+nx*g2*30,p.y+ny*g2*30,p.R-3))return Math.atan2(ny*g2,nx*g2);
   return Math.atan2(b.vy,b.vx)}
 function botThink(p,L,A){A.aim=null;A.wp=null;A.hold=0;
@@ -2790,7 +2853,7 @@ function botThink(p,L,A){A.aim=null;A.wp=null;A.hold=0;
   if(hz){if(Math.hypot(p.x-hz.x,p.y-hz.y)>hz.r*.5)og=[hz.x,hz.y];else stay=1}
   if(FLG){const f=FLG;og=fc?[p.sx,p.sy]:f.c&&!ally(f.c,p)?[f.c.x,f.c.y]:!f.c?[f.x,f.y]:null}
   // Zielen: erst direkt (mit Vorhalt), sonst Querschläger suchen. Mit Kartoffel schießt nur der Träger.
-  const ammo=p.wpn||bullets.filter(b=>b.o===p&&b.std).length<(p.rapid?14:maxB(p));
+  const mb=bullets.filter(b=>b.o===p&&b.std),ammo=p.wpn||mb.length<(p.rapid?14:maxB(p));
   if(tgt&&ammo&&(!pot||pot===p)&&!(fc&&Math.hypot(tgt.x-p.x,tgt.y-p.y)>200)){
     if(p.wpn==='sw'){if(Math.hypot(tgt.x-p.x,tgt.y-p.y)<420&&clear(p.x,p.y,tgt.x,tgt.y,2)){A.aim=Math.atan2(tgt.y-p.y,tgt.x-p.x);A.tq=tgt;A.hold=1}}
     else if(p.wpn&&['frost','tele','hail','mine'].includes(p.wpn)){if(p.wpn!=='hail'||Math.hypot(tgt.x-p.x,tgt.y-p.y)<220)A.free=1}
@@ -2809,29 +2872,79 @@ function botThink(p,L,A){A.aim=null;A.wp=null;A.hold=0;
   const path=[];for(let i=goal;i!==me&&i>=0;i=B.pr[i])path.unshift(cellXY(i));if(end)path.push(end);
   A.wp=path[0]||null;for(let i=Math.min(2,path.length-1);i>0;i--)if(clear(p.x,p.y,path[i][0],path[i][1],p.R-2)){A.wp=path[i];break}
   if(end&&A.wp===end&&Math.hypot(end[0]-p.x,end[1]-p.y)<20)A.wp=null}
-function botAI(){
+function botAI(){if(SC&&!matchOver&&!startT)SC.f++;
   if(nav.w!==walls||frame-nav.t>30)navBuild();
   for(const q of P){q._vx=q._bx==null?0:Math.max(-8,Math.min(8,q.x-q._bx));q._vy=q._by==null?0:Math.max(-8,Math.min(8,q.y-q._by));q._bx=q.x;q._by=q.y}
   for(const p of P){if(!p.bot||!p.alive)continue;const L=p.bot,A=p.bai||(p.bai={t:20,st:0,un:0,lx:p.x,ly:p.y});p.fwd=p.rot=0;
     if(matchOver||startT){p.ta=null;p.mag=0;continue}
     if(--A.t<=0){A.t=L.re+(R()*L.re*.5|0);botThink(p,L,A)}
     if(++A.st>=40){const mv=Math.hypot(p.x-A.lx,p.y-A.ly);A.lx=p.x;A.ly=p.y;A.st=0;if(mv<8&&p.mag){A.un=25;A.ua=p.a+Math.PI*(.5+R())}}
-    const dv=dodge(p,L);
-    if(dv!=null){p.ta=dv;p.mag=1;if(p.wpn==='sw'&&!p.cd&&p._db){p._swa=Math.atan2(p._db.y-p.y,p._db.x-p.x);fire(p)}}
-    else if(A.un>0){A.un--;p.ta=A.ua;p.mag=1;if(hitWall(p.x+Math.cos(p.a)*30,p.y+Math.sin(p.a)*30,8)?.w.crate)fire(p)}
+    p._bk=0;const dv=dodge(p,L);
+    if(dv!=null){if(p._bk){p.ta=null;p.mag=0;p.fwd=-1}else{p.ta=dv;p.mag=1}if(p.wpn==='sw'&&!p.cd&&p._db){p._swa=Math.atan2(p._db.y-p.y,p._db.x-p.x);fire(p)}}
+    else if(A.un>0){A.un--;p.ta=A.ua;p.mag=1;if(hitWall(p.x+Math.cos(p.a)*30,p.y+Math.sin(p.a)*30,8)?.w.crate&&(!L.safe||shotOk(p,L,0)))fire(p)}
     else if(A.aim!=null){p.ta=A.aim;p.mag=A.hold?0:1;let d=A.aim-p.a;d=Math.atan2(Math.sin(d),Math.cos(d));
-      if(Math.abs(d)<L.tol&&!p.cd){if((!['big','rocket'].includes(p.wpn)||P.every(q=>q===p||!q.alive||Math.hypot(q.x-p.x,q.y-p.y)>130))&&simShot(p,p.a,null,0,300)>=0){fire(p);A.aim=null;A.t=Math.min(A.t,L.re>>1)}}}
+      if(Math.abs(d)<L.tol&&!p.cd){if((!['big','rocket'].includes(p.wpn)||P.every(q=>q===p||!q.alive||Math.hypot(q.x-p.x,q.y-p.y)>130))&&shotOk(p,L,!A.hold)){fire(p);A.aim=null;A.t=Math.min(A.t,L.re>>1)}}}
     else if(A.wp){p.ta=Math.atan2(A.wp[1]-p.y,A.wp[0]-p.x);p.mag=1}else{p.ta=null;p.mag=0}
-    if(A.free&&!p.cd){A.free=0;fire(p)}}}
-function startSolo(){if(NET.on)return;if(TUR)TUR.cur=null;endSolo();MODE=GMP.s;NET.me=0;NET.me2=-1;SOLO=1;ST=loadSolo();setPlayers(MODE==='team'?4:1+soloN);
-  demo=false;localActive=true;paused=false;$('pause').textContent='Pause';ctl.forEach(c=>{c.fid=null;c.jid=null});
-  P.forEach((p,i)=>{p.bot=i?BOTL[soloL]:null;p.bai=null;p.sk=i?DEFSK[i]:EQ[0];p.ta=null;p.mag=0;p.nick=i?(MODE==='team'&&i===1?'Partner':['Bot Blitz','Bot Rost','Bot Kralle'][i-1]):clean(PR.names[0])});newMatch();hideMenu()}
-function endSolo(){if(!SOLO&&MODE==='dm'&&!PALL.some(p=>p.bot))return;SOLO=0;MODE='dm';NET.me=0;NET.me2=-1;ST=loadS();PALL.forEach(p=>{p.bot=null;p.bai=null});setPlayers(2);P.forEach((p,i)=>p.sk=EQ[i]);myNames()}
+    if(A.free&&!p.cd){A.free=0;if(p.wpn||!L.safe)fire(p)}}}
+// c = Karriere-Stufe oder Wochen-Challenge: {k,m,x,b:[[Name,Skin],…],mods,seed}; ohne c freies Spiel mit den Menü-Einstellungen
+function startSolo(c){if(NET.on)return;if(TUR)TUR.cur=null;endSolo();c=c&&c.b?c:null;MODE=c?c.m||'dm':GMP.s;NET.me=0;NET.me2=-1;SOLO=1;SC=c;if(SC)SC.f=0;ST=loadSolo();setPlayers(MODE==='team'?4:1+(c?c.b.length:soloN));
+  demo=false;localActive=true;paused=false;$('pause').textContent='Pause';ctl.forEach(c=>{c.fid=null;c.jid=null});const BL=c?botL(c.x):BOTL[soloL];
+  P.forEach((p,i)=>{p.bot=i?BL:null;p.bai=null;p.sk=i?(c?c.b[i-1][1]:DEFSK[i]):EQ[0];p.ta=null;p.mag=0;p.nick=i?(c?c.b[i-1][0]:MODE==='team'&&i===1?'Partner':['Bot Blitz','Bot Rost','Bot Kralle'][i-1]):clean(PR.names[0])});newMatch();hideMenu()}
+function endSolo(){SC=null;R=Math.random;if(!SOLO&&MODE==='dm'&&!PALL.some(p=>p.bot))return;SOLO=0;MODE='dm';NET.me=0;NET.me2=-1;ST=loadS();PALL.forEach(p=>{p.bot=null;p.bai=null});setPlayers(2);P.forEach((p,i)=>p.sk=EQ[i]);myNames()}
 function soloSeg(){$('s-n').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===soloN));$('s-l').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.l===soloL));
   try{localStorage.setItem('tw-solo-cfg',JSON.stringify({n:soloN,l:soloL}))}catch(e){}}
 $('s-n').onclick=e=>{const b=e.target.closest('button');if(b){soloN=+b.dataset.n;soloSeg()}};
 $('s-l').onclick=e=>{const b=e.target.closest('button');if(b){soloL=+b.dataset.l;soloSeg()}};
-$('m-solo').onclick=()=>{soloSeg();gmSeg();showView('solo')};$('s-go').onclick=startSolo;
+$('m-solo').onclick=()=>showView('solohub');$('sh-free').onclick=()=>{soloSeg();gmSeg();showView('solo')};$('s-go').onclick=()=>startSolo();
+// ---------- Karriere und Wochen-Challenge (Solo) ----------
+let SC=null;
+// Bot-Stärke stufenlos: 0 = Leicht, 1 = Normal, 2 = Schwer, darüber noch etwas stärker
+function botL(x){x=Math.max(0,Math.min(2.4,x));const i=x<1?0:1,f=x-i,a=BOTL[i],b=BOTL[i+1],o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*f;
+  o.re=Math.max(4,Math.round(o.re));o.err=Math.max(.015,o.err);o.lead=Math.min(1,o.lead);o.dodge=Math.min(.98,o.dodge);o.tol=Math.max(.05,o.tol);o.bank=Math.round(o.bank);o.safe=x>=.5?1:0;return o}
+const KAR=[
+ {x:0,b:[['Rekrut Rudi','sand']]},{x:.25,b:[['Kiesel-Karl','oliv']]},{x:.45,b:[['Matsch-Mia','camo']]},{x:.6,b:[['Ziegel-Zora','ziegel']],mods:['crumble']},
+ {x:.5,b:[['Marine-Max','marine'],['Minze-Moni','minze']]},{x:.8,b:[['Hai-Hanna','shark']],mods:['rico']},
+ {m:'team',x:.8,b:[['Partner Pia','std_t'],['Wüsten-Willi','wtarn'],['Digi-Dirk','digi']]},{m:'hill',x:.9,b:[['Tiger-Tom','tiger']]},
+ {x:.9,b:[['Polizei-Paul','polizei'],['Schach-Sami','schach']]},{x:1.3,b:[['Gold-Greta','gold']],boss:1},
+ {m:'flag',x:1.1,b:[['Neon-Nika','neon']]},{x:1.2,b:[['Eis-Elsa','eis']],mods:['ice']},
+ {x:1,b:[['Karbon-Kai','karbon'],['Flammen-Fred','flame'],['Galaxie-Gabi','galaxy']]},{x:1.4,b:[['Toxi-Tess','toxic']],mods:['fastb']},
+ {x:1.7,b:[['Lava-Leo','lava']],boss:1,mods:['lava']},{m:'team',x:1.5,b:[['Partner Pia','std_t'],['Matrix-Mo','matrix'],['Holo-Hedi','holo']]},
+ {m:'hill',x:1.6,b:[['Regenbogen','regenbogen'],['Diamant-Dana','diamant']]},{x:1.8,b:[['Schatten-Sid','schatten']],mods:['turbo']},
+ {m:'flag',x:1.8,b:[['Gewitter-Gil','gewitter'],['Sonnenkönig','sonne']]},{x:2.1,b:[['Drache Drako','drache'],['Loch-Lotte','loch']],boss:1}];
+const KSC=20,KBOSS=150,stars=n=>'★'.repeat(n)+' '+n+'/3',krSum=()=>PR.kr.reduce((a,b)=>a+b,0),krNext=()=>{const i=PR.kr.findIndex(v=>!v);return i<0?KAR.length-1:i};
+function krUI(){const g=$('kr-grid');g.innerHTML='';const nx=krNext();$('kr-s').textContent='★ '+krSum()+' von '+KAR.length*3+' Sternen · Neue Sterne bringen je '+KSC+' Münzen, ein Boss beim ersten Sieg '+KBOSS+'.';
+  KAR.forEach((k,i)=>{const b=document.createElement('button'),open=i===0||PR.kr[i-1]>0,st=PR.kr[i]|0;b.className='kr'+(k.boss?' boss':'')+(i===nx&&!st?' nx':'');b.disabled=!open;
+    b.innerHTML='<span></span><small></small><i></i>';b.children[0].textContent=open?i+1:'🔒';b.children[1].textContent=k.m?GMS[k.m]:k.b.length>1?k.b.length+' Bots':k.b[0][0];
+    b.children[2].innerHTML='★'.repeat(st)+'<u>'+'★'.repeat(3-st)+'</u>';b.title=k.b.map(x=>x[0]).join(', ');b.onclick=()=>startKar(i);g.appendChild(b)})}
+const GMS={dm:'Klassisch',team:'2 gegen 2',hill:'Hügel',flag:'Flagge'};
+function startKar(i){const k=KAR[i];if(!k||i>0&&!PR.kr[i-1])return;startSolo(Object.assign({k:'kar',i},k))}
+// Wochen-Challenge: Woche nach ISO (Mo–So), alles aus dem Wochen-Seed: Modus, Regel, Gegner und jede Arena
+function wkKey(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);
+  const y=t.getUTCFullYear(),w1=new Date(Date.UTC(y,0,4));return y+'-W'+String(1+Math.round(((t-w1)/864e5-3+(w1.getUTCDay()+6)%7)/7)).padStart(2,'0')}
+function wkCfg(w=wkKey()){let h=7;for(const c of w)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const r=rng(h),m=['dm','dm','hill','flag'][r()*4|0],
+  pool=['ice','rain','rico','crumble','turbo','fastb','lava'].concat(m==='dm'?['ring']:[]),mod=pool[r()*pool.length|0],sk=DROP.filter(k=>k.r>=2),nm=['Wochen-Wolf','Wochen-Wanda','Wochen-Willi','Wochen-Wilma'];
+  const a=r()*nm.length|0,s1=r()*sk.length|0;return{k:'wk',w,m,mods:[mod],x:1.3,seed:h,b:[[nm[a],sk[s1].id],[nm[(a+1)%nm.length],sk[(s1+1+(r()*(sk.length-1)|0))%sk.length].id]]}}
+const fmtT=z=>{z=Math.max(0,z|0);return (z/600|0)+':'+String((z/10|0)%60).padStart(2,'0')+','+z%10};
+function wkMe(){const w=wkKey();return PR.wk&&PR.wk.w===w?PR.wk:{w,b:0,n:0}}
+function wkUI(){const c=wkCfg(),m=wkMe();$('wk-d').textContent='Diese Woche: '+GMS[c.m]+' · '+MODS[c.mods[0]]+' · gegen '+c.b.map(x=>x[0]).join(' und ')+'. Jede Runde hat für alle dieselbe Arena. Es zählt die Zeit bis zum Sieg.';
+  $('wk-me').textContent=m.b?'Deine Bestzeit: '+fmtT(m.b)+' · '+m.n+(m.n===1?' Versuch':' Versuche'):m.n?'Noch kein Sieg diese Woche · '+m.n+(m.n===1?' Versuch':' Versuche'):'Du hast diese Woche noch nicht gespielt.';wkLoad()}
+let WKT=0;
+async function wkLoad(){const el=$('wk-list'),tk=++WKT;if(!SB_URL){el.innerHTML='';return}el.innerHTML='<div class="rempty">Lade Wochen-Rangliste …</div>';
+  let j;try{j=await rpc('tw_woche_top',{t:AC.s?AC.s.t:null,w:wkKey()})}catch(e){if(tk===WKT){el.innerHTML='<div class="rempty"></div>';el.firstChild.textContent=e&&e.st===404?'Die Wochen-Rangliste ist noch nicht eingerichtet.':acMsg(e)}return}
+  if(tk!==WKT)return;el.innerHTML='';const top=j&&Array.isArray(j.top)?j.top:[];
+  if(!top.length)el.innerHTML='<div class="rempty">Noch keine Zeit diese Woche. Sei die oder der Erste!</div>';
+  top.forEach(r=>{const d=document.createElement('div');d.className='rk'+(r.me?' me':'');d.innerHTML='<b></b><span></span><small></small>';d.children[0].textContent=r.p|0;d.children[1].textContent=clean(r.n)||'Spieler';d.children[2].textContent=fmtT(r.z);el.appendChild(d)});
+  const m=j&&j.me,h=document.createElement('p');h.className='hint';h.textContent=!AC.s?'Mit einem Konto kommst du auch auf die Wochen-Rangliste.':m?'Dein Platz: '+(m.p|0)+' · '+fmtT(m.z):'';if(h.textContent)el.appendChild(h)}
+$('sh-kar').onclick=()=>{krUI();showView('karriere')};$('sh-wk').onclick=()=>{wkUI();showView('woche')};$('wk-go').onclick=()=>startSolo(wkCfg());
+function shUI(){const n=krNext(),m=wkMe();$('sh-ks').textContent='★ '+krSum()+'/'+KAR.length*3+' · '+(krSum()?'Weiter mit Stufe '+(n+1):'20 Stufen gegen Bots mit Namen');$('sh-ws').textContent=m.b?'Deine Bestzeit diese Woche: '+fmtT(m.b):'Neue Arena jede Woche, gleiche für alle'}
+// Match-Ende in Karriere oder Woche: Sterne bzw. Zeit auswerten; SC.msg steht unten im Sieg-Bildschirm
+function scMatch(w){const c=SC;if(!c)return;const me=P[0],won=ally(me,w),opp=Math.max(0,...P.filter(q=>!ally(q,me)).map(q=>q.score|0));
+  if(c.k==='kar'){const st=!won?0:opp<=1&&!ms.own[0]?3:opp<=2?2:1,old=PR.kr[c.i]|0,ns=Math.max(0,st-old);let co=ns*KSC;if(won&&!old&&c.boss)co+=KBOSS;
+    if(st>old)PR.kr[c.i]=st;if(co)PR.ce=(+PR.ce||0)+co;const nx=won&&c.i+1<KAR.length;
+    c.msg=(won?'Stufe '+(c.i+1)+' geschafft! '+stars(st)+(co?' · +'+co+' 🪙':''):'Stufe '+(c.i+1)+' verloren')+' · Tippen für '+(nx?'Stufe '+(c.i+2):'nochmal');c.nx=nx?c.i+1:c.i}
+  else{const m=wkMe(),z=Math.round(c.f/6);m.n++;PR.wk=m;if(!won){c.msg='Verloren · Tippen für einen neuen Versuch';return}
+    const best=!m.b||z<m.b;if(best)m.b=z;c.msg='Zeit '+fmtT(z)+(best?' · Neue Bestzeit!':' · Bestzeit '+fmtT(m.b))+' · Tippen für einen neuen Versuch';
+    if(AC.s&&SB_URL)rpc('tw_woche_senden',{t:AC.s.t,w:c.w,z,r:rnd}).then(j=>{if(SC===c&&j&&j.platz)c.msg='Zeit '+fmtT(z)+(best?' · Neue Bestzeit!':'')+' · Platz '+j.platz+' der Woche · Tippen für neuen Versuch'}).catch(()=>{})}}
 // Demo-KI für den Hintergrund
 function demoAI(){for(const p of P){if(!p.alive)continue;const e=P[1-p.side],A=p.ai||(p.ai={t:0,a:R()*7,lx:p.x,ly:p.y});
   if(--A.t<=0){const stuck=Math.hypot(p.x-A.lx,p.y-A.ly)<25;A.lx=p.x;A.ly=p.y;A.t=25+R()*45;
