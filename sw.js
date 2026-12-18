@@ -1,5 +1,5 @@
 // Offline-Speicher fuer Tank War. Wird von tools/build.py erzeugt.
-const C='qs-20261218-122027',CORE=["./", "index.html", "manifest.webmanifest", "fonts/fonts.css", "icon-180.png", "icon-192.png", "icon-512.png", "peerjs.min.js", "fonts/bungee-latin-ext.woff2", "fonts/bungee-latin.woff2", "fonts/rubik-latin-ext.woff2", "fonts/rubik-latin.woff2"];
+const C='qs-20261218-122551',CORE=["./", "index.html", "manifest.webmanifest", "fonts/fonts.css", "icon-180.png", "icon-192.png", "icon-512.png", "peerjs.min.js", "fonts/bungee-latin-ext.woff2", "fonts/bungee-latin.woff2", "fonts/rubik-latin-ext.woff2", "fonts/rubik-latin.woff2"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej('timeout'),ms))]);
