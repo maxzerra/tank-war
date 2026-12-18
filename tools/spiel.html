@@ -1171,7 +1171,7 @@ function hostInput(){if(!NET.on)return;for(const k in NET.cs){const c=NET.cs[k],
 function mergeEv(a,b){const o={};['np','sd','sc'].forEach(k=>{const v=[...(a&&a[k]||[]),...(b[k]||[])];if(v.length)o[k]=v.slice(-200)});return o}
 function hostSend(){
   const cs=hostConns();if(!cs.length)return;
-  if(frame%60===0)NET.send({t:'pi',ts:performance.now()});
+  if(frame%60===0){const pm={t:'pi',ts:performance.now()},pj=JSON.stringify(pm);cs.forEach(c=>{try{if(c._u&&c._u.readyState==='open')c._u.send(pj);else c.send(pm)}catch(e){}})}
   if(!NET.on)return;
   const live=cs;
   const s={t:'s',rid:NET.rid,
@@ -1180,13 +1180,13 @@ function hostSend(){
     u:pups.map(u=>[u.x,u.y,u.k,u.t]),mi:mines.map(m=>[r1(m.x),r1(m.y),m.o.side,m.arm,m.t]),me:meteors.map(m=>[m.x,m.y,m.t,m.T]),
     f:floats.map(f=>[r1(f.x),r1(f.y),f.t,f.l,f.c]),
     m:[msg,msgT,roundEnd,matchOver?matchOver.side:-1,shake,flash,blk,dbl,pot?pot.side:-1,potT,lavaPh,r1(ring),paused?1:0,NET.ping],
-    M:[...M],WR,lv:M.has('lava')?lavaS.join(''):0,ST,ms:Object.assign({},ms,{maxBy:ms.maxBy?ms.maxBy.side:-1})};
+    M:[...M],WR,lv:M.has('lava')?lavaS.join(''):0,ST,ms:Object.assign({},ms,{maxBy:ms.maxBy?ms.maxBy.side:-1}),q:++NET.sq};
 
   const mv=[];walls.forEach((w,i)=>{if(w.mv)mv.push([i,r1(w.x),r1(w.y)])});if(mv.length)s.mv=mv;
   const np=parts.filter(q=>!q._s);if(np.length){s.np=np.map(q=>[r1(q.x),r1(q.y),r2(q.vx),r2(q.vy),q.l|0,q.c,q.z||6]);np.forEach(q=>q._s=1)}
   if(NET.snd.length){s.sd=NET.snd;NET.snd=[]}
   if(NET.sc.length){s.sc=NET.sc;NET.sc=[]}
-  let W=null;live.forEach(c=>{let m=s;if((c.relay&&frame&1)||(c.dataChannel&&c.dataChannel.bufferedAmount>8000)){c._pd=mergeEv(c._pd,s);return}if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;m=Object.assign({},m,{w:W||(W=wallsSer())})}try{c.send(m)}catch(e){}})}
+  let W=null,J=null;live.forEach(c=>{const u=c._u&&c._u.readyState==='open'?c._u:null;if((c.relay&&frame&1)||(u?u.bufferedAmount>16000:(c.dataChannel&&c.dataChannel.bufferedAmount>8000))){c._pd=mergeEv(c._pd,s);return}let m=s;if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;if(u){try{c.send({t:'w',rid:NET.rid,w:W||(W=wallsSer())})}catch(e){}}else m=Object.assign({},m,{w:W||(W=wallsSer())})}try{if(u)u.send(m===s?(J||(J=JSON.stringify(s))):JSON.stringify(m));else c.send(m)}catch(e){}})}
 function applyRound(m){if(m.n&&m.n!==NP)setPlayers(m.n);NET.rid=m.rid;theme=THEMES[m.th]||THEMES[0];layout=m.lay;objs=m.ob;tpads=m.tp;jpads=m.jp;paintFloor(m.seed);
   parts=[];bullets=[];P.forEach(p=>{p._lx=null;p.tr=0})}
 function applySnap(s){
@@ -1222,11 +1222,13 @@ function guestTick(){frame++;
   winParts();
   if(!NET.on||!P[NET.me]){if(++inpT>30){inpT=0;NET.send({t:'ka'})}return}
   const me=P[NET.me],i={ta:me.ta==null?null:r2(me.ta),mag:me.mag||0,fwd:me.fwd||0,rot:me.rot||0,h:ctl[MULTI?1:NET.me].fid!=null?1:0},js=JSON.stringify(i);
-  if((js!==lastInp&&!(NET.conn&&NET.conn.relay&&frame&1))||++inpT>20){lastInp=js;inpT=0;NET.send(Object.assign({t:'i'},i))}}
+  const u=NET.conn&&NET.conn._u&&NET.conn._u.readyState==='open'?NET.conn._u:null;
+  if((js!==lastInp&&!(NET.conn&&NET.conn.relay&&frame&1))||++inpT>(u?4:20)){lastInp=js;inpT=0;const m=Object.assign({t:'i',q:++NET.iq},i);if(u){try{u.send(JSON.stringify(m))}catch(e){}}else NET.send(m)}}
 function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else newMatch()}
 function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   switch(m.t){
-    case 's':if(NET.role==='guest'&&NET.on)applySnap(m);break;
+    case 'w':if(NET.role==='guest'&&m.w)walls=m.w.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3],e:a[4]&1,crate:a[4]&2,barrel:a[4]&4,mv:a[4]&8?{}:undefined}));break;
+    case 's':if(NET.role==='guest'&&NET.on){if(m.q){if(m.q<=NET.lq)break;NET.lq=m.q}applySnap(m);if(window.NETSTAT)NETSTAT.push(performance.now())}break;
     case 'r':if(NET.role==='guest')applyRound(m);break;
     case 'hi':
       if(m.v!==NETV){netFail('Ihr habt verschiedene Spielversionen. Bitte beide die App neu laden (oben „Neue Version“ antippen).');return}
@@ -1241,7 +1243,7 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
     case 'sk':if(SKM[m.id])P[NET.host?1:0].sk=m.id;break;
     case 'lb':lbRemote(m);break;
     case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}break;
-    case 'pi':NET.send({t:'po',ts:m.ts});break;
+    case 'pi':{const u=NET.conn&&NET.conn._u;if(u&&u.readyState==='open')try{u.send(JSON.stringify({t:'po',ts:m.ts}))}catch(e){}else NET.send({t:'po',ts:m.ts})}break;
     case 'upok':if(!NET.host&&NET.up&&NET.conn&&NET.conn.relay){const r=NET.conn;NET.conn=NET.up;NET.up=null;r.close()}break;
     case 'po':NET.ping=Math.round(performance.now()-m.ts);break;
     case 'bye':netLost((NET.host?'Türkis':'Rot')+' hat das Spiel verlassen.');break;
@@ -1253,13 +1255,13 @@ function lbRemote(m){lb=Object.assign(lb||{},{side:m.side,ph:'spin',items:m.item
 function hostConn(c){
   let opened=false;c._seat=0;
   const to=setTimeout(()=>{if(!opened){c._gone=1;try{c.close()}catch(e){}}},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);c._last=performance.now();setTimeout(()=>{if(!c._seat&&!c._gone){c._gone=1;try{c.close()}catch(e){}}},10000)});
+  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);c._last=performance.now();setTimeout(()=>{if(!c._seat&&!c._gone){c._gone=1;try{c.close()}catch(e){}}},10000)});
   c.on('data',m=>hostMsg(c,m));
   c.on('close',()=>hostGone(c,'Die Verbindung wurde getrennt.'));
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;hostGone(c,'Die Verbindung wurde getrennt.')});
   c.on('iceStateChanged',st=>{if(st==='failed'||st==='closed')hostGone(c,'Die Verbindung ist abgebrochen.')})}
 function hostUp(c,m){const r=NET.rxc&&NET.rxc[m.g];if(c._seat||c.relay||!r||!r._seat||NET.cs[r._seat]!==r)return;const seat=r._seat;
-  Object.assign(c,{_seat:seat,_sk:r._sk,_inp:r._inp,_last:performance.now(),_wref:null,_wlen:-1,_pd:r._pd});NET.cs[seat]=c;
+  Object.assign(c,{_seat:seat,_sk:r._sk,_inp:r._inp,_last:performance.now(),_wref:null,_wlen:-1,_pd:r._pd,_iq:r._iq});NET.cs[seat]=c;
   try{c.send({t:'upok'})}catch(e){}r._gone=2;r.cl=null;r.close()}
 function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;try{c.close()}catch(e){}},500);
   if(m.v!==NETV){try{c.send({t:'hi',v:NETV})}catch(e){}return bye()}
@@ -1272,7 +1274,7 @@ function lobSend(){if(!NET.on)NET.send({t:'lob',s:[0,...Object.keys(NET.cs).map(
 function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.now();c._last=now;NET.last=now;const s=c._seat,p=s&&NET.on?P[s]:null;
   if(m.t==='hi')return hostHi(c,m);if(m.t==='up')return hostUp(c,m);if(!s)return;
   switch(m.t){
-    case 'i':c._inp=m;break;
+    case 'i':if(m.q){if(m.q<=(c._iq||0))break;c._iq=m.q}c._inp=m;break;
     case 'f':if(p)fire(p);break;
     case 'rs':sendRound(c);break;
     case 'pause':paused=!!m.v;$('pause').textContent=paused?'Weiter':'Pause';break;
@@ -1311,8 +1313,10 @@ function peerErr(e){const t=e&&e.type;
   if(t==='browser-incompatible'||t==='webrtc')return netFail('Dieser Browser kann leider kein Online-Spiel. Probier Safari oder Chrome.');
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return netFail('Keine Verbindung zum Online-Server. Bist du im Internet? (Manche Schul-WLANs blockieren das.)');
   netFail('Online-Fehler: '+(t||e&&e.message||'unbekannt'))}
+function mkU(c){if(c.relay||c._u||!c.peerConnection)return;try{const u=c.peerConnection.createDataChannel('u',{negotiated:true,id:9,ordered:false,maxRetransmits:0});c._u=u;
+  u.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(NET.host)hostMsg(c,m);else if(NET.conn===c)onMsg(m)}}catch(e){}}
 function tryUp(c){NET.up=c;const to=setTimeout(()=>{if(NET.up===c){NET.up=null;try{c.close()}catch(e){}}},20000);
-  c.on('open',()=>{clearTimeout(to);if(NET.up===c&&NET.conn&&NET.conn.relay)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}});
+  c.on('open',()=>{clearTimeout(to);mkU(c);if(NET.up===c&&NET.conn&&NET.conn.relay)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}});
   c.on('data',onMsg);
   const lost=t=>{if(NET.up===c)NET.up=null;else if(NET.conn===c)netLost(t)};
   c.on('close',()=>lost('Die Verbindung wurde getrennt.'));c.on('error',e=>{if(!(e&&e.type==='message-too-big'))lost('Die Verbindung wurde getrennt.')});
@@ -1320,7 +1324,7 @@ function tryUp(c){NET.up=c;const to=setTimeout(()=>{if(NET.up===c){NET.up=null;t
 function setupConn(c){NET.conn=c;let opened=false;
   const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
   const to=setTimeout(()=>{if(opened)return;if(NET.conn!==c){try{c.close()}catch(e){}return}if(!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
+  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[1],pw:NET.pw||''});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
   c.on('data',onMsg);
   c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
@@ -1361,7 +1365,7 @@ function closeAll(){if(NET.up){try{NET.up.close()}catch(e){}NET.up=null}if(NET.r
 function netReset(){const p=NET.peer;closeAll();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{}});setPlayers(2);
+  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0});setPlayers(2);
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   $('netpill').hidden=true;document.body.classList.remove('online')}
 function netFail(html){if(NET.on){netLost(html);return}netReset();
