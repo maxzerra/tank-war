@@ -239,7 +239,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
    <h4>Ziel</h4><p>Kugeln prallen von Wänden ab – auch auf dich selbst! Wer als Letzter steht, holt die Runde. <b>5 Runden = Match.</b> Zwei Matches in Folge geben die 👑 Krone (7 statt 5 Schuss). Wer 3 hinten liegt, bekommt ein Comeback-Schild.</p>
    <h4>Power-ups & Chaos</h4><p>Schild, Turbo, Laser, Raketen, Frost, Teleport, Geist und mehr. Jede Runde gibt's eine neue Arena, manchmal mit Lava, Eis, Nebel, Todeskreis oder Heißer Kartoffel.</p>
    <h4>Lootbox</h4><p>Wer das Match gewinnt, öffnet eine Lootbox mit einem neuen Skin. Ausrüsten kannst du sie unter 🎨 Skins.</p>
-   <h4>Online</h4><p>Einer tippt auf <b>Raum erstellen</b> und sagt den 4-stelligen Code, der andere gibt ihn bei <b>Beitreten</b> ein. Online spielen <b>2 bis 4</b> Leute, jeder gegen jeden – jeder an seinem eigenen Gerät. Ab 3 Spielern wird das Feld größer (+15 % bzw. +30 %): links ist dann dein Joystick, rechts dein Feuerknopf, und dein Panzer hat ein kleines Dreieck über sich.</p>
+   <h4>Online</h4><p>Einer tippt auf <b>Raum erstellen</b> und sagt den 4-stelligen Code, der andere gibt ihn bei <b>Beitreten</b> ein. Online spielen <b>2 bis 4</b> Leute, jeder gegen jeden – jeder an seinem eigenen Gerät. Links ist dein Joystick, rechts dein Feuerknopf. Ab 3 Spielern wird das Feld größer (+15 % bzw. +30 %), und dein Panzer hat ein kleines Dreieck über sich.</p>
   </div>
   <button class="mb ds ic" data-back style="--ic:var(--i-back)">Zurück</button>
  </div>
@@ -680,9 +680,10 @@ function step(){
 
 // ---------- Steuerung ----------
 const ctl=[0,1].map(s=>({kx:0,ky:0,jid:null,fid:null}));
-// 2 Spieler: jede Seite hat Feuer + Joystick. Ab 3 (online): links Joystick, rechts großer Feuerknopf – beides für den eigenen Panzer
+// 2 Spieler: jede Seite hat Feuer + Joystick. Online (2–4): links Joystick, rechts großer Feuerknopf – beides für den eigenen Panzer
+const SPL=()=>NET.on&&!MULTI;
 function setCtl(){ctl.forEach((c,s)=>{Object.assign(c,{hx:s?CW-SW/2:SW/2,hy:CH*.68,fx:s?CW-SW/2:SW/2,fy:CH*.24,jr:58,fr:52});
-  if(MULTI)Object.assign(c,s?{fy:CH*.6,fr:64}:{hy:CH*.76});c.jx=c.hx;c.jy=c.hy;c.kx=c.ky=0;c.jid=c.fid=null})}
+  if(MULTI)Object.assign(c,s?{fy:CH*.6,fr:64}:{hy:CH*.76});else if(NET.role&&s===NET.me)Object.assign(c,{hx:SW/2,hy:CH*.76,fx:CW-SW/2,fy:CH*.6,fr:64});c.jx=c.hx;c.jy=c.hy;c.kx=c.ky=0;c.jid=c.fid=null})}
 setCtl();
 const cp=s=>MULTI?P[NET.me]:P[s],held=p=>MULTI?(p.side===NET.me&&NET.role!=='guest'?ctl[1].fid!=null:!!p.hf):ctl[p.side].fid!=null;
 function toC(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*CW,y:(e.clientY-r.top)/r.height*CH}}
@@ -692,9 +693,10 @@ function setJoy(s,x,y){const c=ctl[s],p=cp(s);let dx=x-c.jx,dy=y-c.jy;const d=Ma
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const q=toC(e);
   if(paused){setPaused(false);return}
   if(matchOver&&!roundEnd){if(lbTap(q))return;if(winT>90)reqNew();return}
-  const s=q.x<CW/2?0:1,c=ctl[s];if(NET.on&&!MULTI&&s!==NET.me)return;
+  const s=q.x<CW/2?0:1,c=SPL()?ctl[NET.me]:ctl[s];
   if(s===0?q.x>SW+40:q.x<CW-SW-40)return;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(SPL()){if(s){c.fid=e.pointerId;fire(P[NET.me]);c.press=8}else{c.jid=e.pointerId;c.jx=c.hx;c.jy=Math.max(CH*.3,Math.min(CH*.86,q.y));setJoy(NET.me,q.x,q.y)}return}
   if(MULTI){if(!cp(s))return;if(s){c.fid=e.pointerId;fire(cp(s));c.press=8}else{c.jid=e.pointerId;c.jx=c.hx;c.jy=Math.max(CH*.3,Math.min(CH*.86,q.y));setJoy(0,q.x,q.y)}return}
   if(q.y<CH*.45){c.fid=e.pointerId;fire(P[s]);c.press=8}
   else{c.jid=e.pointerId;c.jx=c.hx;c.jy=Math.max(CH*.56,Math.min(CH*.79,q.y));setJoy(s,q.x,q.y)}});
@@ -978,13 +980,13 @@ function drawMulti(){const me=P[NET.me]||P[0],x1=CW-SW;
     for(let k=0;k<WINS;k++){g.fillStyle=k<p.score?'#ffd21f':'#ffffff30';g.beginPath();g.arc(20+k*13,y+42,4,0,7);g.fill()}
     if(king(p))crown(SW-30,y+44,.8);g.globalAlpha=1});
   g.textAlign='center';
-  joyDraw(ctl[0],me.col);g.textAlign='center';
+  const jc=MULTI?ctl[0]:ctl[NET.me],f=MULTI?ctl[1]:jc;joyDraw(jc,me.col);g.textAlign='center';
   g.fillStyle='#fff';g.font='15px Bungee, sans-serif';g.fillText('DU',x1+SW/2,30);g.font='13px Bungee, sans-serif';g.fillText(me.name,x1+SW/2,50);
   const st=[];if(me.shield)st.push(['Schild',PU.shield.c,me.shield]);if(me.speed)st.push(['Turbo',PU.speed.c,me.speed]);if(me.rapid)st.push(['Dauerfeuer',PU.rapid.c,me.rapid]);if(me.ghost)st.push(['Geist',PU.ghost.c,me.ghost]);if(me.mini)st.push(['Mini',PU.mini.c,me.mini]);if(me.frozen)st.unshift(['Eingefroren','#9be7ff',me.frozen]);
   if(pot===me)st.unshift(['Kartoffel!','#ff7a1a',0]);if(me.rev)st.unshift(['Vertauscht','#ff4d4d',me.rev]);if(me.snail)st.unshift(['Schnecke','#ff4d4d',me.snail]);
   if(me.wpn)st.push([PU[me.wpn].n+' ×'+(me.ch>99?'∞':me.ch),PU[me.wpn].c,0]);
   chips(st,x1,82);
-  const f=ctl[1],pr=f.press?f.press--:0;fireBtn(f.fx,f.fy,f.fr,me.col,pr,'FEUER',19);
+  const pr=f.press?f.press--:0;fireBtn(f.fx,f.fy,f.fr,me.col,pr,'FEUER',19);
   ammo(me,x1+SW/2,CH*.9)}
 function draw(){
   g.save();if(shake&&!RM)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -1034,7 +1036,7 @@ function draw(){
     g.fillStyle='#ffffff14';g.fillRect(CW/2-w/2+14,ty+2,w-28,1.5);g.fillStyle='#000';g.fillText(t,CW/2,ty+27);g.fillStyle='#fff';g.fillText(t,CW/2,ty+25)}
   if(M.has('lava')&&lavaPh===1&&(frame/10|0)%2){g.fillStyle='#ff3b1a';g.font='20px Bungee, sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#2b211c';g.strokeText('LAVA KOMMT!',CW/2,pot?66:30);g.fillText('LAVA KOMMT!',CW/2,pot?66:30)}
   if(dbl){g.fillStyle='#ffd21f';g.font='18px Bungee, sans-serif';g.textAlign='center';g.fillText('DOPPELTES TEMPO',CW/2,28)}
-  if(MULTI)drawMulti();else{drawStrip(0);drawStrip(1)}
+  if(MULTI||SPL())drawMulti();else{drawStrip(0);drawStrip(1)}
   g.font='14px Bungee, sans-serif';g.textAlign='center';{const t=[theme.n,LAYOUTS[layout],...objs.map(o=>OBJN[o]),...[...M].map(k=>MODS[k]),WR?'Nur '+WRN[WR]:null].filter(Boolean).join('  ·  '),w=g.measureText(t).width+28;g.fillStyle='#0b0807c8';rr(CW/2-w/2,CH-30,w,25,12.5);g.fill();g.strokeStyle='#ffffff26';g.lineWidth=1;g.stroke();g.fillStyle='#f6ead6';g.fillText(t,CW/2,CH-12)}
   if(startT){const n=Math.ceil(startT/50),k=((startT-1)%50+1)/50;g.fillStyle='#120d0bd9';g.beginPath();g.arc(CW/2,CH/2,72,0,7);g.fill();
     g.lineWidth=7;g.strokeStyle='#ffffff1c';g.beginPath();g.arc(CW/2,CH/2,62,0,7);g.stroke();g.strokeStyle='#ffd21f';g.lineCap='round';g.beginPath();g.arc(CW/2,CH/2,62,-Math.PI/2,-Math.PI/2+k*Math.PI*2);g.stroke();g.lineCap='butt';
@@ -1723,7 +1725,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-083536",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-085233",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
