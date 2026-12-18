@@ -1053,12 +1053,16 @@ function drawWin3D(){
     g.fillText(P.map(p=>p.score).join(' : ')+(ST.n>=2?'   ·   🔥 '+ST.n+' SIEGE IN FOLGE':''),CW/2,116);g.globalAlpha=1}
 }
 function winParts(){if(matchOver&&!roundEnd){parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.04;q.l--});parts=parts.filter(q=>q.l>0)}}
-function loop(){
-  if(NET.role==='guest')guestTick();
-  else{if(NET.host)hostInput();if(demo)demoAI();
-    if(!paused){step();if(dbl&&!matchOver)step()}winParts();
-    if(demo&&matchOver)newMatch();
-    if(NET.host)hostSend()}
+const STEP=1000/60;let accT=0,lastT=0,tick=0;
+function loop(){const now=performance.now();let dt=lastT?now-lastT:STEP;lastT=now;if(dt>250)dt=STEP;if(Math.abs(dt-STEP)<3)dt=STEP;
+  if(NET.role==='guest'){guestTick();interp(now)}
+  else{accT+=dt;let n=0;
+    while(accT>=STEP-.5){accT-=STEP;tick++;
+      if(NET.host)hostInput();if(demo)demoAI();
+      if(!paused){step();if(dbl&&!matchOver)step()}winParts();
+      if(demo&&matchOver)newMatch();
+      if(NET.host&&tick%2===0)hostSend();
+      if(++n>=4){accT=0;break}}}
   const n=parts.length;inDraw=true;try{draw()}finally{inDraw=false}for(let i=n;i<parts.length;i++)parts[i]._s=1;
   netWatch();if(!menuEl.hidden)drawLogo();
   requestAnimationFrame(loop)}
@@ -1177,22 +1181,22 @@ function hostInput(){if(!NET.on)return;for(const k in NET.cs){const c=NET.cs[k],
 function mergeEv(a,b){const o={};['np','sd','sc'].forEach(k=>{const v=[...(a&&a[k]||[]),...(b[k]||[])];if(v.length)o[k]=v.slice(-200)});return o}
 function hostSend(){
   const cs=hostConns();if(!cs.length)return;
-  if(frame%60===0){const pm={t:'pi',ts:performance.now()},pj=JSON.stringify(pm);cs.forEach(c=>{try{if(c._u&&c._u.readyState==='open')c._u.send(pj);else c.send(pm)}catch(e){}})}
+  if(tick%60===0){const pm={t:'pi',ts:performance.now()},pj=JSON.stringify(pm);cs.forEach(c=>{try{if(c._u&&c._u.readyState==='open')c._u.send(pj);else c.send(pm)}catch(e){}})}
   if(!NET.on)return;
   const live=cs;
   const s={t:'s',rid:NET.rid,
     p:P.map(p=>[r2(p.x),r2(p.y),r2(p.a),p.alive?1:0,p.R,p.shield,p.speed,p.rapid,p.ghost,p.mini,p.frozen,p.rev,p.snail,p.wpn,p.ch,p.mf,p.score,p.sk,p.out|0,p.gone?1:0]),
-    b:bullets.map(b=>[r1(b.x),r1(b.y),b.r,b.o.side,(b.std?1:0)|(b.bounced?2:0)|(b.rk?4:0)|(b.ex?8:0)|(b.pot?16:0),Math.min(41,Math.max(0,b.life|0)),b.trail?b.trail.map(r1):0]),
+    b:bullets.map(b=>[r1(b.x),r1(b.y),b.r,b.o.side,(b.std?1:0)|(b.bounced?2:0)|(b.rk?4:0)|(b.ex?8:0)|(b.pot?16:0),Math.min(41,Math.max(0,b.life|0)),b.trail?b.trail.map(r1):0,b.id||(b.id=++NET.bid)]),
     u:pups.map(u=>[u.x,u.y,u.k,u.t]),mi:mines.map(m=>[r1(m.x),r1(m.y),m.o.side,m.arm,m.t]),me:meteors.map(m=>[m.x,m.y,m.t,m.T]),
     f:floats.map(f=>[r1(f.x),r1(f.y),f.t,f.l,f.c]),
     m:[msg,msgT,roundEnd,matchOver?matchOver.side:-1,shake,flash,blk,dbl,pot?pot.side:-1,potT,lavaPh,r1(ring),paused?1:0,NET.ping],
-    M:[...M],WR,lv:M.has('lava')?lavaS.join(''):0,ST,ms:Object.assign({},ms,{maxBy:ms.maxBy?ms.maxBy.side:-1}),q:++NET.sq};
+    M:[...M],WR,lv:M.has('lava')?lavaS.join(''):0,ST,ms:Object.assign({},ms,{maxBy:ms.maxBy?ms.maxBy.side:-1}),q:++NET.sq,ht:tick};
 
   const mv=[];walls.forEach((w,i)=>{if(w.mv)mv.push([i,r1(w.x),r1(w.y)])});if(mv.length)s.mv=mv;
   const np=parts.filter(q=>!q._s);if(np.length){s.np=np.map(q=>[r1(q.x),r1(q.y),r2(q.vx),r2(q.vy),q.l|0,q.c,q.z||6]);np.forEach(q=>q._s=1)}
   if(NET.snd.length){s.sd=NET.snd;NET.snd=[]}
   if(NET.sc.length){s.sc=NET.sc;NET.sc=[]}
-  let W=null,J=null;live.forEach(c=>{const u=c._u&&c._u.readyState==='open'?c._u:null;if((c.relay&&frame&1)||(u?u.bufferedAmount>16000:(c.dataChannel&&c.dataChannel.bufferedAmount>8000))){c._pd=mergeEv(c._pd,s);return}let m=s;if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;if(u){try{c.send({t:'w',rid:NET.rid,w:W||(W=wallsSer())})}catch(e){}}else m=Object.assign({},m,{w:W||(W=wallsSer())})}try{if(u)u.send(m===s?(J||(J=JSON.stringify(s))):JSON.stringify(m));else c.send(m)}catch(e){}})}
+  let W=null,J=null;live.forEach(c=>{const u=c._u&&c._u.readyState==='open'?c._u:null;if((u?u.bufferedAmount>16000:(c.dataChannel&&c.dataChannel.bufferedAmount>8000))){c._pd=mergeEv(c._pd,s);return}let m=s;if(c._pd){m=Object.assign({},s,mergeEv(c._pd,s));c._pd=null}if(walls!==c._wref||walls.length!==c._wlen){c._wref=walls;c._wlen=walls.length;if(u){try{c.send({t:'w',rid:NET.rid,w:W||(W=wallsSer())})}catch(e){}}else m=Object.assign({},m,{w:W||(W=wallsSer())})}try{if(u)u.send(m===s?(J||(J=JSON.stringify(s))):JSON.stringify(m));else c.send(m)}catch(e){}})}
 function applyRound(m){if(m.n&&m.n!==NP)setPlayers(m.n);NET.rid=m.rid;theme=THEMES[m.th]||THEMES[0];layout=m.lay;objs=m.ob;tpads=m.tp;jpads=m.jp;paintFloor(m.seed);
   parts=[];bullets=[];P.forEach(p=>{p._lx=null;p.tr=0})}
 function applySnap(s){
@@ -1200,7 +1204,7 @@ function applySnap(s){
   s.p.forEach((a,i)=>{const p=P[i];
     Object.assign(p,{x:a[0],y:a[1],a:a[2],alive:!!a[3],R:a[4],shield:a[5],speed:a[6],rapid:a[7],ghost:a[8],mini:a[9],frozen:a[10],rev:a[11],snail:a[12],wpn:a[13],ch:a[14],mf:a[15],score:a[16],out:a[18]});
     p.gone=a[19]|0;if(i!==NET.me)p.sk=a[17]});
-  bullets=s.b.map(a=>({x:a[0],y:a[1],r:a[2],o:P[a[3]],std:a[4]&1,bounced:a[4]&2,rk:a[4]&4,ex:a[4]&8,pot:a[4]&16,life:a[5],trail:a[6]||null}));
+  bullets=s.b.map(a=>({x:a[0],y:a[1],r:a[2],o:P[a[3]],std:a[4]&1,bounced:a[4]&2,rk:a[4]&4,ex:a[4]&8,pot:a[4]&16,life:a[5],trail:a[6]||null,id:a[7]}));
   pups=s.u.map(a=>({x:a[0],y:a[1],k:a[2],t:a[3]}));mines=s.mi.map(a=>({x:a[0],y:a[1],o:P[a[2]],arm:a[3],t:a[4]}));meteors=s.me.map(a=>({x:a[0],y:a[1],t:a[2],T:a[3]}));
   floats=s.f.map(a=>({x:a[0],y:a[1],t:a[2],l:a[3],c:a[4]}));
   const m=s.m;msg=m[0];msgT=m[1];roundEnd=m[2];shake=m[4];flash=m[5];blk=m[6];dbl=m[7];pot=m[8]<0?null:P[m[8]];potT=m[9];lavaPh=m[10];ring=m[11];NET.ping=m[13];
@@ -1217,6 +1221,23 @@ function applySnap(s){
   if(s.sc)s.sc.forEach(a=>scorch(a[0],a[1],a[2]));
   if(s.sd)s.sd.forEach(a=>a?beep(a[0],a[1],a[2],a[3]):boom())}
 let lastInp='',inpT=0;
+// Gast: Spielstände kurz puffern und Panzer/Kugeln weich dazwischen bewegen (gegen Ruckeln)
+function snapBuf(m){if(typeof m.ht!=='number')return;const at=performance.now(),B=NET.buf||(NET.buf=[]);
+  const o=at-m.ht*STEP;if(NET.off==null||o<NET.off)NET.off=o;else NET.off+=(o-NET.off)*.004;
+  NET.jit=(NET.jit||0)*.95+Math.max(0,o-NET.off)*.05;
+  const bm=new Map();for(const a of m.b)if(a[7])bm.set(a[7],[a[0],a[1],a[6]||null]);
+  B.push({tk:m.ht,rid:m.rid,p:m.p.map(a=>[a[0],a[1],a[2],a[3]]),b:bm});while(B.length>12)B.shift()}
+function interp(now){const B=NET.buf;if(!NET.on||!B||B.length<2||NET.off==null)return;
+  const D=2*STEP+8+Math.min(90,NET.jit*2.5),rt=(now-NET.off-D)/STEP;
+  let i=B.length-1;while(i>0&&B[i-1].tk>rt)i--;
+  let a,b,f;if(i===0){a=b=B[0];f=0}else{a=B[i-1];b=B[i];f=(rt-a.tk)/Math.max(1,b.tk-a.tk);if(f>1){f=Math.min(f,1+4/Math.max(1,b.tk-a.tk))}}
+  const L=B[B.length-1];if(window.IDBG)IDBG.push([Math.round(now),+rt.toFixed(1),a.tk,b.tk,+f.toFixed(2),Math.round(D),L.tk,B.length]);if(a.rid!==L.rid||b.rid!==L.rid)return;
+  P.forEach((p,k)=>{const A=a.p[k],Bp=b.p[k];if(!A||!Bp||!p.alive||!A[3]||!Bp[3])return;
+    if(Math.hypot(Bp[0]-A[0],Bp[1]-A[1])>80)return;
+    p.x=A[0]+(Bp[0]-A[0])*f;p.y=A[1]+(Bp[1]-A[1])*f;let da=Bp[2]-A[2];da=Math.atan2(Math.sin(da),Math.cos(da));p.a=A[2]+da*f});
+  for(const bl of bullets){if(!bl.id)continue;const A=a.b.get(bl.id),Bb=b.b.get(bl.id);if(!A||!Bb)continue;
+    if(Math.hypot(Bb[0]-A[0],Bb[1]-A[1])>60)continue;bl.x=A[0]+(Bb[0]-A[0])*f;bl.y=A[1]+(Bb[1]-A[1])*f;if(bl.trail&&A[2])bl.trail=A[2]}}
+
 function guestTick(){frame++;
   if(!paused){
     parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vx*=.93;q.vy*=.93;q.l--});parts=parts.filter(q=>q.l>0);
@@ -1234,7 +1255,7 @@ function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else newMatch()}
 function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   switch(m.t){
     case 'w':if(NET.role==='guest'&&m.w)walls=m.w.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3],e:a[4]&1,crate:a[4]&2,barrel:a[4]&4,mv:a[4]&8?{}:undefined}));break;
-    case 's':if(NET.role==='guest'&&NET.on){if(m.q){if(m.q<=NET.lq)break;NET.lq=m.q}applySnap(m);if(window.NETSTAT)NETSTAT.push(performance.now())}break;
+    case 's':if(NET.role==='guest'&&NET.on){if(m.q){if(m.q<=NET.lq)break;NET.lq=m.q}applySnap(m);snapBuf(m);if(window.NETSTAT)NETSTAT.push(performance.now())}break;
     case 'r':if(NET.role==='guest')applyRound(m);break;
     case 'hi':
       if(m.v!==NETV){netFail('Ihr habt verschiedene Spielversionen. Bitte beide die App neu laden (oben „Neue Version“ antippen).');return}
@@ -1371,7 +1392,7 @@ function closeAll(){if(NET.up){try{NET.up.close()}catch(e){}NET.up=null}if(NET.r
 function netReset(){const p=NET.peer;closeAll();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0});setPlayers(2);
+  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0,buf:null,off:null,jit:0});setPlayers(2);
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   $('netpill').hidden=true;document.body.classList.remove('online')}
 function netFail(html){if(NET.on){netLost(html);return}netReset();
@@ -1589,7 +1610,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-075912",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-082354",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
