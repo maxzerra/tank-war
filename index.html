@@ -357,7 +357,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
  </div>
  <div class="mv" data-v="rang" hidden>
   <h3 class="mh">Rangliste</h3>
-  <div class="seg" id="rk-o"><button data-o="xp">Level</button><button data-o="w">Siege</button><button data-o="s">Saison</button></div>
+  <div class="seg" id="rk-o"><button data-o="e">Online</button><button data-o="xp">Level</button><button data-o="w">Siege</button><button data-o="s">Saison</button></div>
   <div id="rk-list"></div>
   <p class="hint" id="rk-me"></p>
   <button class="mb ds ic" data-to="profil" style="--ic:var(--i-back)">Zurück</button>
@@ -842,7 +842,9 @@ fg.strokeStyle='#ffcc0055';fg.lineWidth=4;fg.setLineDash([22,16]);for(let i=0;i<
   {const vg=fg.createRadialGradient(FX+FW/2,FH/2,Math.min(FW,FH)*.3,FX+FW/2,FH/2,Math.hypot(FW,FH)*.6);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#00000030');fg.fillStyle=vg;fg.fillRect(FX,0,FW,FH);
    const e=22;[[FX,0,FW,e,FX,0,FX,e],[FX,FH-e,FW,e,FX,FH,FX,FH-e],[FX,0,e,FH,FX,0,FX+e,0],[FX+FW-e,0,e,FH,FX+FW,0,FX+FW-e,0]].forEach(([x,y,w,h,x0,y0,x1,y1])=>{const gr=fg.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#00000033');gr.addColorStop(1,'#0000');fg.fillStyle=gr;fg.fillRect(x,y,w,h)})}
 }finally{R=R0}}
-function newMatch(){REC.clip=null;evBegin();WINS=TUR&&TUR.cur&&!NET.on&&!SOLO?3:5;rnd=0;matchOver=null;XPG=null;winT=0;lb=null;dust3=[];P.forEach(p=>{p.score=0;});ms=freshStats();newRound()}
+function newMatch(){REC.clip=null;evBegin();WINS=TUR&&TUR.cur&&!NET.on&&!SOLO?3:5;rnd=0;matchOver=null;XPG=null;winT=0;lb=null;dust3=[];P.forEach(p=>{p.score=0;});ms=freshStats();newRound();
+  // Online: neue Match-ID für den Rang (jeder mit Konto holt eine Startmarke), „Nochmal“ zurücksetzen
+  if(NET.on){NET.rdy=null;if(NET.host){NET.mid=Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');NET.send({t:'mid',m:NET.mid});rkStart(NET.mid)}}}
 function poof(x,y,c){for(let i=0;i<20;i++){const a=i/20*7;parts.push({x,y,vx:Math.cos(a)*3.5,vy:Math.sin(a)*3.5,l:20,c,z:4})}}
 function dust(w,c){for(let j=0;j<14;j++)parts.push({x:w.x+R()*w.w,y:w.y+R()*w.h,vx:(R()-.5)*5,vy:(R()-.5)*5,l:35,c:c||theme.w,z:5})}
 function applyPU(p,k){
@@ -1472,14 +1474,14 @@ function drawMulti(){const me=P[NET.me]||P[0],lh=LH(),x0=lh?CW-SW:0,x1=lh?0:CW-S
   g.drawImage(stripImg('#1a1c25',lh?1:0),x0,0);g.drawImage(stripImg(me.dark,lh?0:1),x1,0);g.save();g.translate(x0,0);
   P.forEach((p,i)=>{const y=10+i*60;g.globalAlpha=p.gone?.4:1;g.fillStyle=p===me?'#ffffff26':'#ffffff10';rr(6,y,SW-12,54,10);g.fill();
     if(p===me){g.strokeStyle=p.col;g.lineWidth=2;rr(6,y,SW-12,54,10);g.stroke()}
-    if(MODE==='team'){g.fillStyle=TEAMC[team(p)];rr(6,y+8,4,38,2);g.fill()}g.fillStyle=p.col;g.beginPath();g.arc(20,y+17,7,0,7);g.fill();if(OPT.cb)cbMark(20,y+17,p.side,4.5);if(!p.alive&&!p.gone&&!matchOver){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(15,y+12);g.lineTo(25,y+22);g.moveTo(25,y+12);g.lineTo(15,y+22);g.stroke()}
+    if(MODE==='team'){g.fillStyle=TEAMC[team(p)];rr(6,y+8,4,38,2);g.fill()}g.fillStyle=p.col;g.beginPath();g.arc(20,y+17,7,0,7);g.fill();if(OPT.cb)cbMark(20,y+17,p.side,4.5);if(NET.on&&p.lg>=0&&LIGA[p.lg]){g.strokeStyle=LIGA[p.lg][2];g.lineWidth=2.5;g.beginPath();g.arc(20,y+17,10.5,0,7);g.stroke()}if(!p.alive&&!p.gone&&!matchOver){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(15,y+12);g.lineTo(25,y+22);g.moveTo(25,y+12);g.lineTo(15,y+22);g.stroke()}
     g.textAlign='left';g.fillStyle='#fff';g.fillText(fitTxt(p.gone?NN(p)+' (weg)':NN(p),SW-80,13,9),32,y+22);
     g.textAlign='right';g.font='22px Bungee, sans-serif';g.fillText(p.score,SW-12,y+25);
     for(let k=0;k<WINS;k++){g.fillStyle=k<p.score?'#ffd21f':'#ffffff30';g.beginPath();g.arc(20+k*13,y+42,4,0,7);g.fill()}
     if(p.bot&&CHR[p.bot.ch]){g.font='15px sans-serif';g.textAlign='right';g.fillStyle='#fff';g.fillText(CHR[p.bot.ch].i,SW-12,y+48)}
     if(king(p))crown(SW-30,y+44,.8);g.globalAlpha=1});
   g.restore();g.textAlign='center';
-  const jc=MULTI?ctl[0]:ctl[NET.me],f=MULTI?ctl[1]:jc;joyDraw(jc,me.col);g.textAlign='center';
+  const jc=MULTI?ctl[0]:ctl[NET.me]||ctl[0],f=MULTI?ctl[1]:jc;joyDraw(jc,me.col);g.textAlign='center';
   g.fillStyle='#fff';g.font='15px Bungee, sans-serif';g.fillText('DU',x1+SW/2,30);g.font='13px Bungee, sans-serif';g.fillText(NN(me),x1+SW/2,50);
   const st=[];if(me.shield)st.push(['Schild',PU.shield.c,me.shield]);if(me.speed)st.push(['Turbo',PU.speed.c,me.speed]);if(me.rapid)st.push(['Dauerfeuer',PU.rapid.c,me.rapid]);if(me.ghost)st.push(['Geist',PU.ghost.c,me.ghost]);if(me.mini)st.push(['Mini',PU.mini.c,me.mini]);if(me.mirror)st.push(['Spiegel',PU.mirror.c,me.mirror]);if(me.magnet)st.push(['Magnet',PU.magnet.c,me.magnet]);if(me.frozen)st.unshift(['Eingefroren','#9be7ff',me.frozen]);
   if(pot===me)st.unshift(['Kartoffel!','#ff7a1a',0]);if(me.rev)st.unshift(['Vertauscht','#ff4d4d',me.rev]);if(me.snail)st.unshift(['Schnecke','#ff4d4d',me.snail]);
@@ -1610,7 +1612,7 @@ function draw(){
       drawCrateBtn(bx,by-6,(.56+.08*easeBack(a2))*(1+Math.sin(frame*.1)*.03),matchOver.col);
       g.translate(bx+72,by-4);g.scale(pu,pu);g.textAlign='left';g.font='24px Bungee, sans-serif';g.fillStyle='#00000080';g.fillText('LOOTBOX ÖFFNEN',0,3);g.fillStyle='#ffd21f';g.shadowColor='#ffb400';g.shadowBlur=16;g.fillText('LOOTBOX ÖFFNEN',0,0);g.shadowBlur=0;
       g.fillStyle='#ffffffb0';g.font='600 13px Rubik, sans-serif';g.fillText(NN(matchOver)+' tippt aufs Spielfeld',0,22);g.restore()}}
-    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText(SC&&SC.msg||(FIRST&&SOLO?'Tippen zum Weitermachen':TUR&&TUR.cur?'Tippen für den Turnierbaum':NET.on?'Tippen für die Revanche':'Tippen für ein neues Match'),CW/2,CH-14);g.globalAlpha=1}
+    else if(!lb||lb.ph==='done'){g.globalAlpha=a;g.fillStyle='#ffffffcc';g.font='600 16px Rubik, sans-serif';g.fillText(SC&&SC.msg||(FIRST&&SOLO?'Tippen zum Weitermachen':TUR&&TUR.cur?'Tippen für den Turnierbaum':NET.on?rdyTxt():'Tippen für ein neues Match'),CW/2,CH-14);g.globalAlpha=1}
     if(!RM&&winT>250&&frame%5===0&&!(lb&&lb.ph!=='ready'&&lb.ph!=='done'))parts.push({x:Math.random()*CW,y:-10,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,l:260,c:['#ffd21f',matchOver.col,'#fff'][frame%3],z:6});
     if(lb&&(lb.ph==='spin'||lb.ph==='reveal'))drawLootbox();
     parts.forEach(q=>{g.globalAlpha=Math.min(1,q.l/30);g.fillStyle=q.c;const z=q.z||6;g.fillRect(q.x-z/2,q.y-z/2,z,z)});g.globalAlpha=1}
@@ -2050,7 +2052,7 @@ function acSave(){try{AC.s?localStorage.setItem('tw-acc',JSON.stringify(AC.s)):l
 // MIT = zuletzt online getroffene Spieler, LAST = Gegner des letzten Online-Spiels (für die Revanche).
 let DID='';try{DID=localStorage.getItem('tw-did')||''}catch(e){}
 if(!/^[a-z0-9]{10}$/.test(DID)){DID=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,10).padEnd(10,'0');try{localStorage.setItem('tw-did',DID)}catch(e){}}
-const FR={f:'',l:[],neu:[],ok:false,busy:0,err:'',sent:[],inv:null,seen:{},cl:null,subs:new Set(),rm:''};
+const FR={f:'',l:[],neu:[],ok:false,busy:0,err:'',sent:[],inv:null,seen:{},cl:null,subs:new Set(),rm:'',rl:{},rs:[],fbT:0};
 const okD=d=>typeof d==='string'&&/^[a-z0-9]{10}$/.test(d)?d:'',okF=f=>typeof f==='string'&&/^[A-Z2-9]{6}$/.test(f)?f:'';
 try{const o=JSON.parse(localStorage.getItem('tw-fr')||'null');if(o&&AC.s&&o.a===AC.s.n){FR.f=okF(o.f);FR.l=Array.isArray(o.l)?o.l.filter(x=>x&&okF(x.f)):[]}}catch(e){}
 let MIT=[],LAST=null;try{const a=JSON.parse(localStorage.getItem('tw-mit')||'[]');if(Array.isArray(a))MIT=a.filter(x=>x&&okD(x.d)).slice(0,12);
@@ -2067,6 +2069,25 @@ function mitRecord(ids){if(!Array.isArray(ids))return;const now=Date.now(),seen=
   if(!opp.length)return;MIT.sort((a,b)=>b.t-a.t);MIT=MIT.slice(0,12);LAST={t:now,l:opp};mitSave()}
 function revOk(){return !!(LAST&&LAST.l.length&&Date.now()-LAST.t<3600000)}
 const acName=v=>String(v||'').trim().toLowerCase();
+// ---------- Online-Rang: Wertungspunkte (Elo) und Ligen. Gewertet wird am Server (rang.sql), wenn die Mehrheit dasselbe Ergebnis meldet ----------
+const LIGA=[[0,'Bronze','#d08a4a'],[1100,'Silber','#c9d3e3'],[1250,'Gold','#ffd21f'],[1400,'Platin','#5ee0d0'],[1600,'Diamant','#8fb8ff']];
+const liga=e=>{let L=LIGA[0];for(const x of LIGA)if(e>=x[0])L=x;return L},ligaI=e=>LIGA.indexOf(liga(e));
+let RK={n:'',e:1000,g:0,p:0};try{const o=JSON.parse(localStorage.getItem('tw-rk')||'null');if(o&&AC.s&&o.n===AC.s.n)RK=Object.assign(RK,o)}catch(e){}
+function rkSave(){try{localStorage.setItem('tw-rk',JSON.stringify(RK))}catch(e){}}
+const myLg=()=>AC.s&&RK.n===AC.s.n&&RK.g>0?ligaI(RK.e):-1;
+function rkSet(j){if(!j||!AC.s)return;if(typeof j.elo==='number')RK.e=j.elo|0;if(typeof j.spiele==='number')RK.g=j.spiele|0;if(j.platz!=null)RK.p=j.platz|0;RK.n=AC.s.n;if(okF(j.f)&&!FR.f){FR.f=okF(j.f);frSave()}rkSave();acUI()}
+async function rkLoad(){if(!AC.s||!SB_URL)return;try{rkSet(await rpc('tw_rang_ich',{t:AC.s.t}))}catch(e){acGone(e)}}
+function rkStart(m){NET.rk=null;if(!AC.s||!SB_URL||typeof m!=='string'||!/^[a-z0-9]{12,24}$/.test(m))return;const r=NET.rk={m,ok:false};
+  rpc('tw_rang_start',{t:AC.s.t,m}).then(j=>{if(j&&j.ok){r.ok=true;if(okF(j.f)&&!FR.f){FR.f=okF(j.f);frSave()}}}).catch(acGone)}
+// Plätze aller Konto-Spieler (per Freundes-Code): Team = Siegerteam 1, sonst nach Punkten (Sieger immer 1)
+function rkPlaces(w){const ids=NET.ids||[],o={};P.forEach((p,i)=>{const f=ids[i]&&okF(ids[i].f);if(!f||p.bot)return;
+  const pl=MODE==='team'?(ally(p,w)?1:2):p===w?1:2+P.filter(q=>q!==w&&(q.score|0)>(p.score|0)).length;o[f]=Math.min(o[f]||9,Math.min(4,pl))});
+  return Object.entries(o)}
+function rkReport(w){const r=NET.rk;NET.rk=null;if(!r||!r.ok||!AC.s||!FR.f)return;const pl=rkPlaces(w);if(pl.length<2||!pl.some(x=>x[0]===FR.f))return;
+  const mo=matchOver||w,show=j=>{if(!j||j.d==null)return false;const e0=RK.e;rkSet({elo:j.elo,spiele:RK.g+1});const L=liga(RK.e),up=ligaI(RK.e)>ligaI(e0);
+    NET.rkTxt='🏅 '+(up?'Aufstieg: ':'')+L[1]+' '+RK.e+' ('+(j.d>=0?'+':'')+j.d+')';if(XPG&&matchOver===mo)XPG.c=NET.rkTxt+(XPG.c?'  ·  '+XPG.c:'');return true};
+  const ask=n=>setTimeout(()=>{if(!AC.s)return;rpc('tw_rang_ich',{t:AC.s.t,m:r.m}).then(j=>{if(!(j&&j.d!=null&&show(j))&&n<3)ask(n+1)}).catch(()=>{})},[2500,6000,15000][n]);
+  rpc('tw_rang_melden',{t:AC.s.t,m:r.m,r:pl}).then(j=>{if(j&&j.fertig)show(j);else if(j&&j.warte)ask(0)}).catch(acGone)}
 async function rpc(fn,b,ka){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(/^eyJ/.test(SB_KEY))h.Authorization='Bearer '+SB_KEY;
   const r=await fetch(SB_URL.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(b),keepalive:!!ka});
   const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
@@ -2093,10 +2114,10 @@ async function acPut(ka){if(!AC.s)return;const d=JSON.parse(JSON.stringify({inv:
   try{await rpc('tw_speichern',{t:AC.s.t,d},ka)}catch(e){acGone(e);throw e}AC.t=Date.now();AC.err=''}
 async function acSync(){if(!AC.s||!SB_URL||AC.busy)return;AC.busy++;acUI();
   try{const r=await rpc('tw_laden',{t:AC.s.t});acMerge(r&&r.data);await acPut();AC.ok=true}catch(e){acGone(e);AC.err=acMsg(e)}
-  AC.busy--;acUI();if(AC.ok)frLoad();if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
+  AC.busy--;acUI();if(AC.ok){frLoad();rkLoad()}if(!menuEl.hidden&&['main','profil','konto'].includes(menuEl.dataset.v))showView(menuEl.dataset.v)}
 function acQ(){if(!AC.s||!AC.ok||!SB_URL)return;clearTimeout(AC.q);AC.q=setTimeout(()=>{AC.q=0;acPut().catch(e=>{AC.err=acMsg(e)}).finally(acUI)},1500)}
 function acUI(){const on=!!AC.s;
-  $('pf-acc').hidden=$('pf-rank').hidden=!SB_URL;$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.n.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
+  $('pf-acc').hidden=$('pf-rank').hidden=!SB_URL;$('pf-rank').querySelector('small').textContent=myLg()>=0?'Deine Liga: '+liga(RK.e)[1]+' · '+RK.e+' Punkte':'Online-Rang und die besten Spieler';$('pf-acct').innerHTML=on?'Konto<small>'+AC.s.n.replace(/[<>&"]/g,'')+'</small>':(clean(PR.names[0])?'Konto<small>Auf allen Geräten spielen</small>':'Schon ein Konto?<small>Hier anmelden</small>');
   $('ac-in').hidden=on;$('ac-on').hidden=!on;$('ac-login').disabled=$('ac-new').disabled=AC.busy>0;
   if(on){$('ac-who').textContent='Angemeldet als '+AC.s.n;
     $('ac-st').textContent=AC.busy?'Wird abgeglichen …':AC.err?AC.err:AC.ok?'Alles gespeichert. Name, Level, XP, Siege und Skins sind auf jedem Gerät gleich, auf dem du dich anmeldest.':'Noch nicht abgeglichen.';
@@ -2111,7 +2132,7 @@ function lvl(x){let L=1;while(x>=L*100){x-=L*100;L++}return{L,cur:x,need:L*100}}
 // Lokal (2 Menschen an einem Gerät): reiner Spaß-Modus. Keine Siege, Aufgaben, Erfolge oder Rangliste, sonst könnte man allein gegen sich selbst farmen.
 // Nur 20 XP für die ersten 5 lokalen Matches am Tag und höchstens 3 Lootboxen am Tag.
 let lbNo=false;const LOCX=5,LOCB=3;
-function progMatch(w){lbNo=false;if(demo)return;
+function progMatch(w){lbNo=false;if(demo)return;if(NET.on)rkReport(w);
   if(!SOLO&&!NET.on){const d=dayKey(),x0=PR.xp,L0=lvl(PR.xp).L;if(!PR.ld||PR.ld.d!==d)PR.ld={d,n:0,b:0};PR.ld.n++;if(PR.ld.n<=LOCX)PR.xp+=20;
     if(PR.ld.b>=LOCB)lbNo=true;else PR.ld.b++;saveSk();
     const sn=szGain(PR.xp-x0);saveSk();XPG={xp:PR.xp-x0,up:lvl(PR.xp).L>L0,c:sn[0],n:[PR.ld.n>LOCX?'Lokal: Heute keine XP und Lootbox mehr':lbNo?'Lokal: Heute keine Lootbox mehr':'Lokal zählt nicht für Siege und Aufgaben']};return}
@@ -2492,7 +2513,7 @@ function applySnap(s){
   if(!!m[12]!==paused){paused=!!m[12];$('pause').textContent=paused?'Weiter':'Pause'}
   const mo=m[3]<0?null:P[m[3]];
   if(mo&&!matchOver){winT=0;dust3=[];lb=mo.bot?null:{side:mo.side,ph:'ready'};progMatch(mo);evEnd()}
-  if(!mo&&matchOver){lb=null;winT=0;dust3=[];evBegin()}
+  if(!mo&&matchOver){lb=null;winT=0;dust3=[];NET.rdy=null;evBegin()}
   matchOver=mo;
   M=new Set(s.M);WR=s.WR;FLG=s.fl?{x:s.fl[0],y:s.fl[1],c:s.fl[2]<0?null:P[s.fl[2]],t:s.fl[3],hx:s.fl[4],hy:s.fl[5]}:null;if(hz&&s.hw){hz.own=s.hw[0]<0?null:P[s.hw[0]];hz.fight=s.hw[1]}if(s.lv)lavaS=s.lv.split('').map(Number);else lavaS.fill(0);
   ST=s.ST;ms=Object.assign(s.ms,{maxBy:s.ms.maxBy<0?null:P[s.ms.maxBy]});if(ms.maxB>REC.mb&&ms.maxBid)recMark(ms.maxBid,ms.maxBy?ms.maxBy.side:0,ms.maxB,20);REC.mb=ms.maxB|0;
@@ -2534,7 +2555,7 @@ function guestTick(){frame++;
   const m2=DU()&&P[NET.me2];if(m2)i.x=[m2.ta==null?null:r2(m2.ta),m2.mag||0,m2.fwd||0,m2.rot||0,ctl[1].fid!=null?1:0];const js=JSON.stringify(i);
   const u=NET.conn&&NET.conn._u&&NET.conn._u.readyState==='open'?NET.conn._u:null;
   if((js!==lastInp&&!(NET.conn&&NET.conn.relay&&frame&1))||++inpT>(u?4:20)){lastInp=js;inpT=0;const m=Object.assign({t:'i',q:++NET.iq},i);if(u){try{u.send(JSON.stringify(m))}catch(e){}}else NET.send(m)}}
-function reqNew(){if(NET.role==='guest')NET.send({t:'new'});else if(FIRST&&SOLO){FIRST=false;endSolo();localActive=false;demo=true;newMatch();showView('profil')}else if(turDone())return;else if(SC&&SC.k==='kar'&&SC.nx!=null&&SC.nx!==SC.i)startKar(SC.nx);else{if(SC){SC.f=0;SC.msg='';if(SC.k==='wk')wkSid(SC)}newMatch()}}
+function reqNew(){if(NET.role==='guest'){NET.send({t:'new'});(NET.rdy||(NET.rdy=new Set())).add(NET.me);if(DU())NET.rdy.add(NET.me2)}else if(NET.on&&NET.host)rdyMark([NET.me,NET.me2]);else if(FIRST&&SOLO){FIRST=false;endSolo();localActive=false;demo=true;newMatch();showView('profil')}else if(turDone())return;else if(SC&&SC.k==='kar'&&SC.nx!=null&&SC.nx!==SC.i)startKar(SC.nx);else{if(SC){SC.f=0;SC.msg='';if(SC.k==='wk')wkSid(SC)}newMatch()}}
 function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
   switch(m.t){
     case 'w':if(NET.role==='guest'&&m.w)walls=m.w.map(a=>({x:a[0],y:a[1],w:a[2],h:a[3],e:a[4]&1,crate:a[4]&2,barrel:a[4]&4,mv:a[4]&8?{}:undefined,mir:a[4]&16,sw:a[4]&32?1:0}));break;
@@ -2545,15 +2566,17 @@ function onMsg(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
       if(SKM[m.sk])P[0].sk=m.sk;if(m.me)NET.me=m.me;NET.hn=clean(m.hn||'');
       {NET.hiOk=true;showView('wait',{title:'Verbunden!',code:NET.code,stat:'✅ Verbunden – warte, bis '+(NET.hn||'Rot')+' startet …',ok:true})}
       break;
-    case 'go':if(NET.role==='guest'&&NET.on&&m.re){NET.rc=null;NET.hw=false;NET.tok=m.tok||NET.tok;NET.buf=null;NET.off=null;NET.last=performance.now();break}
-      if(NET.role==='guest'&&!NET.on){NET.tok=m.tok||'';MODE=GM[m.gm]?m.gm:'dm';if(Array.isArray(m.nm))PALL.forEach((p,i)=>p.nick=clean(m.nm[i]));mitRecord(m.ids);NET.me=m.me||1;NET.me2=m.me2||-1;setPlayers(m.n||2);P[NET.me].sk=SKM[m.sk]?m.sk:EQ[0];if(DU())P[NET.me2].sk=SKM[m.sk2]?m.sk2:DEFSK[NET.me2];enterOnline()}break;
+    case 'go':if(NET.role==='guest'&&NET.on&&m.re){if(m.mid)rkStart(m.mid);NET.rc=null;NET.hw=false;NET.tok=m.tok||NET.tok;NET.buf=null;NET.off=null;NET.last=performance.now();break}
+      if(NET.role==='guest'&&!NET.on){NET.tok=m.tok||'';MODE=GM[m.gm]?m.gm:'dm';if(Array.isArray(m.nm))PALL.forEach((p,i)=>p.nick=clean(m.nm[i]));PALL.forEach((p,i)=>p.lg=Array.isArray(m.lg)&&m.lg[i]>=0&&m.lg[i]<LIGA.length?m.lg[i]|0:-1);NET.ids=Array.isArray(m.ids)?m.ids.map(x=>x?cleanId(x):null):null;mitRecord(m.ids);NET.me=m.me||1;NET.me2=m.me2||-1;setPlayers(m.n||2);P[NET.me].sk=SKM[m.sk]?m.sk:EQ[0];if(DU())P[NET.me2].sk=SKM[m.sk2]?m.sk2:DEFSK[NET.me2];enterOnline()}break;
     case 'lob':if(NET.role==='guest'&&NET.hiOk&&!NET.on&&Array.isArray(m.s)){if(m.me)NET.me=m.me;$('mw-s').innerHTML='✅ '+(NET.duo&&m.me<3?'Ihr seid <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b> + <b style="color:'+PALL[NET.me+1].col+'">'+PALL[NET.me+1].name+'</b>':'Du bist <b style="color:'+PALL[NET.me].col+'">'+PALL[NET.me].name+'</b>')+' · '+m.s.length+'/4 Spieler – warte, bis '+(NET.hn||'Rot')+' startet …'}break;
     case 'f':if(NET.host&&NET.on)fire(P[1-NET.me]);break;
     case 'pause':if(NET.host){paused=!!m.v;$('pause').textContent=paused?'Weiter':'Pause'}break;
-    case 'new':if(NET.host&&NET.on&&(m.f||(matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))))newMatch();break;
+    case 'new':if(NET.host&&NET.on&&m.f)newMatch();else if(NET.host&&NET.on&&matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))rdyMark([1-NET.me]);break;
     case 'sk':if(SKM[m.id]&&!m.s)P[NET.host?1:0].sk=m.id;break;
     case 'lb':lbRemote(m);break;
     case 'lbd':if(lb){lb.ph='done';winT=Math.max(winT,300)}break;
+    case 'mid':if(NET.role==='guest'&&NET.on)rkStart(m.m);break;
+    case 'rdy':if(NET.role==='guest'&&Array.isArray(m.r))NET.rdy=new Set(m.r);break;
     case 'pi':{const u=NET.conn&&NET.conn._u;if(u&&u.readyState==='open')try{u.send(JSON.stringify({t:'po',ts:m.ts}))}catch(e){}else NET.send({t:'po',ts:m.ts})}break;
     case 'upok':if(!NET.host&&NET.up&&NET.conn&&NET.conn.relay){const r=NET.conn;NET.conn=NET.up;NET.up=null;r.close()}break;
     case 'po':NET.ping=Math.round(performance.now()-m.ts);break;
@@ -2581,7 +2604,7 @@ function hostHi(c,m){if(c._seat)return;const bye=()=>setTimeout(()=>{c._gone=1;t
   if(NET.on)return hostRejoin(c,m,bye);
   let seat=0;for(let i=1;i<=3;i++)if(!NET.cs[i]){seat=i;break}
   if(NET.on||!seat||seatsUsed()+(m.d?2:1)>4){try{c.send({t:'full'})}catch(e){}return bye()}
-  c._seat=seat;NET.cs[seat]=c;c._sk=SKM[m.sk]?m.sk:null;c._sk2=SKM[m.sk2]?m.sk2:null;c._nm=Array.isArray(m.nm)?[clean(m.nm[0]),clean(m.nm[1])]:['',''];c._ef=efOk(m.ef);c._ef2=efOk(m.ef2);c._duo=!!m.d;c._id=cleanId(m.id);c._jt=performance.now();
+  c._seat=seat;NET.cs[seat]=c;c._sk=SKM[m.sk]?m.sk:null;c._sk2=SKM[m.sk2]?m.sk2:null;c._nm=Array.isArray(m.nm)?[clean(m.nm[0]),clean(m.nm[1])]:['',''];c._ef=efOk(m.ef);c._ef2=efOk(m.ef2);c._duo=!!m.d;c._id=cleanId(m.id);c._lg=m.lg>=0&&m.lg<LIGA.length?m.lg|0:-1;c._jt=performance.now();
   try{c.send({t:'hi',v:NETV,sk:EQ[0],hn:clean(PR.names[0]),me:seatPlan().find(x=>x[0]===c)[1]})}catch(e){}advRoom();hostLobby();lobSend()}
 // Wiedereinstieg ins laufende Match: per Token (automatisch) oder neu beigetreten auf einen freien Warte-Platz
 function hostRejoin(c,m,bye){let e=m.re&&NET.wt.find(x=>x.tok===m.re);
@@ -2591,7 +2614,7 @@ function hostRejoin(c,m,bye){let e=m.re&&NET.wt.find(x=>x.tok===m.re);
   [e.c,NET.cs[e.st]].forEach(o=>{if(o&&o!==c){o._gone=2;try{o.close()}catch(x){}}});
   NET.wt=NET.wt.filter(x=>x!==e);
   Object.assign(c,{_seat:e.st,_seat2:e.st2,_tok:e.tok,_duo:e.duo,_sk:e.sk,_jt:performance.now(),_inp:null,_wref:null,_wlen:-1,_iq:0,_last:performance.now()});NET.cs[e.st]=c;
-  if(m.re){try{c.send({t:'go',re:1,n:NP,me:e.st,me2:e.st2||undefined,tok:e.tok})}catch(x){}}
+  if(m.re){try{c.send({t:'go',re:1,n:NP,me:e.st,me2:e.st2||undefined,tok:e.tok,mid:NET.mid})}catch(x){}}
   else{try{c.send({t:'go',n:NP,me:e.st,me2:e.st2||undefined,tok:e.tok,sk:P[e.st].sk,sk2:e.st2?P[e.st2].sk:undefined})}catch(x){}}
   sendRound(c);advRoom();hostResume()}
 // Sitzplan: Host zuerst (1 oder 2 Spieler), dann jedes Gerät in Beitritts-Reihenfolge mit 1 oder 2 Spielern
@@ -2605,7 +2628,7 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
     case 'f':if(p)fire(m.x&&c._seat2?P[c._seat2]:p);break;
     case 'rs':sendRound(c);break;
     case 'pause':if(!m.v&&holdOn())break;paused=!!m.v;NET.autoP=false;$('pause').textContent=paused?'Weiter':'Pause';break;
-    case 'new':if(NET.on&&(m.f||(matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))))newMatch();break;
+    case 'new':if(NET.on&&m.f)newMatch();else if(NET.on&&matchOver&&!roundEnd&&winT>90&&(!lb||lb.ph==='done'))rdyMark([c._seat,c._seat2]);break;
     case 'ef':{const e=efOk(m.e);if(e){if(m.s){c._ef2=e;if(c._seat2&&NET.on)P[c._seat2].ef=e}else{c._ef=e;if(c._seat!=null&&NET.on&&P[c._seat])P[c._seat].ef=e}}}break;
     case 'sk':if(SKM[m.id]){if(m.s){c._sk2=m.id;if(c._seat2&&NET.on)P[c._seat2].sk=m.id}else{c._sk=m.id;if(p)p.sk=m.id}if(!NET.on)hostLobby()}break;
     case 'lb':if(p){lbRemote(m);hostConns().forEach(x=>{if(x!==c)try{x.send(m)}catch(e){}})}break;
@@ -2615,6 +2638,13 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
     case 'bye':hostGone(c,(NET.on?NN(P[s]):'Türkis')+' hat das Spiel verlassen.',true);break;
     case 'aw':if(NET.on){if(m.v)hostWait(c,true);else{const e=NET.wt.find(x=>x.c===c);if(e){NET.wt=NET.wt.filter(x=>x!==e);hostResume()}}}break;
   }}
+// „Nochmal“ im selben Raum: jeder tippt, das nächste Match startet erst, wenn alle Menschen bereit sind
+const rdyNeed=()=>P.map((p,i)=>i).filter(i=>!P[i].bot&&!P[i].gone);
+function rdyMark(seats){if(!NET.host||!NET.on||!matchOver)return;const r=NET.rdy||(NET.rdy=new Set());seats.forEach(st=>{if(st!=null&&st>=0&&P[st])r.add(st)});rdyCheck()}
+function rdyCheck(){if(!NET.host||!NET.on||!matchOver||!NET.rdy)return;const need=rdyNeed();if(need.every(i=>NET.rdy.has(i))){newMatch();return}NET.send({t:'rdy',r:[...NET.rdy]})}
+function rdyTxt(){const r=NET.rdy||new Set(),need=rdyNeed(),n=need.filter(i=>r.has(i)).length;
+  if(r.has(NET.me)){const w=need.filter(i=>!r.has(i)).map(i=>NN(P[i]));return 'Du bist bereit · Warte auf '+(w.join(', ')||'…')}
+  return 'Tippen für Nochmal'+(n?' · '+n+'/'+need.length+' bereit':'')}
 function hostGone(c,t,now){if(c._gone===2)return;c._gone=2;try{c.close()}catch(e){}
   const s=c._seat;if(!s||NET.cs[s]!==c||!NET.host)return;delete NET.cs[s];
   if(!NET.on){advRoom();lobSend();hostLobby(PALL[s].name+' ist wieder weg'+(hostConns().length?'.':' – warte weiter …'));return}
@@ -2638,7 +2668,7 @@ function seatsGone(s,s2,t){if(NP<=2)return netLost(t,true,/verlassen/.test(t||''
   if(pot===p){const al=P.filter(q=>q.alive);pot=al.length>=2?pick(al):null;potT=POTT}
   if(lb&&lb.side===st&&lb.ph!=='done'){lb.ph='done';winT=Math.max(winT,300)}});
   if(P.filter(q=>!q.gone).length<2)return netLost('Alle anderen haben das Spiel verlassen.',true,'Alle sind gegangen');
-  if(!roundEnd&&!matchOver&&P.filter(q=>q.alive).length<=1)roundEnd=95;advRoom();hostResume()}
+  if(!roundEnd&&!matchOver&&P.filter(q=>q.alive).length<=1)roundEnd=95;if(matchOver)rdyCheck();advRoom();hostResume()}
 function hostLobby(note){const pl=seatPlan();if(!pl.length)return hostWaiting(note);
   const n=seatsUsed(),names=pl.flatMap(([c,st,st2])=>[(c._nm&&c._nm[0])||PALL[st].name].concat(st2?[(c._nm&&c._nm[1])||PALL[st2].name]:[]));
   showView('wait',{title:'Bereit!',code:NET.code,stat:'✅ '+names.join(', ')+(names.length>1?' sind':' ist')+' verbunden!',ok:true,
@@ -2667,12 +2697,12 @@ function tryUp(c){NET.up=c;const to=setTimeout(()=>{if(NET.up===c){NET.up=null;t
 function setupConn(c){NET.conn=c;let opened=false;
   const drop=t=>{if(NET.host&&!NET.on){if(NET.conn===c){NET.conn=null;try{c.close()}catch(e){}hostWaiting(t)}return true}return false};
   const to=setTimeout(()=>{if(opened)return;if(NET.conn!==c){try{c.close()}catch(e){}return}if(!drop('Ein Beitritt hat nicht geklappt – warte weiter …'))netFail('Die Verbindung klappt nicht. Vielleicht blockiert das Netzwerk direkte Verbindungen – probiert es in einem anderen WLAN oder mit Hotspot.')},20000);
-  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[0],sk2:NET.duo?EQ[1]:undefined,ef:PR.fx.e[0],ef2:NET.duo?PR.fx.e[1]:undefined,nm:[PR.names[0],NET.duo?PR.names[1]:''],id:myId(),pw:NET.pw||'',d:NET.duo?1:0,re:NET.on?NET.tok:undefined});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
+  c.on('open',()=>{opened=true;clearTimeout(to);mkU(c);NET.last=performance.now();if(!NET.host){if(NET.conn!==c){if(NET.conn&&NET.conn.relay&&NET.up===c)try{c.send({t:'up',g:NET.conn.gid})}catch(e){}return}NET.send({t:'hi',v:NETV,sk:EQ[0],sk2:NET.duo?EQ[1]:undefined,ef:PR.fx.e[0],ef2:NET.duo?PR.fx.e[1]:undefined,nm:[PR.names[0],NET.duo?PR.names[1]:''],id:myId(),lg:myLg(),pw:NET.pw||'',d:NET.duo?1:0,re:NET.on?NET.tok:undefined});if(!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> Warte auf Antwort vom Raum …'}});
   c.on('data',onMsg);
   c.on('close',()=>{if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost(opened?'Die Verbindung wurde getrennt.':null)});
   c.on('error',e=>{if(e&&e.type==='message-too-big')return;if(NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung wurde getrennt.')});
   c.on('iceStateChanged',st=>{if((st==='failed'||st==='closed')&&NET.conn===c&&!drop('Türkis ist wieder weg – warte weiter …'))netLost('Die Verbindung ist abgebrochen.')})}
-async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;NET.duo=DUO;NET.room=room;
+async function hostRoom(room){offSolo();netReset();NET.host=true;NET.role='host';NET.me=0;NET.duo=DUO;NET.room=room;
   showView('wait',{title:'Raum erstellen',code:'····',stat:'<span class="spin"></span> Verbinde mit dem Server …'});
   const tok=NET.att={};
   try{await loadPeer()}catch(e){if(NET.att===tok)noPeer();return}
@@ -2683,7 +2713,7 @@ async function hostRoom(room){netReset();NET.host=true;NET.role='host';NET.me=0;
     peer.on('connection',c=>{if(NET.peer!==peer)return;hostConn(c)});
     peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)})};
   go()}
-async function joinRoom(code,pw){netReset();NET.host=false;NET.role='guest';NET.me=1;NET.duo=DUO;NET.code=code;NET.pw=pw||'';
+async function joinRoom(code,pw){offSolo();netReset();NET.host=false;NET.role='guest';NET.me=1;NET.duo=DUO;NET.code=code;NET.pw=pw||'';
   const tok=NET.att={},st=s=>{if(NET.att===tok&&!NET.hiOk)$('mw-s').innerHTML='<span class="spin"></span> '+s};
   showView('wait',{title:'Raum beitreten',code,stat:'<span class="spin"></span> Verbinde mit dem Server …'});
   setTimeout(()=>{if(NET.att===tok&&!NET.hiOk&&!NET.on)netFail('Der Raum antwortet nicht. Tippe auf „Zurück“ und versuch es nochmal.')},25000);
@@ -2708,7 +2738,7 @@ function closeAll(){if(NET.up){try{NET.up.close()}catch(e){}NET.up=null}if(NET.r
 function netReset(){const p=NET.peer;NET.hn='';closeAll();invClear();NET.peer=null;
   try{p&&p.destroy()}catch(e){}
   if(NET.on&&ST_local){ST=ST_local;ST_local=null}
-  advStop();relayStop();Object.assign(NET,{on:false,host:false,role:null,me:0,me2:-1,duo:false,wt:[],rc:null,hw:false,haway:false,autoP:false,resumeAt:0,tok:'',swt:null,srs:0,ovl:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0,buf:null,off:null,jit:0});setPlayers(2);
+  advStop();relayStop();Object.assign(NET,{rdy:null,rk:null,ids:null,mid:'',rkTxt:'',on:false,host:false,role:null,me:0,me2:-1,duo:false,wt:[],rc:null,hw:false,haway:false,autoP:false,resumeAt:0,tok:'',swt:null,srs:0,ovl:0,room:null,pw:'',code:'',inp:null,ping:0,snd:[],sc:[],rid:0,wref:null,wlen:-1,lostShown:false,hiOk:false,att:null,cs:{},sq:0,lq:0,iq:0,buf:null,off:null,jit:0});setPlayers(2);
   ctl.forEach(c=>{c.fid=null;c.jid=null});P.forEach((p,i)=>{p.sk=EQ[i];p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   PALL.forEach(p=>{p.bot=null;p.bai=null});MODE='dm';hz=null;FLG=null;
   $('netpill').hidden=true;document.body.classList.remove('online');myNames()}
@@ -2751,8 +2781,9 @@ function enterOnline(){let go=null;
   if(NET.host){const pl=seatPlan();if(!pl.length)return;const sks=hostSkins(pl),hum=seatsUsed();ARENA=NET.room&&NET.room.ar||null;MODE=NET.room&&GM[NET.room.mode]?NET.room.mode:'dm';const n=MODE==='team'?4:hum;NET.cs={};NET.me2=NET.duo?1:-1;setPlayers(n);sks.forEach((sk,st)=>P[st].sk=sk);
     // 2 gegen 2 mit weniger als 4 Leuten: freie Plätze übernehmen Bots (rechnet nur der Host)
     P.forEach((p,i)=>{p.bai=null;p.bot=i>=hum?BOTL[1]:null;if(p.bot)p.sk=DEFSK[i]});const nm=PALL.map((p,i)=>i>=hum&&i<n?'Bot':'');nm[0]=clean(PR.names[0]);if(NET.duo)nm[1]=clean(PR.names[1]);pl.forEach(([c,st,st2])=>{const k=c._nm||[];nm[st]=k[0]||'';if(st2)nm[st2]=k[1]||''});PALL.forEach((p,i)=>p.nick=nm[i]);
-    const ids=PALL.map(()=>null);ids[0]=myId();if(NET.duo)ids[1]=ids[0];pl.forEach(([c,st,st2])=>{ids[st]=c._id||null;if(st2)ids[st2]=c._id||null});mitRecord(ids);invClear();
-    go=pl.map(([c,st,st2])=>{c._seat=st;c._seat2=st2;P[st].ef=c._ef||null;if(st2)P[st2].ef=c._ef2||null;c._tok=Math.random().toString(36).slice(2,10);NET.cs[st]=c;c._inp=null;c._wref=null;c._last=performance.now();return[c,{t:'go',n:NP,gm:MODE,me:st,me2:st2||undefined,sk:sks[st],sk2:st2?sks[st2]:undefined,nm,ids,tok:c._tok}]})}
+    const ids=PALL.map(()=>null);ids[0]=myId();if(NET.duo)ids[1]=ids[0];pl.forEach(([c,st,st2])=>{ids[st]=c._id||null;if(st2)ids[st2]=c._id||null});mitRecord(ids);invClear();NET.ids=ids;
+    const lg=PALL.map(()=>-1);lg[0]=myLg();if(NET.duo)lg[1]=lg[0];pl.forEach(([c,st,st2])=>{lg[st]=c._lg;if(st2)lg[st2]=c._lg});PALL.forEach((p,i)=>p.lg=lg[i]);
+    go=pl.map(([c,st,st2])=>{c._seat=st;c._seat2=st2;P[st].ef=c._ef||null;if(st2)P[st2].ef=c._ef2||null;c._tok=Math.random().toString(36).slice(2,10);NET.cs[st]=c;c._inp=null;c._wref=null;c._last=performance.now();return[c,{t:'go',n:NP,gm:MODE,me:st,me2:st2||undefined,sk:sks[st],sk2:st2?sks[st2]:undefined,nm,ids,lg,tok:c._tok}]})}
   NET.on=true;if(NET.host)advRoom();demo=false;localActive=false;NET.last=performance.now();ST_local=ST;ST={w:[0,0,0,0],s:-1,n:0};
   ctl.forEach(c=>{c.fid=null;c.jid=null;c.kx=c.ky=0;c.jx=c.hx;c.jy=c.hy});P.forEach(p=>{p.ta=null;p.mag=0;p.fwd=0;p.rot=0});
   paused=false;$('pause').textContent='Pause';
@@ -2821,36 +2852,74 @@ function hostRelay(code){relayStop();if(typeof WebSocket==='undefined')return;co
       if(c&&c.cl===x)c.rx(d.k,d.m)});x.sub(top);return x})}
 function relayStop(){const l=NET.rx;NET.rx=null;NET.rxc={};if(l)setTimeout(()=>l.forEach(x=>x.close()),300)}
 
+// ---------- Supabase Realtime (Presence + Broadcast): Raumliste und Einladungen. Die MQTT-Broker sind nur noch der Rückfall ----------
+// Ein WebSocket für alle Kanäle (Phoenix-Protokoll 1.0.0). Kanal: c.st = {Schlüssel: [Metas]}, c.track(o), c.untrack(), c.bc(ev,o), c.leave()
+const RT={ws:null,ref:0,ch:{},hb:0,retry:1000,t:0,idle:0};
+function rtUrl(){const q=new URLSearchParams(location.search).get('rt');if(q==='0')return '';const b=q||(SB_URL?SB_URL.replace(/^http/,'ws').replace(/\/+$/,'')+'/realtime/v1/websocket':'');
+  return b?b+(b.includes('?')?'&':'?')+'apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0':''}
+function rtSend(topic,event,payload,jr){const ws=RT.ws;if(!ws||ws.readyState!==1)return null;const ref=String(++RT.ref);
+  try{ws.send(JSON.stringify({topic,event,payload,ref,join_ref:jr===true?ref:jr||null}))}catch(e){}return ref}
+function rtConn(){if(RT.ws||typeof WebSocket==='undefined'||!Object.keys(RT.ch).length)return;const u=rtUrl();if(!u)return;let ws;try{ws=new WebSocket(u)}catch(e){return rtLater()}RT.ws=ws;
+  ws.onopen=()=>{RT.retry=1000;clearInterval(RT.hb);RT.hb=setInterval(()=>rtSend('phoenix','heartbeat',{}),25000);Object.values(RT.ch).forEach(rtJoin)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m.topic!=='string')return;const c=RT.ch[m.topic.slice(9)],d=m.payload||{};if(!c||m.topic.slice(0,9)!=='realtime:')return;
+    if(m.event==='phx_reply'&&m.ref===c.jr){if(d.status==='ok'){c.ok=true;if(c.me)c.track(c.me);c.q.splice(0).forEach(([ev,o])=>c.bc(ev,o));c.on('state')}else{c.ok=false;clearTimeout(c.rt);c.rt=setTimeout(()=>{if(RT.ch[c.name]===c)rtJoin(c)},15000)}}
+    else if(m.event==='presence_state'){c.st={};for(const k in d)if(d[k]&&Array.isArray(d[k].metas))c.st[k]=d[k].metas;c.on('pres')}
+    else if(m.event==='presence_diff'){const J=d.joins||{},L=d.leaves||{};for(const k in J)if(J[k]&&Array.isArray(J[k].metas))c.st[k]=(c.st[k]||[]).concat(J[k].metas);
+      for(const k in L){if(!c.st[k]||!L[k]||!Array.isArray(L[k].metas))continue;const gone=new Set(L[k].metas.map(x=>x&&x.phx_ref));c.st[k]=c.st[k].filter(x=>!gone.has(x&&x.phx_ref));if(!c.st[k].length)delete c.st[k]}c.on('pres')}
+    else if(m.event==='broadcast'&&d.event)c.on('bc',d.event,d.payload||{});
+    else if(m.event==='phx_error'||m.event==='phx_close'){if(c.ok){c.ok=false;c.st={};c.on('state')}clearTimeout(c.rt);c.rt=setTimeout(()=>{if(RT.ch[c.name]===c)rtJoin(c)},3000)}};
+  ws.onclose=()=>{if(RT.ws!==ws)return;RT.ws=null;clearInterval(RT.hb);Object.values(RT.ch).forEach(c=>{c.ok=false;c.st={};c.on('state')});rtLater()};
+  ws.onerror=()=>{try{ws.close()}catch(x){}}}
+function rtLater(){clearTimeout(RT.t);if(!Object.keys(RT.ch).length)return;RT.t=setTimeout(rtConn,RT.retry);RT.retry=Math.min(30000,RT.retry*2)}
+function rtJoin(c){c.ok=false;c.jr=rtSend('realtime:'+c.name,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:c.key,enabled:true},private:false}},true)}
+function rtOk(){return !!(RT.ws&&RT.ws.readyState===1)}
+function rtCh(name,key,on){let c=RT.ch[name];if(c){if(on)c.on=on;return c}
+  c={name,key:key||'',on:on||(()=>{}),ok:false,me:null,st:{},jr:null,q:[],rt:0,
+    track(o){c.me=o;if(c.ok)rtSend('realtime:'+name,'presence',{type:'presence',event:'track',payload:o},c.jr)},
+    untrack(){if(!c.me)return;c.me=null;if(c.ok)rtSend('realtime:'+name,'presence',{type:'presence',event:'untrack'},c.jr)},
+    bc(ev,o){if(!c.ok){c.q.push([ev,o]);return}rtSend('realtime:'+name,'broadcast',{type:'broadcast',event:ev,payload:o},c.jr)},
+    list(){return Object.values(c.st).map(a=>a[a.length-1]).filter(Boolean)},
+    leave(){if(RT.ch[name]!==c)return;delete RT.ch[name];clearTimeout(c.rt);if(c.ok)rtSend('realtime:'+name,'phx_leave',{},c.jr);c.ok=false;rtIdle()}};
+  RT.ch[name]=c;clearTimeout(RT.idle);if(rtOk())rtJoin(c);else rtConn();return c}
+function rtIdle(){clearTimeout(RT.idle);RT.idle=setTimeout(()=>{if(Object.keys(RT.ch).length||!RT.ws)return;const w=RT.ws;RT.ws=null;clearInterval(RT.hb);try{w.close()}catch(e){}},8000)}
 const RTOP='tankwar/v1/rooms/';
 function brokers(){const u=new URLSearchParams(location.search),q=u.get('mqtt')||u.get('mq');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt']}
-const LOB={br:null,adv:null,rooms:{},iv:null,t0:0};
+const LOB={br:null,adv:null,rooms:{},iv:null,t0:0,on:0,rc:null,advRt:0};
+// Ein Lobby-Kanal für Host (zeigt seinen Raum per Presence) und Raumliste (liest alle Presences); Schlüssel = Geräte-ID
+function lobCh(){if(!LOB.rc)LOB.rc=rtCh('tw-lobby',DID,()=>{if(LOB.on)renderRooms()});return LOB.rc}
+function lobDone(){if(LOB.rc&&!LOB.on&&!LOB.advRt){LOB.rc.leave();LOB.rc=null}}
+const lobOk=()=>!!(LOB.rc&&LOB.rc.ok)||!!(LOB.br&&LOB.br.some(c=>c.ok));
 const cleanName=t=>String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);
-function roomMsg(){const r=NET.room||{};const k=seatsUsed();return JSON.stringify({c:NET.code,n:r.name,md:r.mode||'dm',l:r.pw?1:0,f:(NET.on&&!NET.wt.some(e=>!e.c))||k>=4?1:0,p:k,v:NETV,ts:Date.now()})}
-function advStart(){advStop();if(typeof WebSocket==='undefined')return;const top=RTOP+NET.code;LOB.advCode=NET.code;
+function roomMsg(){const r=NET.room||{};const k=seatsUsed();return JSON.stringify({c:NET.code,n:r.name,md:r.mode||'dm',l:r.pw?1:0,f:(NET.on&&!NET.wt.some(e=>!e.c))||k>=4?1:0,p:k,v:NETV,e:AC.s&&RK.g?RK.e|0:0,ts:Date.now()})}
+function advStart(){advStop();if(typeof WebSocket==='undefined')return;const top=RTOP+NET.code;LOB.advCode=NET.code;LOB.advRt=1;LOB.advK='';advRoom();
   LOB.adv=brokers().map(u=>{const c=MQ(u,()=>{},{topic:top,msg:''},()=>{if(c.ok)c.pub(top,roomMsg(),true)});return c});
   LOB.advIv=setInterval(advRoom,20000)}
-function advRoom(){if(!LOB.adv||!NET.code)return;const m=roomMsg();LOB.adv.forEach(c=>c.ok&&c.pub(RTOP+NET.code,m,true))}
-function advStop(){clearInterval(LOB.advIv);if(!LOB.adv)return;const top=RTOP+LOB.advCode,list=LOB.adv;LOB.adv=null;
+function advRoom(){if(!NET.code)return;const m=roomMsg(),o=JSON.parse(m),k=JSON.stringify(Object.assign({},o,{ts:0}));if(LOB.advRt&&k!==LOB.advK){LOB.advK=k;lobCh().track(o)}if(LOB.adv)LOB.adv.forEach(c=>c.ok&&c.pub(RTOP+NET.code,m,true))}
+function advStop(){clearInterval(LOB.advIv);if(LOB.advRt){LOB.advRt=0;if(LOB.rc)LOB.rc.untrack();lobDone()}if(!LOB.adv)return;const top=RTOP+LOB.advCode,list=LOB.adv;LOB.adv=null;
   list.forEach(c=>{if(c.ok)c.pub(top,'',true);setTimeout(()=>c.close(),300)})}
 function onRoom(topic,msg){const code=topic.slice(RTOP.length);if(!/^[A-Z0-9]{4}$/.test(code))return;
   if(!msg){delete LOB.rooms[code];return renderRooms()}
   let r;try{r=JSON.parse(msg)}catch(e){return}if(!r||r.c!==code||typeof r.ts!=='number')return;
   const old=LOB.rooms[code];if(old&&old.ts>r.ts)return;
-  LOB.rooms[code]={c:code,n:cleanName(r.n)||'Raum '+code,l:!!r.l,f:!!r.f,p:Math.min(4,Math.max(1,r.p|0)),v:r.v,md:GM[r.md]?r.md:'dm',ts:r.ts};renderRooms()}
+  LOB.rooms[code]=roomOf(r,code,r.ts);renderRooms()}
+function roomOf(r,code,ts){return{c:code,n:cleanName(r.n)||'Raum '+code,l:!!r.l,f:!!r.f,p:Math.min(4,Math.max(1,r.p|0)),v:r.v,md:GM[r.md]?r.md:'dm',e:Math.max(0,Math.min(5000,r.e|0)),ts}}
+// Räume aus Supabase (live, solange der Host verbunden ist) haben Vorrang vor den MQTT-Einträgen
+function allRooms(){const o=Object.assign({},LOB.rooms);if(LOB.rc&&LOB.rc.ok){const now=Date.now();LOB.rc.list().forEach(r=>{if(r&&typeof r.c==='string'&&/^[A-Z0-9]{4}$/.test(r.c))o[r.c]=roomOf(r,r.c,now)})}return o}
 function browse(on){
-  if(on&&!LOB.br){LOB.rooms={};LOB.t0=Date.now();if(typeof WebSocket==='undefined')return;
-    LOB.br=brokers().map(u=>{const c=MQ(u,onRoom,null,renderRooms);c.sub(RTOP+'+');return c});LOB.iv=setInterval(renderRooms,2000);renderRooms()}
-  if(!on&&LOB.br){LOB.br.forEach(c=>c.close());LOB.br=null;clearInterval(LOB.iv)}}
-function renderRooms(){if(!LOB.br)return;const now=Date.now(),el=$('rlist'),ok=LOB.br.some(c=>c.ok);
-  const list=Object.values(LOB.rooms).filter(r=>r.ts>now-75000&&r.ts<now+600000&&r.c!==NET.code).sort((a,b)=>a.f-b.f||b.ts-a.ts);
-  const sig=JSON.stringify(list.map(r=>[r.c,r.n,r.l,r.f,r.p,r.v,r.md]))+ok;if(sig===el.dataset.sig)return;el.dataset.sig=sig;
+  if(on&&!LOB.on){LOB.on=1;LOB.rooms={};LOB.t0=Date.now();if(typeof WebSocket==='undefined')return;lobCh();LOB.iv=setInterval(()=>{lobFb();renderRooms()},1000);lobFb();renderRooms()}
+  if(!on&&LOB.on){LOB.on=0;clearInterval(LOB.iv);if(LOB.br){LOB.br.forEach(c=>c.close());LOB.br=null}lobDone()}}
+// Rückfall: die öffentlichen MQTT-Broker erst, wenn Supabase nach 3 Sekunden nicht verbunden ist
+function lobFb(){if(LOB.br||(LOB.rc&&LOB.rc.ok)||(rtUrl()&&Date.now()-LOB.t0<3000))return;LOB.br=brokers().map(u=>{const c=MQ(u,onRoom,null,renderRooms);c.sub(RTOP+'+');return c})}
+function renderRooms(){if(!LOB.on)return;const now=Date.now(),el=$('rlist'),ok=lobOk();
+  const list=Object.values(allRooms()).filter(r=>r.ts>now-75000&&r.ts<now+600000&&r.c!==NET.code).sort((a,b)=>a.f-b.f||b.ts-a.ts);
+  const sig=JSON.stringify(list.map(r=>[r.c,r.n,r.l,r.f,r.p,r.v,r.md,r.e]))+ok;if(sig===el.dataset.sig)return;el.dataset.sig=sig;
   el.innerHTML='';
   if(!list.length){const d=document.createElement('div');d.className='rempty';
     d.textContent=ok?'Gerade ist kein Raum offen. Erstelle einen – deine Freunde sehen ihn dann hier!':now-LOB.t0<6000?'Suche offene Räume …':'Die Raumliste ist gerade nicht erreichbar. Mit Code beitreten geht trotzdem.';el.appendChild(d)}
   list.forEach(r=>{const b=document.createElement('button'),old=r.v!==NETV;b.className='room';b.disabled=r.f||old;
     b.innerHTML='<span class="ri"><span class="rn"></span><span class="rs"></span></span><b></b>';
     b.querySelector('.rn').textContent=(r.l?'🔒 ':'🌍 ')+r.n;
-    b.querySelector('.rs').textContent=old?'Andere Spielversion – App neu laden':r.f?(r.p>=4?'Voll (4/4)':'Spiel läuft schon ('+r.p+' Spieler)'):(GM[r.md]&&r.md!=='dm'?GM[r.md]+' · ':'')+(r.l?'Privat':'Öffentlich')+' · wartet ('+r.p+'/4)';
+    b.querySelector('.rs').textContent=old?'Andere Spielversion – App neu laden':r.f?(r.p>=4?'Voll (4/4)':'Spiel läuft schon ('+r.p+' Spieler)'):(GM[r.md]&&r.md!=='dm'?GM[r.md]+' · ':'')+(r.l?'Privat':'Öffentlich')+(r.e?' · '+liga(r.e)[1]:'')+' · wartet ('+r.p+'/4)';
     b.querySelector('b').textContent=r.f?(r.p>=4?'Voll':'Läuft'):'Beitreten';
     b.onclick=()=>{if(r.l)askPw(r.c,r.n,false);else joinRoom(r.c)};el.appendChild(b)});
   $('rdot').classList.toggle('off',!ok)}
@@ -3009,21 +3078,24 @@ let JOIN='';{const q=new URLSearchParams(location.search);JOIN=joinCode(q.get('j
 function joinPending(){if(!JOIN||!clean(PR.names[0]))return;const c=JOIN;JOIN='';joinRoom(c)}
 // ---------- Schnelles Spiel: offenen öffentlichen Raum nehmen, sonst selbst einen öffnen ----------
 const QUICK={t:0};
-function quickRoom(){const now=Date.now();return Object.values(LOB.rooms).filter(r=>!r.l&&!r.f&&r.p<4&&r.v===NETV&&r.ts>now-75000&&r.ts<now+600000&&r.c!==NET.code).sort((a,b)=>b.p-a.p||b.ts-a.ts)[0]}
+// Matchmaking nach Rang: zuerst Räume mit ähnlichen Wertungspunkten (±250), darin die vollsten; sonst der nächste Rang
+function quickRoom(){const now=Date.now(),me=AC.s&&RK.g?RK.e:1000,d=r=>Math.abs((r.e||1000)-me);
+  return Object.values(allRooms()).filter(r=>!r.l&&!r.f&&r.p<4&&r.v===NETV&&r.ts>now-75000&&r.ts<now+600000&&r.c!==NET.code).sort((a,b)=>(d(a)>250)-(d(b)>250)||b.p-a.p||d(a)-d(b)||b.ts-a.ts)[0]}
 $('m-quick').onclick=()=>{const b=$('m-quick'),tk=++QUICK.t,t0=Date.now();if(b.disabled)return;
   const done=()=>{b.disabled=false;b.querySelector('.t').innerHTML='Schnelles Spiel<small>Sofort in einen offenen Raum</small>'};
   b.disabled=true;b.querySelector('.t').innerHTML='Suche Raum …<small>Einen Moment</small>';
   // Die Raumliste braucht nach dem Öffnen kurz, bis alle offenen Räume da sind
-  const step=()=>{if(tk!==QUICK.t||menuEl.dataset.v!=='online')return done();const r=quickRoom(),ok=LOB.br&&LOB.br.some(c=>c.ok);
+  const step=()=>{if(tk!==QUICK.t||menuEl.dataset.v!=='online')return done();const r=quickRoom(),ok=lobOk();
     if(r){done();return joinRoom(r.c)}
     if(Date.now()-LOB.t0<(ok?2500:6000)||Date.now()-t0<600+Math.random()*900)return setTimeout(step,250);
     done();hostRoom({name:pick(ADJ)+' '+pick(NOUN),pw:''})};
   step()};
 // ---------- Rangliste (nur Spieler mit Konto) ----------
-let RKO='xp',RKT=0;
+let RKO='e',RKT=0;
 function rankSeg(){$('rk-o').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.o===RKO))}
 $('rk-o').querySelectorAll('button').forEach(b=>b.onclick=()=>{RKO=b.dataset.o;rankLoad()});
 async function rankLoad(){const el=$('rk-list'),me=$('rk-me'),tk=++RKT;rankSeg();el.innerHTML='<div class="rempty">Lade Rangliste …</div>';me.textContent='';
+  if(RKO==='e')return rangLoad(el,me,tk);
   let j;try{j=await rpc('tw_rangliste',{t:AC.s?AC.s.t:null,o:RKO})}catch(e){if(tk===RKT)el.innerHTML='<div class="rempty"></div>',el.firstChild.textContent=e&&e.st===404?'Die Rangliste ist noch nicht eingerichtet.':acMsg(e);return}
   if(tk!==RKT)return;el.innerHTML='';const top=j&&Array.isArray(j.top)?j.top:[];
   if(!top.length){el.innerHTML='<div class="rempty">Noch niemand auf der Liste. Spiel ein Match mit Konto!</div>'}
@@ -3032,27 +3104,47 @@ async function rankLoad(){const el=$('rk-list'),me=$('rk-me'),tk=++RKT;rankSeg()
     d.children[0].textContent=r.p|0;d.children[1].textContent=clean(r.n)||'Spieler';d.children[2].textContent=val(r);d.children[3].textContent=val2(r);el.appendChild(d)});
   const m=j&&j.me;me.textContent=!AC.s?'Melde dich mit einem Konto an, dann kommst du auch auf die Liste.':m?'Dein Platz: '+(m.p|0)+' · '+val(m)+' · '+val2(m):'Spiel ein Match, dann stehst du auch auf der Liste.';
   const mine=el.querySelector('.me');if(mine)mine.scrollIntoView({block:'nearest'})}
+// Online-Rang: Wertungspunkte und Ligen (nur Online-Matches gegen andere Spieler mit Konto)
+async function rangLoad(el,me,tk){let j;try{j=await rpc('tw_rang_top',{t:AC.s?AC.s.t:null})}catch(e){if(tk===RKT)el.innerHTML='<div class="rempty"></div>',el.firstChild.textContent=e&&e.st===404?'Der Online-Rang ist noch nicht eingerichtet.':acMsg(e);return}
+  if(tk!==RKT)return;el.innerHTML='';const top=j&&Array.isArray(j.top)?j.top:[];
+  if(!top.length)el.innerHTML='<div class="rempty">Noch niemand im Online-Rang. Spiel online mit Konto gegen andere mit Konto!</div>';
+  top.forEach(r=>{const d=document.createElement('div'),L=liga(r.e|0);d.className='rk'+(r.me?' me':'');d.innerHTML='<b></b><span></span><small></small><small></small>';
+    d.children[0].textContent=r.p|0;d.children[1].textContent=clean(r.n)||'Spieler';d.children[2].textContent=(r.e|0)+' Punkte';d.children[3].textContent=L[1];d.children[3].style.color=L[2];el.appendChild(d)});
+  const m=j&&j.me;if(m)rkSet({elo:m.e|0,spiele:m.g|0,platz:m.p|0});const L=liga(RK.e),nx=LIGA[ligaI(RK.e)+1];
+  me.textContent=!AC.s?'Melde dich mit einem Konto an. Dann bekommst du Punkte für Online-Matches gegen andere Spieler mit Konto.':
+    m?'Deine Liga: '+L[1]+' · '+(m.e|0)+' Punkte · Platz '+(m.p|0)+(nx?' · '+nx[1]+' ab '+nx[0]:''):'Start mit 1000 Punkten (Bronze). Silber ab 1100, Gold ab 1250, Platin ab 1400, Diamant ab 1600. Spiel online gegen andere mit Konto!';
+  const mine=el.querySelector('.me');if(mine)mine.scrollIntoView({block:'nearest'})}
 // ---------- Freunde & Revanche: Einladen mit einem Tipp ----------
 // Einladungen laufen über die MQTT-Broker an tankwar/v1/inv/d/<Gerät> und /f/<Freundes-Code>. Sie werden gemerkt (retained),
 // gelten 3 Minuten und kommen nur an, wenn man schon zusammen gespielt hat oder befreundet ist.
 const ITOP='tankwar/v1/inv/';
 function invTops(){const t=[ITOP+'d/'+DID];if(AC.s&&FR.f)t.push(ITOP+'f/'+FR.f);return t}
-function invListen(){if(typeof WebSocket==='undefined')return;if(!FR.cl)FR.cl=brokers().map(u=>MQ(u,onInv,null,null));
-  invTops().forEach(t=>{if(!FR.subs.has(t)){FR.subs.add(t);FR.cl.forEach(c=>c.sub(t))}})}
+// Supabase: Kanal tw-inv-d-<Gerät> / tw-inv-f-<Code>. Der Einladende zeigt seine Einladung dort per Presence (weg, sobald er geht),
+// Absagen kommen als Broadcast. MQTT-Abos nur als Rückfall, wenn Supabase nach 4 Sekunden nicht verbunden ist.
+const invCh=t=>'tw-inv-'+t.slice(ITOP.length).replace('/','-');
+function invListen(){if(typeof WebSocket==='undefined')return;const tops=invTops();
+  tops.forEach(t=>{const n=invCh(t);if(!FR.rl[n])FR.rl[n]=rtCh(n,DID,(k,ev,o)=>{if(k==='pres')FR.rl[n].list().forEach(m=>invGot(m));else if(k==='bc'&&ev==='inv')invGot(o)})});
+  clearTimeout(FR.fbT);FR.fbT=setTimeout(()=>{if(!tops.every(t=>FR.rl[invCh(t)]&&FR.rl[invCh(t)].ok))invMq(true)},rtUrl()?4000:0)}
+function invMq(sub){if(!FR.cl)FR.cl=brokers().map(u=>MQ(u,onInv,null,null));if(sub)invTops().forEach(t=>{if(!FR.subs.has(t)){FR.subs.add(t);FR.cl.forEach(c=>c.sub(t))}})}
 function known(id){return MIT.some(x=>x.d===id.d||(id.f&&x.f===id.f))||(!!id.f&&FR.l.some(x=>x.f===id.f))}
-function onInv(topic,msg){if(!msg||!invTops().includes(topic))return;let m;try{m=JSON.parse(msg)}catch(e){return}if(!m||typeof m!=='object')return;
+function onInv(topic,msg){if(!msg||!invTops().includes(topic))return;let m;try{m=JSON.parse(msg)}catch(e){return}invGot(m)}
+function invGot(m){if(!m||typeof m!=='object')return;
   const id=cleanId(m);if(!id.d||id.d===DID||!known(id)||Math.abs(Date.now()-(+m.ts||0))>180000)return;
   if(m.k==='inv'){const c=joinCode(m.c);if(!c||typeof m.i!=='string'||FR.seen[m.i]||(NET.code===c&&NET.role))return;FR.seen[m.i]=1;
     FR.inv={c,pw:String(m.pw||'').slice(0,16),n:clean(m.n)||'Ein Freund',md:GM[m.md]?m.md:'dm',d:id.d,f:id.f,ts:+m.ts};
     if(!NET.on&&!menuEl.hidden){beep(660,.1,'sine',.06);setTimeout(()=>beep(880,.12,'sine',.06),120);vib(80)}invShow()}
   else if(m.k==='no'&&NET.host&&!NET.on&&m.c===NET.code){FR.rm=(clean(m.n)||'Dein Freund')+' kann gerade nicht.';invNote()}}
-function invPub(to,o){invListen();const s=JSON.stringify(Object.assign({d:DID,f:AC.s&&FR.f||'',n:clean(PR.names[0]),ts:Date.now()},o)),tops=[];
+function invPub(to,o){invListen();const obj=Object.assign({d:DID,f:AC.s&&FR.f||'',n:clean(PR.names[0]),ts:Date.now()},o),s=JSON.stringify(obj),tops=[];
   if(okD(to.d))tops.push(ITOP+'d/'+to.d);if(okF(to.f))tops.push(ITOP+'f/'+to.f);const ret=o.k==='inv';
   if(ret)tops.forEach(t=>{if(!FR.sent.includes(t))FR.sent.push(t)});
+  // Supabase: Einladung als Presence im Kanal des Empfängers (bleibt, bis der Raum zu ist), Absage als Broadcast
+  tops.forEach(t=>{const n=invCh(t);if(FR.rl[n]&&!ret)return FR.rl[n].bc('inv',obj);const c=rtCh(n,DID);if(ret){c.track(obj);if(!FR.rs.includes(n))FR.rs.push(n)}else{c.bc('inv',obj);setTimeout(()=>{if(!FR.rs.includes(n)&&!FR.rl[n])c.leave()},4000)}});
+  // MQTT als Rückfall für Geräte ohne Supabase-Verbindung (nur senden, gemerkt wie bisher)
+  invMq(false);
   const go=()=>{let n=0;(FR.cl||[]).forEach(c=>{if(c.ok){n++;tops.forEach(t=>c.pub(t,s,ret))}});return n};
   if(go()<(FR.cl||[]).length)setTimeout(go,3000)}
 // Gemerkte Einladungen löschen, sobald der Raum zu ist oder das Spiel läuft
-function invClear(){const l=FR.sent;FR.sent=[];if(l.length)(FR.cl||[]).forEach(c=>c.ok&&l.forEach(t=>c.pub(t,'',true)))}
+function invClear(){const l=FR.sent;FR.sent=[];FR.rs.splice(0).forEach(n=>{const c=RT.ch[n];if(c&&!FR.rl[n])c.leave();else if(c)c.untrack()});if(l.length)(FR.cl||[]).forEach(c=>c.ok&&l.forEach(t=>c.pub(t,'',true)))}
 // Einladen: in den offenen eigenen Raum, sonst einen privaten Raum öffnen (Passwort geht mit der Einladung mit)
 function invite(list){list=(list||[]).map(x=>Object.assign(cleanId(x),{n:clean(x.n)||'Spieler'})).filter(x=>x.d||x.f);if(!list.length)return;
   if(NET.host&&!NET.on&&NET.code&&NET.room){invSend(list);hostLobby();return}
@@ -3286,6 +3378,8 @@ function botAI(){if(NEWB&&!NEWB.go&&!startT&&P[0]&&(++NEWB.t>600||Math.hypot(P[0
 function startSolo(c){if(NET.on)return;if(TUR)TUR.cur=null;endSolo();c=c&&c.b?c:null;ARENA=c?null:ARN;ARN=null;MODE=c?c.m||'dm':GMP.s;NET.me=0;NET.me2=-1;SOLO=1;SC=c;if(SC)SC.f=0;ST=loadSolo();setPlayers(MODE==='team'?4:1+(c?c.b.length:soloN));
   demo=false;localActive=true;paused=false;$('pause').textContent='Pause';ctl.forEach(c=>{c.fid=null;c.jid=null});const BL=c?botL(c.x):BOTL[soloL],CK=Object.keys(CHR).sort(()=>Math.random()-.5);
   P.forEach((p,i)=>{p.bot=i?chrL(BL,c?c.b[i-1][2]:CK[i-1]):null;p.bai=null;p.sk=i?(c?c.b[i-1][1]:DEFSK[i]):EQ[0];p.ta=null;p.mag=0;p.nick=i?(c?c.b[i-1][0]:MODE==='team'&&i===1?'Partner':['Bot Blitz','Bot Rost','Bot Kralle'][i-1]):clean(PR.names[0])});newMatch();hideMenu()}
+// Online nie mit Solo-Zustand starten (sonst zählt ein verlorenes Online-Match als Solo-Sieg)
+function offSolo(){if(TUR)TUR.cur=null;if(SOLO||SC||NEWB){FIRST=false;tut=0;endSolo()}}
 function endSolo(){SC=null;NEWB=null;R=Math.random;if(!SOLO&&MODE==='dm'&&!PALL.some(p=>p.bot))return;SOLO=0;MODE='dm';NET.me=0;NET.me2=-1;ST=loadS();PALL.forEach(p=>{p.bot=null;p.bai=null});setPlayers(2);P.forEach((p,i)=>p.sk=EQ[i]);myNames()}
 function soloSeg(){$('s-n').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n===soloN));$('s-l').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.l===soloL));
   try{localStorage.setItem('tw-solo-cfg',JSON.stringify({n:soloN,l:soloL}))}catch(e){}}
@@ -3519,7 +3613,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-183453",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-183506",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
