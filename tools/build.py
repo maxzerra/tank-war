@@ -97,6 +97,14 @@ self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method
       .catch(()=>caches.match('index.html').then(m=>m||caches.match('./'))));return}
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})));
 });
+// Einladung per Web-Push: immer eine Mitteilung zeigen (Safari verlangt das), Tippen oeffnet das Spiel
+self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){}
+  const n=String(d.n||'Ein Freund').replace(/[<>]/g,'').slice(0,12);
+  e.waitUntil(self.registration.showNotification('Tank War',{body:n+' l\u00e4dt dich ein'+(d.md?' ('+String(d.md).slice(0,12)+')':'')+'! Tippe, um mitzuspielen.',
+    icon:'icon-192.png',badge:'icon-192.png',tag:'tw-inv',renotify:true,data:{ts:d.ts||Date.now()}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{const c=cs.find(c=>'focus' in c);
+    if(c){c.postMessage({t:'inv'});return c.focus()}return self.clients.openWindow('./')}))});
 '''.replace('__BUILD__', build).replace('__CORE__', json.dumps(core))
 open(os.path.join(root, 'sw.js'), 'w').write(sw)
 print('Build', build)
