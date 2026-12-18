@@ -19,6 +19,9 @@
 :root{color-scheme:light dark;--bg:#120d0b;--ink:#f6ead6;--or:#ffb27a;--plate1:#40322a;--plate2:#2a201b;--edge:#ffffff17}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior:none;height:100%}
+#menu[data-v=main] .mcard,#menu[data-v=profil] .mcard{overflow:hidden;max-height:none;touch-action:manipulation}
+@media (orientation:landscape) and (max-height:440px){#mlogo{max-width:250px}.mv[data-v=profil]{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.mv[data-v=profil][hidden]{display:none}.mv[data-v=profil]>:not(.lbl){grid-column:1/-1}.mv[data-v=profil] .info{display:none}}
+@media (orientation:landscape) and (max-height:340px){#menu[data-v=main] .tag{display:none}}
 body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
   background:radial-gradient(1100px 520px at 50% -8%,#4a2f1e 0%,#4a2f1e00 70%),radial-gradient(900px 500px at 50% 112%,#3a1508 0%,#3a150800 65%),repeating-linear-gradient(135deg,#ffffff06 0 2px,#ffffff00 2px 16px),var(--bg)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,calc((100vh - 84px) * 2));width:min(100%,calc((100dvh - 84px) * 2))}
@@ -1935,6 +1938,11 @@ function hostWaiting(note){const r=NET.room||{};advRoom();
 const ADJ=['Wilder','Rostiger','Flinker','Lauter','Mutiger','Schneller','Verrückter','Goldener','Stiller','Feuriger'],NOUN=['Panzer','Tiger','Toaster','Blitz','Drache','Hai','Igel','Komet','Vulkan','Keks'];
 
 // ---------- Menü ----------
+// Startmenü und Profil passen immer ohne Scrollen auf den Bildschirm: bei Bedarf wird die Karte verkleinert
+function fitMenu(){const c=menuEl.querySelector('.mcard');if(!c)return;const a=document.activeElement;if(a&&a.tagName==='INPUT'&&c.style.zoom)return;c.style.zoom='';
+  if(menuEl.hidden||!['main','profil'].includes(menuEl.dataset.v))return;const cs=getComputedStyle(menuEl),av=menuEl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=c.offsetHeight;
+  if(h>av)c.style.zoom=Math.max(.5,(av-2)/h).toFixed(3)}
+addEventListener('resize',()=>requestAnimationFrame(fitMenu));document.fonts&&document.fonts.ready.then(fitMenu);
 function showView(v,o){document.body.classList.remove('ingame');if(v==='main'&&!clean(PR.names[0]))v='profil';
   if(v==='profil'){const v2=lvl(PR.xp),first=!clean(PR.names[0]);$('pf-t').textContent=first?'Willkommen! Wie heißt du?':'Dein Profil';$('pf-lv').textContent=first?'Dein Name wird gespeichert – zusammen mit Level, XP und deinen Skins.':'Level '+v2.L+' · '+v2.cur+'/'+v2.need+' XP · '+PR.w+' Siege · '+PR.m+' Matches';$('pf-n1').value=PR.names[0]||'';$('pf-n2').value=PR.names[1]||'';$('pf-back').hidden=first;$('pf-go').disabled=first;acUI()}
   if(v==='konto'){acSay('');acUI()}
@@ -1943,7 +1951,7 @@ function showView(v,o){document.body.classList.remove('ingame');if(v==='main'&&!
   if(v==='main'){$('m-resume').hidden=!localActive}
   if(v==='wait'){o=o||{};$('mw-t').textContent=o.title||'';$('mw-code').textContent=o.code||'';$('mw-code').hidden=!o.code;$('mw-lbl').hidden=!o.code||NET.role==='guest';
     $('mw-s').innerHTML=o.stat||'';$('mw-s').className=o.err?'err':o.ok?'ok':'';$('mw-sub').textContent=o.sub||'';
-    $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen'}}
+    $('mw-ready').hidden=true;$('mw-cancel').textContent=o.back?'← Zurück':'Abbrechen'}fitMenu()}
 function hideMenu(){menuEl.hidden=true;browse(false);document.body.classList.add('ingame')}
 function toMenu(){$('netlost').hidden=true;if(NET.on)return;
   if(localActive&&!demo){paused=true;$('pause').textContent='Weiter'}
@@ -2161,7 +2169,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-104442",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-110213",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
