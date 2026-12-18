@@ -81,13 +81,49 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
 .seg{display:flex;gap:10px}.seg button{flex:1;display:flex;flex-direction:column;align-items:center;min-height:64px;background:#3b312b;color:#f6ead6;border:2px solid transparent;border-radius:14px;font:400 16px Bungee,sans-serif}
 .seg button small{font:600 12px Rubik,sans-serif;opacity:.7;margin-top:3px}.seg button.on{border-color:#ffb27a;background:#4d3b2e}
 #pw-s{margin:0}#pw-s.err{color:#ff9a9a;font-weight:600}
-@media (orientation:portrait){p.k::after{content:" Tipp: iPad quer halten."}}
+@media (orientation:portrait){p.k::after{content:" Tipp: Gerät quer halten."}}
+
+/* ---- Handy (iPhone & Co.) ---- */
+#rot{display:none}#hdt{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  body{gap:0;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(3px,env(safe-area-inset-bottom))}
+  header{position:fixed;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:auto;z-index:6;flex-direction:column;align-items:center;gap:6px}
+  header h1{display:none}
+  #hdt{display:block;min-height:30px;padding:0 14px;font-size:16px;border-radius:9px;background:#f6ead6d9;box-shadow:0 3px 10px #0006}
+  .btns{display:none;flex-direction:column;align-items:stretch;gap:6px;background:#1b1512f2;padding:8px;border-radius:14px;box-shadow:0 10px 30px #000b}
+  body.hdopen .btns{display:flex}
+  .btns button{min-height:38px;font-size:15px}
+  canvas{width:min(100%,calc((100vh - 8px) * 2));width:min(100%,calc((100dvh - 8px) * 2));border-radius:10px}
+  details.k{display:none}
+  #menu,#netlost{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .mcard{width:min(700px,100%);padding:8px 16px 12px;border-radius:18px}
+  #mlogo{max-width:260px}
+  .logo h2{font-size:30px}
+  .tag{margin:2px 0 6px;font-size:10px}
+  .mv{gap:7px}
+  .mb{min-height:44px;font-size:16px;border-radius:12px}
+  .mb.big{min-height:52px;font-size:18px}
+  .mb small{font-size:11px;margin-top:2px}
+  .mv[data-v="main"]{display:grid;grid-template-columns:1fr 1fr}
+  .mv[data-v="main"][hidden]{display:none}
+  .mv[data-v="main"]>#m-resume,.mv[data-v="main"]>.mrow{grid-column:1/-1}
+  .mh{font-size:18px}
+  #rlist{max-height:38vh}
+  #mw-tanks{height:64px}
+}
+@media (orientation:portrait) and (max-width:600px){
+  #rot{display:flex;position:fixed;inset:0;z-index:40;background:#1b1512;color:#f6ead6;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  #rot b{font:400 26px/1.2 Bungee,sans-serif;color:#ffb27a}
+  #rot i{font-style:normal;font-size:64px;display:block;animation:rotp 2s ease-in-out infinite}
+}
+@keyframes rotp{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
+<div id="rot"><i>📱</i><b>Dreh dein Handy quer</b><span>Tank War spielt man im Querformat.</span></div>
 <header>
   <div class="hl"><h1>Tank War</h1><div id="netpill" hidden><i></i><span id="npn"></span><span id="npt"></span></div></div>
-  <div class="btns"><button id="menub">☰ Menü</button><button id="skins">🎨 Skins</button><button id="new">Neues Match</button><button id="pause">Pause</button><button id="snd">Ton: an</button></div>
+  <button id="hdt" aria-label="Knöpfe anzeigen">☰</button><div class="btns"><button id="menub">☰ Menü</button><button id="skins">🎨 Skins</button><button id="new">Neues Match</button><button id="pause">Pause</button><button id="snd">Ton: an</button></div>
 </header>
 <div id="skm" hidden><div class="skp"><div class="skh"><div id="sktabs"><button>Rot</button><button>Türkis</button></div><span id="skcount"></span><button id="skclose">Fertig</button></div>
 <div class="skodds"><span style="--rc:#b0c3d9">Gewöhnlich 55 %</span><span style="--rc:#4b69ff">Selten 26 %</span><span style="--rc:#8847ff">Episch 12 %</span><span style="--rc:#d32ce6">Mythisch 5,5 %</span><span style="--rc:#ffb400">Legendär 1,5 %</span></div>
@@ -96,8 +132,8 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
  <div class="logo"><canvas id="mlogo" width="840" height="150" aria-hidden="true"></canvas><h2>TANK WAR</h2><p class="tag">Panzer-Duell · Querschläger · Chaos</p></div>
  <div class="mv" data-v="main">
   <button class="mb big gr" id="m-resume" hidden>▶ Weiterspielen</button>
-  <button class="mb big or" id="m-local">🎮 Lokal spielen<small>Zu zweit an einem iPad</small></button>
-  <button class="mb big tq" id="m-online">🌐 Online spielen<small>Jeder an seinem eigenen iPad</small></button>
+  <button class="mb big or" id="m-local">🎮 Lokal spielen<small>Zu zweit an einem Gerät</small></button>
+  <button class="mb big tq" id="m-online">🌐 Online spielen<small>Jeder an seinem eigenen Gerät</small></button>
   <div class="mrow"><button class="mb ds" id="m-skins">🎨 Skins</button><button class="mb ds" id="m-help">📖 Anleitung</button><button class="mb ds" id="m-snd">🔊 Ton an</button></div>
  </div>
  <div class="mv" data-v="online" hidden>
@@ -139,7 +175,7 @@ details.codej summary{cursor:pointer;opacity:.7;font-size:14px;padding:4px;list-
    <h4>Ziel</h4><p>Kugeln prallen von Wänden ab – auch auf dich selbst! Wer als Letzter steht, holt die Runde. <b>5 Runden = Match.</b> Zwei Matches in Folge geben die 👑 Krone (7 statt 5 Schuss). Wer 3 hinten liegt, bekommt ein Comeback-Schild.</p>
    <h4>Power-ups & Chaos</h4><p>Schild, Turbo, Laser, Raketen, Frost, Teleport, Geist und mehr. Jede Runde gibt's eine neue Arena, manchmal mit Lava, Eis, Nebel, Todeskreis oder Heißer Kartoffel.</p>
    <h4>Lootbox</h4><p>Wer das Match gewinnt, öffnet eine Lootbox mit einem neuen Skin. Ausrüsten kannst du sie unter 🎨 Skins.</p>
-   <h4>Online</h4><p>Einer tippt auf <b>Raum erstellen</b> und sagt den 4-stelligen Code, der andere gibt ihn bei <b>Beitreten</b> ein. Online spielen <b>2 bis 4</b> Leute, jeder gegen jeden – jeder an seinem eigenen iPad. Ab 3 Spielern wird das Feld größer (+15 % bzw. +30 %): links ist dann dein Joystick, rechts dein Feuerknopf, und dein Panzer hat ein kleines Dreieck über sich.</p>
+   <h4>Online</h4><p>Einer tippt auf <b>Raum erstellen</b> und sagt den 4-stelligen Code, der andere gibt ihn bei <b>Beitreten</b> ein. Online spielen <b>2 bis 4</b> Leute, jeder gegen jeden – jeder an seinem eigenen Gerät. Ab 3 Spielern wird das Feld größer (+15 % bzw. +30 %): links ist dann dein Joystick, rechts dein Feuerknopf, und dein Panzer hat ein kleines Dreieck über sich.</p>
   </div>
   <button class="mb ds" data-back>← Zurück</button>
  </div>
@@ -1322,11 +1358,11 @@ function netLost(t){if(NET.lostShown||(!NET.on&&!t))return;
   $('nlt').textContent=t||'Die Verbindung ist weg.';$('netlost').hidden=false}
 let lastWatch=0;
 function netWatch(){const now=performance.now();
-  if(NET.host)for(const k in NET.cs){const c=NET.cs[k];if(c&&now-(c._last||now)>15000)hostGone(c,NP>2?'Keine Antwort mehr von '+PALL[c._seat].name+'.':'Keine Antwort mehr vom anderen iPad.')}
+  if(NET.host)for(const k in NET.cs){const c=NET.cs[k];if(c&&now-(c._last||now)>15000)hostGone(c,NP>2?'Keine Antwort mehr von '+PALL[c._seat].name+'.':'Keine Antwort mehr vom anderen Gerät.')}
   if(!NET.on)return;const idle=NET.host?Math.max(0,...Object.values(NET.cs).map(c=>now-(c._last||now))):now-NET.last;
   $('netpill').classList.toggle('lag',idle>2500);
   if(now-lastWatch>500){lastWatch=now;$('npt').textContent=idle>2500?'Verbindung hängt …':(NET.ping?NET.ping+' ms':'verbunden')}
-  if(idle>15000)netLost('Keine Antwort mehr vom anderen iPad.')}
+  if(idle>15000)netLost('Keine Antwort mehr vom anderen Gerät.')}
 function enterOnline(){let go=null;
   if(NET.host){const cs=hostConns().filter(c=>c._seat).sort((a,b)=>a._seat-b._seat);if(!cs.length)return;NET.cs={};setPlayers(cs.length+1);P[0].sk=EQ[0];
     const taken=new Set([EQ[0]]);go=cs.map((c,i)=>{const st=i+1,sk=c._sk&&!taken.has(c._sk)?c._sk:DEFSK[st];taken.add(sk);c._seat=st;NET.cs[st]=c;c._inp=null;c._wref=null;c._last=performance.now();P[st].sk=sk;return[c,{t:'go',n:NP,me:st,sk}]})}
@@ -1483,6 +1519,7 @@ function drawLogo(){const W=logoC.width,H=logoC.height;lgx.clearRect(0,0,W,H);
   drawSkinAt(lgx,P[0].sk,0,80,H/2,3.6,Math.sin(t)*.25);drawSkinAt(lgx,P[1].sk,1,W-80,H/2,3.6,Math.PI-Math.sin(t)*.25)}
 showView('main');
 
+{const b=document.body;$('hdt').onclick=e=>{e.stopPropagation();b.classList.toggle('hdopen')};document.querySelector('.btns').addEventListener('click',()=>setTimeout(()=>b.classList.remove('hdopen'),0));addEventListener('pointerdown',e=>{if(!e.target.closest('header'))b.classList.remove('hdopen')},true)}
 demo=true;newRound();loop();
 }
 </script>
