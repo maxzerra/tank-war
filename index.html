@@ -25,7 +25,7 @@ html,body{overscroll-behavior:none;height:100%}
 body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden;
   background:radial-gradient(1100px 520px at 50% -8%,#4a2f1e 0%,#4a2f1e00 70%),radial-gradient(900px 500px at 50% 112%,#3a1508 0%,#3a150800 65%),repeating-linear-gradient(135deg,#ffffff06 0 2px,#ffffff00 2px 16px),var(--bg)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100%,calc((100vh - 84px) * 2));width:min(100%,calc((100dvh - 84px) * 2))}
-h1{font:400 clamp(22px,3.4vw,34px)/1 Bungee,sans-serif;margin:0;color:#ffb27a;background:linear-gradient(#ffe7c2,#ff9a4a 60%,#e0601c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #4a1e06);letter-spacing:.02em}
+h1{white-space:nowrap;font:400 clamp(22px,3.4vw,34px)/1 Bungee,sans-serif;margin:0;color:#ffb27a;background:linear-gradient(#ffe7c2,#ff9a4a 60%,#e0601c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #4a1e06);letter-spacing:.02em}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px Rubik,sans-serif;min-height:46px;padding:0 16px;border-radius:12px;border:0;color:var(--ink);cursor:pointer;touch-action:manipulation;
   background:linear-gradient(#ffffff12,#ffffff00 55%),linear-gradient(var(--plate1),var(--plate2));box-shadow:0 4px 0 #0b0706,0 8px 16px #0006,inset 0 1px 0 #ffffff26,inset 0 0 0 1px #ffffff0d;transition:transform .08s,box-shadow .08s,filter .12s}
@@ -2169,14 +2169,14 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});}
 <style>#upd{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:28}
 #updb{background:#ffb27a;color:#2b211c;font-weight:700;box-shadow:0 6px 24px #000a;animation:updp 1.2s ease-in-out infinite}
 @keyframes updp{50%{transform:scale(1.06)}}
-#ver{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:27;font:12px/1 Rubik,system-ui,sans-serif;
+#ver{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:27;font:12px/1 Rubik,system-ui,sans-serif;
  color:#f6ead6;background:#0008;border:0;border-radius:9px;padding:6px 9px;opacity:.75;cursor:pointer;box-shadow:none;min-height:0}
 #ver[hidden]{display:none}
 #ver.new{background:#ffb27a;color:#2b211c;opacity:1;font-weight:700}</style>
 <div id="upd" hidden><button id="updb">🔄 Neue Version da – hier tippen zum Aktualisieren</button></div>
 <button id="ver" title="Version – tippen zum Prüfen"></button>
 <script>
-{const BUILD="20261218-110818",upd=document.getElementById('upd'),ver=document.getElementById('ver');
+{const BUILD="20261218-112105",upd=document.getElementById('upd'),ver=document.getElementById('ver');
 const nice=b=>{const m=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/.exec(b||'');return m?m[3]+'.'+m[2]+'. '+m[4]+':'+m[5]:b};
 let latest=null,busy=false;const show=()=>{const nw=latest&&latest!==BUILD;upd.hidden=!nw;ver.classList.toggle('new',!!nw);
   ver.textContent=nw?'🔄 Neu: '+nice(latest)+' – tippen':'Version '+nice(BUILD)};
@@ -2190,7 +2190,7 @@ ver.onclick=()=>{if(latest&&latest!==BUILD)return go();ver.textContent='⏳ Prü
 if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
 show();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('online',check);addEventListener('focus',check);
 setInterval(check,2*60*1000);setTimeout(check,1500);
-const mn=document.getElementById('menu');setInterval(()=>{const h=!!(mn&&mn.hidden)&&!ver.classList.contains('new');if(ver.hidden!==h)ver.hidden=h},400);}
+const mn=document.getElementById('menu');setInterval(()=>{const h=!!(mn&&(mn.hidden||mn.dataset.v!=='main'))&&!ver.classList.contains('new');if(ver.hidden!==h)ver.hidden=h},400);}
 </script>
 </body>
 </html>
