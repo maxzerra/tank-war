@@ -210,7 +210,7 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
   #mw-code{font-size:44px;padding:8px 14px 8px calc(14px + .18em)}
   /* Im Spiel: Kopfzeile weg, Spielfeld nutzt die volle Höhe; Menü-Knopf und Verbindung schweben klein in der rechten oberen Feldecke */
   body.ingame{--pl:max(6px,env(safe-area-inset-left));--pr:max(6px,env(safe-area-inset-right));--cw:min(calc(100vw - var(--pl) - var(--pr)),calc((100dvh - 6px) * 2))}
-  body.ingame canvas{width:var(--cw)}
+  body.ingame #c{width:var(--cw)}
   body.ingame header{position:fixed;z-index:6;width:auto;height:auto;margin:0;gap:4px;top:calc(50% - var(--cw) / 4 + 5px);right:calc(var(--pr) + (100vw - var(--pl) - var(--pr) - var(--cw)) / 2 + var(--cw) / 8 + 5px)}
   body.ingame header h1,body.ingame #npn{display:none}
   body.ingame .hl{flex:none}
@@ -2118,6 +2118,13 @@ function drawLogo(){const W=logoC.width,H=logoC.height;lgx.clearRect(0,0,W,H);
 showView('main');
 
 {const b=document.body;$('hdt').onclick=e=>{e.stopPropagation();b.classList.toggle('hdopen')};document.querySelector('.btns').addEventListener('click',()=>setTimeout(()=>b.classList.remove('hdopen'),0));addEventListener('pointerdown',e=>{if(!e.target.closest('header'))b.classList.remove('hdopen')},true)}
+// Touch: Knöpfe schon beim Loslassen auslösen. iOS verschluckt sonst oft den click, solange das Spiel im Hintergrund läuft (mehrfach tippen nötig).
+{let tb=null,tx=0,ty=0,tSkip=0;
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary){tb=null;return}const x=e.target.closest&&e.target.closest('button');tb=x&&!x.disabled?x:null;tx=e.clientX;ty=e.clientY},true);
+ addEventListener('pointercancel',()=>{tb=null},true);
+ addEventListener('pointerup',e=>{const x=tb;tb=null;if(!x||e.pointerType==='mouse'||Math.hypot(e.clientX-tx,e.clientY-ty)>12)return;
+   const u=document.elementFromPoint(e.clientX,e.clientY);if(!u||u.closest('button')!==x||x.disabled)return;tSkip=performance.now();x.click()},true);
+ addEventListener('click',e=>{if(e.isTrusted&&performance.now()-tSkip<700){e.stopPropagation();e.preventDefault()}},true)}
 demo=true;newRound();loop();
 }
 </script>
