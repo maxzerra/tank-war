@@ -178,6 +178,10 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
 
 /* ---- Handy (iPhone & Co.) ---- */
 #rot{display:none}#hdt{display:none}
+/* 6 Kopf-Knöpfe (Musik + Effekte): auf Tablet/Laptop kleiner statt zweizeilig */
+@media (min-height:521px) and (max-width:1500px){.btns{flex-wrap:nowrap;gap:5px}.btns button{font-size:12px!important;padding:4px 10px 4px 5px!important;gap:6px;white-space:nowrap}.btns button::before{width:26px!important;height:26px!important;background-size:15px!important}}
+@media (min-height:521px) and (max-width:1120px){header h1{font-size:22px}.btns{gap:4px}.btns button{font-size:10.5px!important;padding:3px 7px 3px 4px!important;gap:4px}.btns button::before{width:22px!important;height:22px!important;background-size:13px!important}}
+@media (min-height:521px) and (max-width:860px){.btns button{font-size:0!important;padding:3px!important;gap:0}.btns button::before{width:30px!important;height:30px!important;background-size:16px!important}}
 @media (orientation:landscape) and (max-height:520px){
   body{gap:0;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(3px,env(safe-area-inset-bottom))}
   header{position:relative;width:min(100%,calc((100vh - 42px) * 2));width:min(100%,calc((100dvh - 42px) * 2));height:30px;flex-direction:row;align-items:center;gap:6px;z-index:6;margin-bottom:6px}
