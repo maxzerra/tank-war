@@ -542,6 +542,8 @@ details.codej summary::before{content:"";width:16px;height:16px;background:var(-
 <script>
 {
 const cv=document.getElementById('c');let g=cv.getContext('2d');
+// Leistung: LQ=1, wenn die Bildrate länger unter 45 fps liegt (pfTick). Dann zeichnet das Spielfeld keine weichen Schatten (shadowBlur) und weniger Partikel.
+let LQ=0;{const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(d&&d.set)try{Object.defineProperty(g,'shadowBlur',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,LQ?0:v)}})}catch(e){}}
 const CW=1200,CH=600,SW=150,FX=SW,CS=100,T=8;let FW=900,FH=600,COLS=9,ROWS=6,FS=1,FOX=0,FOY=0;
 const TR=15,TSPD=3.3,TURN=.095,BSPD=5.6,BR=4.5,BLIFE=600,MAXB=5;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1560,7 +1562,7 @@ function draw(){
     if(v===1){const on=(frame/7|0)%2;g.fillStyle=on?'#ff5a1a66':'#ffd21f33';g.fillRect(x,y,CS,CS);g.strokeStyle='#ff3b1a';g.lineWidth=3;g.setLineDash([10,8]);g.lineDashOffset=-frame;g.strokeRect(x+4,y+4,CS-8,CS-8);g.setLineDash([])}
     else{g.imageSmoothingEnabled=false;g.drawImage(lavaFr[RM?0:(frame/7|0)%16],x,y,CS,CS);g.imageSmoothingEnabled=true;
       if(!RM){const t=(frame+i*41)%90;if(t<30){const px=CS/LPX;g.fillStyle=t<15?'#fff08a':'#ffb026';g.fillRect(x+((i*7)%16+2)*px,y+((i*11)%16+2)*px-(t/6|0)*px,px,px)}}}}
-  g.fillStyle='#00000042';walls.forEach(w=>{if(w.crate||w.barrel||w.mir||w.sw)return;rr(w.x+3,w.y+6,w.w,w.h,3);g.fill()});
+  if(!LQ){g.fillStyle='#00000042';walls.forEach(w=>{if(w.crate||w.barrel||w.mir||w.sw)return;rr(w.x+3,w.y+6,w.w,w.h,3);g.fill()})}
   g.fillStyle=shd(theme.w,theme.w==='#ffcc00'?.55:.6);walls.forEach(w=>{if(w.crate||w.barrel||w.mir||w.sw)return;rr(w.x,w.y+3.5,w.w,w.h,3);g.fill()});
   if(theme.glow){g.shadowColor=theme.glow;g.shadowBlur=12}
   g.fillStyle=theme.stripe?stripePat:theme.w;walls.forEach(w=>{if(w.crate||w.barrel||w.mir||w.sw)return;rr(w.x,w.y,w.w,w.h,3);g.fill()});g.shadowBlur=0;
@@ -1986,7 +1988,12 @@ async function rpShare(f){if(!f)return;const t=(RPV?RPV.v+' Abpraller! ':'')+'Me
 e('rp-img').onclick=()=>RPV&&RPV.img?rpShare(RPV.img):($('rp-s').textContent='Bild wird vorbereitet … gleich nochmal tippen.');
 e('rp-vid').onclick=()=>RPV&&RPV.vid?rpShare(RPV.vid):rpRec()}
 const STEP=1000/60;let accT=0,lastT=0,tick=0;
-function loop(){const now=performance.now();let dt=lastT?now-lastT:STEP;lastT=now;if(dt>250)dt=STEP;if(Math.abs(dt-STEP)<3)dt=STEP;
+const PF={t:0,n:0,low:0,ev:0};
+function pfTick(now,raw){if(LQ)return;if(!menuEl.hidden||demo||paused||matchOver||document.visibilityState!=='visible'||raw>250){PF.t=0;return}
+  if(!PF.t){PF.t=now;PF.n=0;return}PF.n++;const s=now-PF.t;if(s<1000)return;const fps=PF.n*1000/s;PF.t=now;PF.n=0;
+  if(fps>=45){PF.low=0;return}if(++PF.low<3)return;LQ=1;ev('leistung',evKind(),Math.round(fps))}
+function pfThin(){let k=0;parts=parts.filter(q=>q._k||(q._k=1,(k++&1)===0));if(parts.length>160)parts.splice(0,parts.length-160)}
+function loop(){const now=performance.now();let dt=lastT?now-lastT:STEP;pfTick(now,dt);lastT=now;if(dt>250)dt=STEP;if(Math.abs(dt-STEP)<3)dt=STEP;
   if(NET.role==='guest'){guestTick();interp(now)}
   else{accT+=dt;let n=0;
     while(accT>=STEP-.5){accT-=STEP;tick++;
@@ -1995,7 +2002,7 @@ function loop(){const now=performance.now();let dt=lastT?now-lastT:STEP;lastT=no
       if(demo&&matchOver)newMatch();
       if(NET.host&&tick%2===0)hostSend();
       if(++n>=4){accT=0;break}}}
-  const n=parts.length;inDraw=true;try{draw()}finally{inDraw=false}for(let i=n;i<parts.length;i++)parts[i]._s=1;
+  if(LQ)pfThin();const n=parts.length;inDraw=true;try{draw()}finally{inDraw=false}for(let i=n;i<parts.length;i++)parts[i]._s=1;
   netWatch();if(!menuEl.hidden)drawLogo();
   requestAnimationFrame(loop)}
 

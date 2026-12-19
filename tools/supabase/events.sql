@@ -8,14 +8,18 @@
 --   abbruch  Match verlassen, bevor es fertig war (k: Spielart-Modus[-ar], n: gespielte s)
 --   ende     Seite geschlossen (k: wo zuletzt, Zusatz -neu bei neuen Spielern, n: Sitzungsdauer in s)
 --   erst     Schritte neuer Spieler (k: start, match1, name, match2, match3)
+--   leistung Bildrate lag 3 s unter 45 fps, Grafik wurde gedrosselt (k: Spielart-Modus[-ar], n: fps)
 create table if not exists public.tw_events (
   id bigint generated always as identity primary key,
   t timestamptz not null default now(),
-  e text not null check (e in ('start', 'view', 'match', 'abbruch', 'ende', 'erst')),
+  e text not null check (e in ('start', 'view', 'match', 'abbruch', 'ende', 'erst', 'leistung')),
   k text not null default '' check (k ~ '^[a-z0-9-]{0,24}$'),
   n int not null default 0 check (n between 0 and 86400)
 );
 create index if not exists tw_events_t on public.tw_events(t);
+-- Falls die Tabelle schon ohne 'leistung' angelegt wurde:
+alter table public.tw_events drop constraint if exists tw_events_e_check;
+alter table public.tw_events add constraint tw_events_e_check check (e in ('start', 'view', 'match', 'abbruch', 'ende', 'erst', 'leistung'));
 alter table public.tw_events enable row level security;
 revoke all on public.tw_events from anon, authenticated;
 
@@ -35,7 +39,7 @@ begin
   select x->>0, coalesce(x->>1, ''), coalesce((x->>2)::int, 0)
   from jsonb_array_elements(l) x
   where jsonb_typeof(x) = 'array'
-    and x->>0 in ('start', 'view', 'match', 'abbruch', 'ende', 'erst')
+    and x->>0 in ('start', 'view', 'match', 'abbruch', 'ende', 'erst', 'leistung')
     and coalesce(x->>1, '') ~ '^[a-z0-9-]{0,24}$'
     and (case when coalesce(x->>2, '0') ~ '^[0-9]{1,5}$' then coalesce((x->>2)::int, 0) else -1 end) between 0 and 86400;
   if random() < 0.01 then delete from tw_events where t < now() - interval '90 days'; end if;
@@ -49,5 +53,7 @@ grant execute on function public.tw_ev(jsonb) to anon, authenticated;
 --   Neue Spieler, Schritt für Schritt: select k, count(*) from tw_events where e = 'erst' group by k order by 2 desc;
 --   Wie lange dauern Matches?    select k, count(*), percentile_cont(0.5) within group (order by n) as median_s
 --                                from tw_events where e = 'match' group by k order by 2 desc;
+--   Wie oft wird gedrosselt?     select k, count(*), percentile_cont(0.5) within group (order by n) as median_fps
+--                                from tw_events where e = 'leistung' group by k order by 2 desc;
 --   Wie oft wird abgebrochen?    select k, count(*) filter (where e = 'abbruch') as abbruch, count(*) filter (where e = 'match') as fertig
 --                                from tw_events where e in ('match', 'abbruch') group by k order by 2 desc;
