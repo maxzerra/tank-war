@@ -1,5 +1,5 @@
 -- Tank War: Saison-Pass (nach setup.sql, rangliste.sql, schutz.sql und belohnungen.sql ausführen). Kann mehrfach ausgeführt werden.
--- Enthält schon die Grenzen aus belohnungen.sql (260 XP pro Match + 1000, 6000 XP pro Tag). belohnungen.sql danach NICHT mehr ausführen, sonst fehlen die Saison-XP.
+-- Enthält schon die Grenzen aus belohnungen.sql (260 XP pro Match + 1000, 6000 XP pro Tag; am Doppel-XP-Wochenende doppelt). belohnungen.sql danach NICHT mehr ausführen, sonst fehlen die Saison-XP.
 -- Saison n dauert 28 Tage ab Montag 14.12.2026 00:00 UTC (gleich wie im Spiel: SZ0).
 -- Saison-XP für die Rangliste = die geprüften XP aus schutz.sql (dx), gezählt nur in der laufenden Saison.
 -- Der Saison-Stand im Spiel (data.sz, data.fx) wird wie bisher im data-JSON gespeichert.
@@ -19,6 +19,9 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare
   n text := tw_wer(t); k tw_konten; heute date := (now() at time zone 'Europe/Berlin')::date;
   sek int; dm int; dw int; dx int; sn int := tw_saison();
+  -- Doppel-XP-Wochenende (Sa/So in geraden Kalenderwochen, wie im Spiel): doppelte XP-Grenzen
+  x2 int := case when extract(isodow from now() at time zone 'Europe/Berlin') in (6, 7)
+    and extract(week from now() at time zone 'Europe/Berlin')::int % 2 = 0 then 2 else 1 end;
 begin
   if n is null then return json_build_object('err', 'abgemeldet'); end if;
   if d is null or jsonb_typeof(d) <> 'object' then return json_build_object('err', 'daten'); end if;
@@ -38,7 +41,7 @@ begin
   dw := greatest(0, tw_zahl(d, 'w') - tw_zahl(k.data, 'w'));
   dw := least(dw, dm, greatest(0, 60 - k.r_tw));
   dx := greatest(0, tw_zahl(d, 'xp') - tw_zahl(k.data, 'xp'));
-  dx := least(dx, case when dm > 0 then dm * 260 + 1000 else 0 end, greatest(0, 6000 - k.r_tx));
+  dx := least(dx, case when dm > 0 then dm * 260 * x2 + 1000 else 0 end, greatest(0, 6000 * x2 - k.r_tx));
   update tw_konten set data = d, updated_at = now(),
     rm = rm + dm, rw = rw + dw, rx = rx + dx,
     r_at = case when dm > 0 then now() else r_at end,
