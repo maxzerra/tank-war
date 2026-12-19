@@ -2686,7 +2686,7 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
     case 'f':if(p)fire(m.x&&c._seat2?P[c._seat2]:p);break;
     case 'rs':sendRound(c);break;
     case 'pause':if(!m.v&&holdOn())break;paused=!!m.v;NET.autoP=false;$('pause').textContent=paused?'Weiter':'Pause';break;
-    case 'new':if(NET.on&&m.f)newMatch();else if(NET.on&&matchOver&&!roundEnd&&winT>90)rdyMark([c._seat,c._seat2]);break;
+    case 'new':if(NET.on&&m.f)newMatch();else if(NET.on&&matchOver&&!roundEnd&&winT>90)rdyMark([c._seat,c._seat2||-1]);break;
     case 'ef':{const e=efOk(m.e);if(e){if(m.s){c._ef2=e;if(c._seat2&&NET.on)P[c._seat2].ef=e}else{c._ef=e;if(c._seat!=null&&NET.on&&P[c._seat])P[c._seat].ef=e}}}break;
     case 'sk':if(SKM[m.id]){if(m.s){c._sk2=m.id;if(c._seat2&&NET.on)P[c._seat2].sk=m.id}else{c._sk=m.id;if(p)p.sk=m.id}if(!NET.on)hostLobby()}break;
     case 'lb':if(p){lbRemote(m);hostConns().forEach(x=>{if(x!==c)try{x.send(m)}catch(e){}})}break;
@@ -2699,7 +2699,7 @@ function hostMsg(c,m){if(!m||typeof m!=='object')return;const now=performance.no
 // „Nochmal“ im selben Raum: jeder tippt, das nächste Match startet erst, wenn alle Menschen bereit sind
 const rdyNeed=()=>P.map((p,i)=>i).filter(i=>!P[i].bot&&!P[i].gone);
 function rdyMark(seats){if(!NET.host||!NET.on||!matchOver)return;const r=NET.rdy||(NET.rdy=new Set());seats.forEach(st=>{if(st!=null&&st>=0&&P[st])r.add(st)});rdyCheck()}
-function rdyCheck(){if(!NET.host||!NET.on||!matchOver||!NET.rdy)return;if(lb&&lb.ph!=='done'){NET.send({t:'rdy',r:[...NET.rdy]});return}const need=rdyNeed();if(need.every(i=>NET.rdy.has(i))){newMatch();return}NET.send({t:'rdy',r:[...NET.rdy]})}
+function rdyCheck(){if(!NET.host||!NET.on||!matchOver||!NET.rdy)return;if(lb&&(lb.ph==='spin'||lb.ph==='reveal')){NET.send({t:'rdy',r:[...NET.rdy]});return}const need=rdyNeed();if(need.every(i=>NET.rdy.has(i))){newMatch();return}NET.send({t:'rdy',r:[...NET.rdy]})}
 function rdyTxt(){const r=NET.rdy||new Set(),need=rdyNeed(),n=need.filter(i=>r.has(i)).length;
   if(r.has(NET.me)){const w=need.filter(i=>!r.has(i)).map(i=>NN(P[i]));return 'Du bist bereit · Warte auf '+(w.join(', ')||'…')}
   return 'Tippen für Nochmal'+(n?' · '+n+'/'+need.length+' bereit':'')}
